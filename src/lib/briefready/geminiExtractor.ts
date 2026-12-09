@@ -1,0 +1,120 @@
+import { z } from "zod";
+import { expandDependenciesAndGaps } from "./dependencyGraph";
+import { runDeterministicAudit } from "./deterministicEngine";
+import { verifyAndEnforceItems } from "./spanVerifier";
+import type { AuditResult, BriefItem, ClientQuestion } from "./types";
+
+const GeminiResponseSchema = z.object({
+  items: z.array(
+    z.object({
+      category: z.enum(["deliverable", "feature", "constraint", "date", "responsibility"]),
+      status: z.enum(["confirmed", "unclear", "missing"]),
+      title: z.string().min(2),
+      detail: z.string().min(2),
+      exactQuote: z.string().optional(),
+      riskReason: z.string().optional(),
+    })
+  ),
+  questions: z.array(
+    z.object({
+      priority: z.number().int().min(1).max(3),
+      topic: z.string(),
+      question: z.string(),
+      options: z.array(z.string()).default([]),
+    })
+  ),
+});
+
+export async function runHybridAudit(rawText: string): Promise<AuditResult> {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return runDeterministicAudit(rawText);
+  }
+
+  try {
+    const prompt = `You are BriefReady, an adversarial project-brief auditor.
+Analyze the pasted client request below. NEVER invent unstated pages, deadlines, tech stacks, or deliverables.
+Rules:
+1. Extract explicit deliverables, features, constraints, dates, and responsibilities.
+2. Every 'confirmed' or 'unclear' item MUST include exactQuote copied character-for-character from the client request.
+3. Mark vague words ("modern", "simple", "quickly", "ASAP") or hedged phrases ("maybe", "probably", "if possible") as 'unclear' with a concise riskReason.
+4. Generate 3-6 prioritized client questions (priority 1 = highest scope risk) with short A/B/C options where helpful.
+
+Client Request:
+"""
+${rawText}
+"""`;
+
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+          },
+        }),
+        signal: AbortSignal.timeout(12000),
+      }
+    );
+
+    if (!res.ok) {
+      return runDeterministicAudit(rawText);
+    }
+
+    const data = await res.json();
+    const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+    if (!rawJson) {
+      return runDeterministicAudit(rawText);
+    }
+
+    const parsed = GeminiResponseSchema.parse(JSON.parse(rawJson));
+    const candidateItems: BriefItem[] = parsed.items.map((it, idx) => ({
+      id: `ai-${idx + 1}`,
+      category: it.category,
+      status: it.status,
+      title: it.title,
+      detail: it.detail,
+      exactQuote: it.exactQuote,
+      riskReason: it.riskReason,
+      source: "explicit",
+      checked: it.status === "confirmed",
+    }));
+
+    // Enforce Zero-Hallucination Span Gate on AI output
+    const verifiedItems = verifyAndEnforceItems(rawText, candidateItems);
+    const { extraItems, extraQuestions } = expandDependenciesAndGaps(rawText, verifiedItems);
+    const allItems = [...verifiedItems, ...extraItems];
+
+    const aiQuestions: ClientQuestion[] = parsed.questions.map((q, idx) => ({
+      id: `ai-q-${idx + 1}`,
+      priority: (q.priority === 1 || q.priority === 2 || q.priority === 3 ? q.priority : 2) as 1 | 2 | 3,
+      topic: q.topic,
+      question: q.question,
+      options: q.options,
+    }));
+
+    const mergedQuestions = [...aiQuestions, ...extraQuestions]
+      .filter((q, i, arr) => arr.findIndex((x) => x.topic.toLowerCase() === q.topic.toLowerCase()) === i)
+      .sort((a, b) => a.priority - b.priority)
+      .slice(0, 7);
+
+    return {
+      rawText,
+      items: allItems,
+      questions: mergedQuestions,
+      engineMode: "gemini+verifier",
+      summary: {
+        confirmedCount: allItems.filter((i) => i.status === "confirmed").length,
+        unclearCount: allItems.filter((i) => i.status === "unclear").length,
+        missingCount: allItems.filter((i) => i.status === "missing").length,
+        impliedDependencyCount: allItems.filter((i) => i.source === "dependency_graph").length,
+      },
+    };
+  } catch {
+    return runDeterministicAudit(rawText);
+  }
+}

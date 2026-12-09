@@ -1,0 +1,113 @@
+import { scanLexicon } from "./lexicon";
+import type { BriefItem } from "./types";
+
+/**
+ * Locates a quote verbatim inside rawText (exact -> case-insensitive -> normalized whitespace).
+ * Returns true [start, end] character offsets in rawText, or null if not found.
+ */
+export function locateExactSpan(rawText: string, quote?: string): [number, number] | null {
+  if (!quote || !quote.trim()) return null;
+  const trimmed = quote.trim();
+
+  // 1. Exact match
+  const exactIdx = rawText.indexOf(trimmed);
+  if (exactIdx !== -1) {
+    return [exactIdx, exactIdx + trimmed.length];
+  }
+
+  // 2. Case-insensitive match
+  const lowerRaw = rawText.toLowerCase();
+  const lowerQuote = trimmed.toLowerCase();
+  const ciIdx = lowerRaw.indexOf(lowerQuote);
+  if (ciIdx !== -1) {
+    return [ciIdx, ciIdx + trimmed.length];
+  }
+
+  // 3. Whitespace-flexible regex match mapped back to rawText offsets
+  const tokens = trimmed.split(/\s+/).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (tokens.length > 0) {
+    const flexRegex = new RegExp(tokens.join("\\s+"), "i");
+    const match = flexRegex.exec(rawText);
+    if (match) {
+      return [match.index, match.index + match[0].length];
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Zero-Hallucination Gate:
+ * - Every 'confirmed' item MUST have a verified verbatim span in rawText.
+ * - If the quoted text contains a hedge ("maybe", "probably", "if possible"),
+ *   or only a vague term, it is downgraded to 'unclear'.
+ * - If no verbatim span exists in rawText, it is blocked from 'confirmed' and forced to 'missing'.
+ */
+export function verifyAndEnforceItems(rawText: string, items: BriefItem[]): BriefItem[] {
+  const lexiconMatches = scanLexicon(rawText);
+
+  return items.map((item) => {
+    if (item.source === "dependency_graph" || item.status === "missing") {
+      return {
+        ...item,
+        status: "missing",
+        exactQuote: undefined,
+        span: undefined,
+      };
+    }
+
+    const span = locateExactSpan(rawText, item.exactQuote);
+    if (!span) {
+      // ponytail: block unverified LLM claims rather than silently trusting paraphrases
+      return {
+        ...item,
+        status: "missing",
+        exactQuote: undefined,
+        span: undefined,
+        riskReason:
+          item.riskReason ||
+          "Quote could not be verified verbatim in original request; marked To be confirmed.",
+      };
+    }
+
+    const verbatim = rawText.slice(span[0], span[1]);
+    const overlappingHedge = lexiconMatches.find(
+      (lm) => lm.entry.kind === "hedge" && lm.span[0] < span[1] && lm.span[1] > span[0]
+    );
+    const overlappingVague = lexiconMatches.find(
+      (lm) =>
+        (lm.entry.kind === "vague" || lm.entry.kind === "temporal") &&
+        lm.span[0] < span[1] &&
+        lm.span[1] > span[0]
+    );
+
+    if (overlappingHedge) {
+      return {
+        ...item,
+        status: "unclear",
+        exactQuote: verbatim,
+        span,
+        riskReason:
+          item.riskReason ||
+          `Contains hedging ("${overlappingHedge.exactQuote}") — ${overlappingHedge.entry.riskReason}`,
+      };
+    }
+
+    if (item.status === "unclear" || (overlappingVague && verbatim.length <= overlappingVague.exactQuote.length + 4)) {
+      return {
+        ...item,
+        status: "unclear",
+        exactQuote: verbatim,
+        span,
+        riskReason: item.riskReason || overlappingVague?.entry.riskReason,
+      };
+    }
+
+    return {
+      ...item,
+      status: "confirmed",
+      exactQuote: verbatim,
+      span,
+    };
+  });
+}

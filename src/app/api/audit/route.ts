@@ -1,0 +1,24 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { runHybridAudit } from "@/lib/briefready/geminiExtractor";
+
+const AuditRequestSchema = z.object({
+  rawText: z.string().trim().min(3, "Please paste a project request (at least 3 characters).").max(12000),
+});
+
+export async function POST(req: Request) {
+  try {
+    const body = await req.json();
+    const { rawText } = AuditRequestSchema.parse(body);
+    const result = await runHybridAudit(rawText);
+    return NextResponse.json(result);
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return NextResponse.json(
+        { error: err.errors[0]?.message || "Invalid request input." },
+        { status: 400 }
+      );
+    }
+    return NextResponse.json({ error: "Failed to audit project request." }, { status: 500 });
+  }
+}

@@ -1,0 +1,87 @@
+import assert from "node:assert/strict";
+import { runDeterministicAudit } from "../src/lib/briefready/deterministicEngine";
+import { scanLexicon } from "../src/lib/briefready/lexicon";
+import { mergeClientReply } from "../src/lib/briefready/replyDiff";
+import { locateExactSpan, verifyAndEnforceItems } from "../src/lib/briefready/spanVerifier";
+import type { BriefItem } from "../src/lib/briefready/types";
+
+// 1. Span alignment tests
+{
+  const raw = "Hi, we need a modern bakery website quickly with online ordering.";
+  const span = locateExactSpan(raw, "online ordering");
+  assert.deepEqual(span, [49, 64]);
+  assert.equal(raw.slice(span![0], span![1]), "online ordering");
+  assert.equal(locateExactSpan(raw, "5 pages with Stripe"), null);
+}
+
+// 2. Zero-Hallucination Gate blocks unverified & hedged claims
+{
+  const raw = "We want online ordering, maybe a loyalty page too.";
+  const candidates: BriefItem[] = [
+    {
+      id: "1",
+      category: "feature",
+      status: "confirmed",
+      title: "Online Ordering",
+      detail: "Explicit",
+      exactQuote: "online ordering",
+      source: "explicit",
+      checked: true,
+    },
+    {
+      id: "2",
+      category: "feature",
+      status: "confirmed",
+      title: "Loyalty Page",
+      detail: "Hedged",
+      exactQuote: "maybe a loyalty page",
+      source: "explicit",
+      checked: true,
+    },
+    {
+      id: "3",
+      category: "deliverable",
+      status: "confirmed",
+      title: "5 Pages",
+      detail: "Hallucinated by AI",
+      exactQuote: "Home, About, Menu, Contact, Order",
+      source: "explicit",
+      checked: true,
+    },
+  ];
+
+  const verified = verifyAndEnforceItems(raw, candidates);
+  assert.equal(verified[0].status, "confirmed");
+  assert.equal(verified[1].status, "unclear", "Hedged quote must be downgraded to unclear");
+  assert.equal(verified[2].status, "missing", "Unverified quote must be blocked to missing");
+}
+
+// 3. Lexicon scanner detects vague, temporal, and hedged terms
+{
+  const hits = scanLexicon("Build a modern website quickly, maybe add a blog.");
+  const terms = hits.map((h) => h.entry.term);
+  assert.ok(terms.includes("modern"));
+  assert.ok(terms.includes("quickly"));
+  assert.ok(terms.includes("maybe"));
+}
+
+// 4. Full deterministic audit + Dependency Graph + Reply Diff
+{
+  const raw = "Hi, we need a modern bakery website quickly with online ordering.";
+  const audit = runDeterministicAudit(raw);
+
+  assert.ok(audit.summary.confirmedCount >= 1);
+  assert.ok(audit.summary.unclearCount >= 2);
+  assert.ok(audit.summary.missingCount >= 4);
+  assert.ok(audit.summary.impliedDependencyCount >= 1, "Should surface implied online ordering dependencies");
+  assert.ok(audit.questions.length >= 3);
+
+  const { updated, resolvedIds } = mergeClientReply(
+    audit,
+    "5 pages (Home, Menu, Order, About, Contact). We will send photos. Launch by Friday using Stripe."
+  );
+  assert.ok(resolvedIds.length >= 3, "Reply diff should resolve multiple blockers");
+  assert.ok(updated.summary.confirmedCount > audit.summary.confirmedCount);
+}
+
+console.log("All BriefReady unit & integration tests passed!");
