@@ -6,7 +6,7 @@ import type { AuditResult, BriefItem, ClientQuestion, RequirementCategory } from
 const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; title: string }> = [
   { pattern: /\bonline\s+order(?:ing)?\b/i, category: "feature", title: "Online Ordering" },
   { pattern: /\bcontact\s+form\b/i, category: "feature", title: "Contact Form" },
-  { pattern: /\bbooking\s+(?:system|form|page|flow)?\b/i, category: "feature", title: "Booking / Scheduling" },
+  { pattern: /\bbooking(?:\s+(?:system|form|page|flow|calendar))?\b/i, category: "feature", title: "Booking / Scheduling" },
   { pattern: /\bpayment(?:s)?\s+(?:integration|gateway|checkout)?\b/i, category: "feature", title: "Payment Integration" },
   { pattern: /\b(?:user\s+)?(?:login|auth|authentication|sign\s*in)\b/i, category: "feature", title: "User Authentication" },
   { pattern: /\bdashboard\b/i, category: "deliverable", title: "Admin / Analytics Dashboard" },
@@ -23,7 +23,7 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
 const DATE_PATTERN =
   /\b(?:by\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+\w+|end\s+of\s+\w+|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})|\d+\s*(?:days?|weeks?|months?))\b/i;
 
-const BUDGET_PATTERN = /(?:[$₹€£]\s?\d[\d,]*(?:k)?|\bbudget\s+(?:is|of)\s+[^.,;]+)/i;
+const BUDGET_PATTERN = /(?:[$₹€£]\s?\d[\d,]*(?:k)?|\bbudget\s+(?:is|of)\s+[^.;\n]+)/i;
 
 export function runDeterministicAudit(rawText: string): AuditResult {
   const candidates: BriefItem[] = [];
