@@ -113,7 +113,6 @@ export const VAGUENESS_LEXICON: LexiconEntry[] = [
   { term: "something like", kind: "hedge", riskReason: "Approximate reference — exact deliverable behavior is undefined.", clarificationHint: "Specify exact deliverable expected." },
   { term: "kind of", kind: "hedge", riskReason: "Imprecise framing — hides exact functional/creative expectations.", clarificationHint: "Clarify exact deliverable." },
   { term: "sort of", kind: "hedge", riskReason: "Imprecise framing — hides exact functional/creative expectations.", clarificationHint: "Clarify exact deliverable." },
-  { term: "etc", kind: "hedge", riskReason: "Open-ended list — creates unlimited implied deliverables.", clarificationHint: "List every required item explicitly—nothing open-ended." },
   { term: "and more", kind: "hedge", riskReason: "Open-ended scope — hides additional deliverables/pages/features.", clarificationHint: "List every required deliverable explicitly." },
   { term: "so on", kind: "hedge", riskReason: "Open-ended list — creates unlimited implied deliverables.", clarificationHint: "Enumerate exact deliverables needed." },
   { term: "various", kind: "hedge", riskReason: "Unquantified deliverable count — unclear exact number of variations or items.", clarificationHint: "Specify an exact count (e.g., 3 variants)." },

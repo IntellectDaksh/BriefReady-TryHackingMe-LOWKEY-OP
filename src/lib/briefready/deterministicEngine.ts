@@ -91,6 +91,11 @@ const UNSCOPED_ASSET_RULES: Array<{
     needToKnow: "Which illustration style (2D, hand-drawn, 3D) and how many custom illustrations are needed?",
   },
 ];
+const COLOR_DIRECTION_PATTERN =
+  /\b(?:(?:[a-z]+\s+)?colou?r\s+pal+et+e(?:\s+all\s+different\s+shades\s+of\s+[a-z]+)?|(?:all\s+different\s+)?(?:shades|tints|tones)\s+of\s+[a-z]+(?:\s+or\s+[a-z\s]+)?)\b/gi;
+const PLACEMENT_VARIANTS_PATTERN =
+  /\b(?:for\s+(?:my|the)\s+main\s+page|different\s+versions(?:\s+of\s+it)?\s+for\s+[^.!?\n]+)\b/gi;
+
 const HARDENED_AMBIGUITY_RULES: Array<{
   pattern: RegExp;
   category: RequirementCategory;
@@ -112,43 +117,6 @@ const HARDENED_AMBIGUITY_RULES: Array<{
     title: "Negative Direction Only (Missing Concept)",
     riskReason: "Client stated what symbols/tropes to avoid, without defining what visual concept or metaphor to use instead.",
     needToKnow: "You stated what to avoid — what positive visual symbol, metaphor, or typography direction should replace it?",
-  },
-  {
-    pattern: /\b(?:[a-z]+\s+colou?r\s+pal+et+e|colou?r\s+pal+et+e|all\s+different\s+shades\s+of\s+[a-z]+|shades?\s+of\s+[a-z]+|tints?\s+of\s+[a-z\s]+)\b/i,
-    category: "constraint",
-    title: "Unpinned Color Palette (No Hex / Pantone)",
-    riskReason: "Descriptive color words used without exact Hex, Pantone, RGB, or CMYK codes or primary/accent ratios.",
-    needToKnow: "Provide exact Hex/Pantone/CMYK codes and confirm primary vs. accent color ratio.",
-    guard: (raw) => !/(?:#(?:[0-9a-f]{3}|[0-9a-f]{6})\b|\bpantone\b|\bcmyk\b|\brgb\()/i.test(raw),
-  },
-  {
-    pattern: /\b(?:different\s+versions(?:\s+of\s+it)?|multiple\s+versions|logo\s+variations?|variations?)\b/i,
-    category: "deliverable",
-    title: "Unspecified Deliverable Variants / Lockups",
-    riskReason: "Exact number and types of variants (horizontal, stacked, icon/favicon, monochrome, inverted) are not listed.",
-    needToKnow: "List exact required lockups/variants (e.g., horizontal, stacked, icon-only, monochrome, dark/light).",
-  },
-  {
-    pattern: /\bsocial\s+media\s+page\b|\bfor\s+(?:the\s+)?social\s+media\b/i,
-    category: "deliverable",
-    title: "Unspecified Social Platforms & Sizes",
-    riskReason: "Social media platforms (Instagram, LinkedIn, X, YouTube) and asset formats (profile avatar vs. banner) not named.",
-    needToKnow: "Which exact social platforms and asset dimensions (avatar, cover banner, post template) are needed?",
-    guard: (raw) => !/\b(instagram|tiktok|linkedin|youtube|twitter|x\.com|facebook)\b/i.test(raw),
-  },
-  {
-    pattern: /\bmain\s+page\b/i,
-    category: "constraint",
-    title: "Unspecified Main Page Placement",
-    riskReason: "Unclear if placement is navbar header, hero banner, or app home, and what aspect ratio/size is required.",
-    needToKnow: "Where on the main page will this appear (navbar, hero, footer) and at what pixel/aspect ratio?",
-  },
-  {
-    pattern: /\bfor\s+(?:the\s+)?packagings?\b/i,
-    category: "deliverable",
-    title: "Unspecified Packaging Formats & Print Specs",
-    riskReason: "Exact packaging types (bag, pouch, cup, box, label), dimensions, and printer dielines/CMYK specs missing.",
-    needToKnow: "Which exact packaging formats (pouch, cup, box, label), dimensions, and print specs (CMYK/bleed/foil) are required?",
   },
 ];
 
@@ -289,6 +257,36 @@ export function runDeterministicAudit(
       title: `Target Duration: ${durationMatch[0]}`,
       detail: `Stated runtime: "${durationMatch[0]}"`,
       exactQuote: durationMatch[0],
+      source: "explicit",
+      checked: true,
+    });
+  }
+
+  for (const colorMatch of rawText.matchAll(COLOR_DIRECTION_PATTERN)) {
+    const quote = colorMatch[0].trim();
+    if (!quote) continue;
+    candidates.push({
+      id: `ext-color-${candidates.length + 1}`,
+      category: "constraint",
+      status: "confirmed",
+      title: `Color Direction: ${quote}`,
+      detail: `Requested color palette/shades: "${quote}"`,
+      exactQuote: quote,
+      source: "explicit",
+      checked: true,
+    });
+  }
+
+  for (const placeMatch of rawText.matchAll(PLACEMENT_VARIANTS_PATTERN)) {
+    const quote = placeMatch[0].trim().replace(/\s+\betc\.?$/i, "").trim();
+    if (!quote) continue;
+    candidates.push({
+      id: `ext-place-${candidates.length + 1}`,
+      category: "deliverable",
+      status: "confirmed",
+      title: `Usage & Placements: ${quote}`,
+      detail: `Requested placement/version scope: "${quote}"`,
+      exactQuote: quote,
       source: "explicit",
       checked: true,
     });

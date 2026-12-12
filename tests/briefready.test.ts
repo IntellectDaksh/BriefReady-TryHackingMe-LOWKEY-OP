@@ -209,11 +209,15 @@ import type { BriefItem } from "../src/lib/briefready/types";
   assert.ok(titles.some((t) => t.includes("clarify brand")), "Should flag unnamed coffee brand");
   assert.ok(titles.some((t) => t.includes("missing brand name")), "Should flag missing brand name & initials");
   assert.ok(titles.some((t) => t.includes("negative direction")), "Should flag negative-only direction");
-  assert.ok(titles.some((t) => t.includes("unpinned color palette")), "Should flag unpinned color palette");
-  assert.ok(titles.some((t) => t.includes("unspecified deliverable variants")), "Should flag different versions");
-  assert.ok(titles.some((t) => t.includes("unspecified social platforms")), "Should flag social media page");
-  assert.ok(titles.some((t) => t.includes("unspecified main page")), "Should flag main page placement");
-  assert.ok(titles.some((t) => t.includes("unspecified packaging formats")), "Should flag packagings placement");
+  assert.ok(
+    audit.items.some((i) => i.status === "confirmed" && i.title.toLowerCase().includes("color direction")),
+    "Named shades/tints of brown and green should be Confirmed"
+  );
+  assert.ok(
+    audit.items.some((i) => i.status === "confirmed" && i.title.toLowerCase().includes("usage & placements")),
+    "Main page and packaging/social/website placements should be Confirmed"
+  );
+  assert.ok(!titles.some((t) => t.includes("clarify \"etc\"")), "Should not flag 'etc'");
   assert.ok(titles.some((t) => t.includes("contrasting")), "Should flag 'contrasting'");
   assert.ok(titles.some((t) => t.includes("visually appealing")), "Should flag 'visually appealing'");
   assert.ok(titles.some((t) => t.includes("engrave")), "Should flag 'engrave'");
