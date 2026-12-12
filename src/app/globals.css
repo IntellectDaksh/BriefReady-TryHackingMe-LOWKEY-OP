@@ -95,26 +95,43 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 460ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  animation-duration: 520ms;
+  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
   mix-blend-mode: normal;
 }
 
 ::view-transition-old(root) {
   z-index: 1;
+  animation: none;
 }
 
 ::view-transition-new(root) {
   z-index: 2;
-  animation-name: skyReveal;
 }
 
-@keyframes skyReveal {
+html.dark::view-transition-new(root) {
+  animation-name: wipeInFromRight;
+}
+
+html:not(.dark)::view-transition-new(root) {
+  animation-name: wipeInFromLeft;
+}
+
+@keyframes wipeInFromRight {
   from {
-    clip-path: circle(0% at var(--theme-x, 92%) var(--theme-y, 28px));
+    clip-path: inset(0 0 0 100%);
   }
   to {
-    clip-path: circle(150% at var(--theme-x, 92%) var(--theme-y, 28px));
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes wipeInFromLeft {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }
 
