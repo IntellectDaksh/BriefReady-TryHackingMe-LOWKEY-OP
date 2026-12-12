@@ -5,6 +5,7 @@ import { ArrowRight, FileText, Image as ImageIcon, Moon, RotateCcw, Sun, Upload 
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
+import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection";
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
@@ -291,26 +292,30 @@ export default function HomePage() {
           )}
 
           {audit && (
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              <div className="lg:col-span-5 lg:sticky lg:top-16">
-                <RedlineSourcePane
-                  rawText={audit.rawText}
-                  items={audit.items}
-                  activeItemId={activeItemId}
-                  onSelectItem={setActiveItemId}
-                />
-              </div>
-              <div className="lg:col-span-7">
-                <BriefEditorPane
-                  audit={audit}
-                  onChangeAudit={setAudit}
-                  onSyncRawText={setRawText}
-                  onSwitchDiscipline={(d) => void runAudit(rawText, d)}
-                  activeItemId={activeItemId}
-                  onSelectItem={setActiveItemId}
-                />
-              </div>
-            </section>
+            <>
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div className="lg:col-span-5 lg:sticky lg:top-16">
+                  <RedlineSourcePane
+                    rawText={audit.rawText}
+                    items={audit.items}
+                    activeItemId={activeItemId}
+                    onSelectItem={setActiveItemId}
+                  />
+                </div>
+                <div className="lg:col-span-7">
+                  <BriefEditorPane
+                    audit={audit}
+                    onChangeAudit={setAudit}
+                    onSyncRawText={setRawText}
+                    onSwitchDiscipline={(d) => void runAudit(rawText, d)}
+                    activeItemId={activeItemId}
+                    onSelectItem={setActiveItemId}
+                  />
+                </div>
+              </section>
+
+              <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
+            </>
           )}
         </main>
       </div>

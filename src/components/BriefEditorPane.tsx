@@ -5,7 +5,6 @@ import {
   Check,
   Copy,
   FileDown,
-  GitMerge,
   Lock,
   Plus,
   Quote,
@@ -15,13 +14,11 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
-import { mergeClientReply } from "@/lib/briefready/replyDiff";
 import { applyInlineBracketLock, validateInlineAnswer } from "@/lib/briefready/spanVerifier";
 import {
   DISCIPLINE_LABELS,
   type AuditResult,
   type BriefItem,
-  type ClientQuestion,
   type CreativeDiscipline,
   type RequirementCategory,
   type RequirementStatus,
@@ -84,9 +81,7 @@ export function BriefEditorPane({
   onSelectItem,
 }: Props) {
   const [filter, setFilter] = useState<"all" | RequirementStatus>("all");
-  const [copiedType, setCopiedType] = useState<"brief" | "questions" | null>(null);
-  const [replyInput, setReplyInput] = useState("");
-  const [mergeBanner, setMergeBanner] = useState<string | null>(null);
+  const [copiedBrief, setCopiedBrief] = useState(false);
   const [newItemTitle, setNewItemTitle] = useState("");
   const [inlineAnswers, setInlineAnswers] = useState<Record<string, string>>({});
   const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
@@ -161,25 +156,6 @@ export function BriefEditorPane({
     setNewItemTitle("");
   };
 
-  const updateQuestion = (id: string, questionText: string) => {
-    const nextQ: ClientQuestion[] = audit.questions.map((q) =>
-      q.id === id ? { ...q, question: questionText } : q
-    );
-    onChangeAudit({ ...audit, questions: nextQ });
-  };
-
-  const handleMergeReply = () => {
-    if (!replyInput.trim()) return;
-    const { updated, resolvedIds } = mergeClientReply(audit, replyInput);
-    onChangeAudit(updated);
-    setMergeBanner(
-      resolvedIds.length > 0
-        ? `Merged reply: ${resolvedIds.length} item(s) confirmed with client quote.`
-        : "No open blockers matched automatically — use the Lock input on any item above."
-    );
-    setReplyInput("");
-  };
-
   const formatQuestionsText = () => {
     const lines = ["Hi! Before we lock scope and timeline, could you confirm these quick points?\n"];
     audit.questions.forEach((q, idx) => {
@@ -223,11 +199,10 @@ export function BriefEditorPane({
     ].join("\n");
   };
 
-  const handleCopy = async (type: "brief" | "questions") => {
-    const text = type === "brief" ? formatBriefMarkdown() : formatQuestionsText();
-    await navigator.clipboard.writeText(text);
-    setCopiedType(type);
-    setTimeout(() => setCopiedType(null), 2000);
+  const handleCopyBrief = async () => {
+    await navigator.clipboard.writeText(formatBriefMarkdown());
+    setCopiedBrief(true);
+    setTimeout(() => setCopiedBrief(false), 2000);
   };
 
   const filteredItems =
@@ -265,11 +240,11 @@ export function BriefEditorPane({
             </button>
             <button
               type="button"
-              onClick={() => handleCopy("brief")}
+              onClick={handleCopyBrief}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white hover:bg-[#13293d] btn-ease cursor-pointer"
             >
-              {copiedType === "brief" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              {copiedType === "brief" ? "Copied Brief" : "Copy Brief"}
+              {copiedBrief ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedBrief ? "Copied Brief" : "Copy Brief"}
             </button>
           </div>
         </div>
@@ -503,96 +478,6 @@ export function BriefEditorPane({
             <Plus className="w-3.5 h-3.5" /> Add
           </button>
         </div>
-      </div>
-
-      {/* BLOCK 3: Prioritized Client Questions */}
-      <div className="border-t border-[rgba(28,55,73,0.12)] px-4 py-3.5 bg-white/50">
-        <div className="flex items-center justify-between gap-2 mb-2.5">
-          <div>
-            <h3 className="text-sm font-semibold text-[#091520]">3. Questions for Client</h3>
-            <p className="text-[11.5px] text-[#5a6b7a]">
-              Prioritized by scope risk. Edit inline and copy into WhatsApp or email.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => handleCopy("questions")}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#c8f1ff]/65 text-[#091520] border border-[#4bc7f4]/50 hover:bg-[#c8f1ff] btn-ease cursor-pointer"
-          >
-            {copiedType === "questions" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedType === "questions" ? "Copied Questions" : "Copy Questions"}
-          </button>
-        </div>
-
-        <ol className="divide-y divide-[rgba(28,55,73,0.08)] border border-[rgba(28,55,73,0.11)] rounded-lg bg-white/80">
-          {audit.questions.map((q, idx) => (
-            <li key={q.id} className="px-3 py-2.5 text-xs">
-              <div className="flex items-center justify-between gap-2 mb-0.5">
-                <span className="font-semibold text-[#091520]">
-                  {idx + 1}. {q.topic}
-                </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border ${
-                    PRIORITY_META[q.priority].textClass
-                  }`}
-                >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${PRIORITY_META[q.priority].dotClass}`}
-                    aria-hidden="true"
-                  />
-                  {PRIORITY_META[q.priority].label}
-                </span>
-              </div>
-              <input
-                type="text"
-                aria-label={`Question ${idx + 1}`}
-                value={q.question}
-                onChange={(e) => updateQuestion(q.id, e.target.value)}
-                className="w-full text-[#091520] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
-              />
-              {q.options.length > 0 && (
-                <div className="mt-1 pl-2 text-[11px] text-[#3d5163] space-y-0.5">
-                  {q.options.map((opt, i) => (
-                    <div key={i}>{opt}</div>
-                  ))}
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      {/* Client Reply Merge Diff */}
-      <div className="border-t border-[rgba(28,55,73,0.12)] px-4 py-3.5 bg-[#f7f9ff]/70">
-        <div className="flex items-center gap-1.5 mb-1">
-          <GitMerge className="w-4 h-4 text-[#0f9a6e]" />
-          <h3 className="text-sm font-semibold text-[#091520]">Client Reply Merge</h3>
-        </div>
-        <p className="text-[11.5px] text-[#5a6b7a] mb-2">
-          Paste the client&apos;s follow-up reply to resolve open &ldquo;Missing&rdquo; items.
-        </p>
-        <div className="flex gap-2">
-          <textarea
-            rows={2}
-            aria-label="Client follow-up reply"
-            value={replyInput}
-            onChange={(e) => setReplyInput(e.target.value)}
-            placeholder='e.g. "5 pages. Launch by Friday using Stripe." or "9:16 vertical, 45 seconds, raw clips ready."'
-            className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.15)] px-3 py-2 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
-          />
-          <button
-            type="button"
-            onClick={handleMergeReply}
-            className="self-end px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0f9a6e] text-white hover:bg-[#0c825c] btn-ease cursor-pointer shrink-0"
-          >
-            Merge Reply
-          </button>
-        </div>
-        {mergeBanner && (
-          <p aria-live="polite" className="mt-1.5 text-xs font-medium text-[#0f9a6e]">
-            {mergeBanner}
-          </p>
-        )}
       </div>
     </div>
   );
