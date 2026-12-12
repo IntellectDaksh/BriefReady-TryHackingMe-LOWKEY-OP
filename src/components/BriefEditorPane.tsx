@@ -267,17 +267,6 @@ export function BriefEditorPane({
           </div>
         </div>
 
-        <label htmlFor="project-goal-input" className="sr-only">
-          Editable project goal summary
-        </label>
-        <input
-          id="project-goal-input"
-          type="text"
-          value={audit.projectGoal}
-          onChange={(e) => onChangeAudit({ ...audit, projectGoal: e.target.value })}
-          className="w-full text-xs text-[#091520] bg-white/80 border border-[rgba(28,55,73,0.12)] rounded-lg px-2.5 py-1.5 focus:border-[#4bc7f4] focus:outline-none mb-2.5"
-        />
-
         {/* Confirmed-Only Brief Summary Fields (Unresolved = To be confirmed) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {briefFields.map((field) => {
