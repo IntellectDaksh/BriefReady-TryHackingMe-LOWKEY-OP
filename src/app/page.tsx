@@ -121,29 +121,50 @@ export default function HomePage() {
       <div className="no-print relative min-h-screen flex flex-col">
         <SkyBackdrop isDark={isDark} />
 
-        <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/80 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/75 backdrop-blur-xl">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
-              <LogoMark size={24} />
-              <span className="font-display font-bold text-base tracking-tight text-[#091520]">
-                BriefReady
-              </span>
+              <LogoMark size={25} />
+              <div className="flex items-baseline gap-2">
+                <span className="font-display font-bold text-base tracking-tight text-[#091520]">
+                  BriefReady
+                </span>
+                <span className="hidden md:inline text-xs text-[#5a6b7a]">
+                  Scope-Lock Redliner
+                </span>
+              </div>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-[#3d5163]">
-              <div className="hidden sm:flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
-                <span>
-                  {audit?.engineMode === "gemini+verifier"
-                    ? "Gemini + Verbatim Verifier"
-                    : "Deterministic Verifier Active"}
+            {audit && (
+              <nav aria-label="Workspace sections" className="hidden lg:flex items-center gap-1 text-xs font-medium">
+                {[
+                  { href: "#source-pane", label: "Original Request" },
+                  { href: "#brief-pane", label: "Draft Brief & Checklist" },
+                  { href: "#questions-pane", label: `Questions (${audit.questions.length})` },
+                ].map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="px-2.5 py-1 rounded-md text-[#3d5163] hover:text-[#091520] hover:bg-[#eef6fc] btn-ease"
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+            )}
+
+            <div className="flex items-center gap-2.5 text-xs text-[#3d5163]">
+              <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/60 border border-[rgba(28,55,73,0.12)]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
+                <span className="text-[11.5px]">
+                  {audit?.engineMode === "gemini+verifier" ? "Gemini + Verifier" : "Verifier Active"}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={toggleTheme}
                 aria-label={isDark ? "Switch to day sky mode" : "Switch to starry night mode"}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[rgba(28,55,73,0.15)] bg-white/80 text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(28,55,73,0.16)] bg-white/80 text-[#091520] hover:bg-[#eef6fc] font-medium btn-ease cursor-pointer"
               >
                 {isDark ? <Sun className="w-3.5 h-3.5 text-[#fbcf7d]" /> : <Moon className="w-3.5 h-3.5" />}
                 <span>{isDark ? "Day Sky" : "Starry Night"}</span>
@@ -295,7 +316,7 @@ export default function HomePage() {
           {audit && (
             <>
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-4">
+                <div id="source-pane" className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-4 scroll-mt-16">
                   <RedlineSourcePane
                     rawText={audit.rawText}
                     items={audit.items}
@@ -304,7 +325,7 @@ export default function HomePage() {
                   />
                   <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
                 </div>
-                <div className="lg:col-span-7">
+                <div id="brief-pane" className="lg:col-span-7 scroll-mt-16">
                   <BriefEditorPane
                     audit={audit}
                     onChangeAudit={setAudit}
@@ -316,7 +337,9 @@ export default function HomePage() {
                 </div>
               </section>
 
-              <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
+              <div id="questions-pane" className="scroll-mt-16">
+                <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
+              </div>
             </>
           )}
         </main>
