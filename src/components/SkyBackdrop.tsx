@@ -311,6 +311,20 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
             <feDisplacementMap in="SourceGraphic" scale="45" />
             <feGaussianBlur stdDeviation="6" />
           </filter>
+          <filter id="grassTexture" x="-10%" y="-20%" width="120%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.06 0.18" numOctaves="3" seed="11" />
+            <feDisplacementMap in="SourceGraphic" scale="16" />
+          </filter>
+          <linearGradient id="sunlitHillBack" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="#84a948" />
+            <stop offset="45%" stopColor="#4f6f26" />
+            <stop offset="100%" stopColor="#263814" />
+          </linearGradient>
+          <linearGradient id="sunlitHillFront" x1="0%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stopColor="#658832" />
+            <stop offset="40%" stopColor="#354d1b" />
+            <stop offset="100%" stopColor="#16220c" />
+          </linearGradient>
         </defs>
       </svg>
 
@@ -346,6 +360,43 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
                 opacity="0.68"
               />
             ))}
+
+            {/* Painterly Rolling Sunlit Grassy Hills + Out-of-Focus Meadow Flowers */}
+            <g filter="url(#grassTexture)">
+              <path
+                d="M -40 700 Q 340 610 780 685 T 1640 645 L 1640 940 L -40 940 Z"
+                fill="url(#sunlitHillBack)"
+                opacity="0.92"
+              />
+              <path
+                d="M -40 760 Q 460 680 960 755 T 1640 715 L 1640 940 L -40 940 Z"
+                fill="url(#sunlitHillFront)"
+                opacity="0.98"
+              />
+            </g>
+            {/* Warm golden rim-light along grass ridge */}
+            <path
+              d="M -40 700 Q 340 610 780 685 T 1640 645"
+              fill="none"
+              stroke="#fef08a"
+              strokeWidth="4"
+              opacity="0.45"
+              filter="url(#paintSoft)"
+            />
+            {/* Soft-focus meadow flowers along the grass */}
+            <g filter="url(#paintSoft)">
+              {[
+                { cx: 140, cy: 765, r: 22, c: "#f472b6", o: 0.65 },
+                { cx: 290, cy: 720, r: 16, c: "#fff7ed", o: 0.72 },
+                { cx: 480, cy: 775, r: 20, c: "#fb923c", o: 0.62 },
+                { cx: 690, cy: 745, r: 15, c: "#e879f9", o: 0.55 },
+                { cx: 920, cy: 785, r: 18, c: "#fff7ed", o: 0.65 },
+                { cx: 1180, cy: 735, r: 20, c: "#f472b6", o: 0.62 },
+                { cx: 1410, cy: 770, r: 24, c: "#fb923c", o: 0.6 },
+              ].map((fl, idx) => (
+                <circle key={`gf-${idx}`} cx={fl.cx} cy={fl.cy} r={fl.r} fill={fl.c} opacity={fl.o} />
+              ))}
+            </g>
           </svg>
         </div>
       )}
