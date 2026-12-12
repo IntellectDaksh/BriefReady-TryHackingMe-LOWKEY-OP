@@ -85,6 +85,24 @@ export function BriefEditorPane({
   const [newItemTitle, setNewItemTitle] = useState("");
   const [inlineAnswers, setInlineAnswers] = useState<Record<string, string>>({});
   const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
+  const [briefFieldOverrides, setBriefFieldOverrides] = useState<Record<string, string>>({});
+
+  const confirmedByCategory = (cats: RequirementCategory[]) => {
+    const matched = audit.items.filter(
+      (i) => i.status === "confirmed" && cats.includes(i.category)
+    );
+    return matched.length > 0
+      ? matched.map((m) => (m.exactQuote ? `${m.title} ("${m.exactQuote}")` : m.title)).join("; ")
+      : "To be confirmed";
+  };
+
+  const briefFields = [
+    { key: "deliverables", label: "Deliverables", value: confirmedByCategory(["deliverable"]) },
+    { key: "features", label: "Features", value: confirmedByCategory(["feature"]) },
+    { key: "timeline", label: "Deadline", value: confirmedByCategory(["date"]) },
+    { key: "constraints", label: "Constraints & Budget", value: confirmedByCategory(["constraint"]) },
+    { key: "responsibilities", label: "Responsibilities", value: confirmedByCategory(["responsibility"]) },
+  ];
 
   const recalcSummary = (items: BriefItem[]): AuditResult["summary"] => ({
     confirmedCount: items.filter((i) => i.status === "confirmed").length,
@@ -257,8 +275,44 @@ export function BriefEditorPane({
           type="text"
           value={audit.projectGoal}
           onChange={(e) => onChangeAudit({ ...audit, projectGoal: e.target.value })}
-          className="w-full text-xs text-[#091520] bg-white/80 border border-[rgba(28,55,73,0.12)] rounded-lg px-2.5 py-1.5 focus:border-[#4bc7f4] focus:outline-none"
+          className="w-full text-xs text-[#091520] bg-white/80 border border-[rgba(28,55,73,0.12)] rounded-lg px-2.5 py-1.5 focus:border-[#4bc7f4] focus:outline-none mb-2.5"
         />
+
+        {/* Confirmed-Only Brief Summary Fields (Unresolved = To be confirmed) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {briefFields.map((field) => {
+            const currentVal = briefFieldOverrides[field.key] ?? field.value;
+            const isUnresolved = currentVal.trim() === "To be confirmed";
+            return (
+              <div
+                key={field.key}
+                className="rounded-lg bg-white/75 border border-[rgba(28,55,73,0.12)] px-2.5 py-1.5"
+              >
+                <div className="flex items-center justify-between gap-2 mb-0.5">
+                  <span className="font-mono text-[10px] uppercase tracking-wide text-[#5a6b7a]">
+                    {field.label}
+                  </span>
+                  {isUnresolved && (
+                    <span className="text-[10px] font-semibold text-[#c92a35]">
+                      To be confirmed
+                    </span>
+                  )}
+                </div>
+                <input
+                  type="text"
+                  aria-label={field.label}
+                  value={currentVal}
+                  onChange={(e) =>
+                    setBriefFieldOverrides((prev) => ({ ...prev, [field.key]: e.target.value }))
+                  }
+                  className={`w-full text-xs bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none ${
+                    isUnresolved ? "text-[#c92a35] font-medium" : "text-[#091520]"
+                  }`}
+                />
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* BLOCK 2: Deliverables & Scope Checklist */}
