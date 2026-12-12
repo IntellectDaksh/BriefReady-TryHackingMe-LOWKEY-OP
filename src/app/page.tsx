@@ -7,6 +7,7 @@ import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
 import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection";
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
+import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
 import type { AuditResult, CreativeDiscipline } from "@/lib/briefready/types";
@@ -294,13 +295,14 @@ export default function HomePage() {
           {audit && (
             <>
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div className="lg:col-span-5 lg:sticky lg:top-16">
+                <div className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-4">
                   <RedlineSourcePane
                     rawText={audit.rawText}
                     items={audit.items}
                     activeItemId={activeItemId}
                     onSelectItem={setActiveItemId}
                   />
+                  <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
                 </div>
                 <div className="lg:col-span-7">
                   <BriefEditorPane
