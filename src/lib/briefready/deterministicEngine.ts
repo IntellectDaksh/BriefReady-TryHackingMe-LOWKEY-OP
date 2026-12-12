@@ -20,7 +20,7 @@ const FEATURE_PATTERNS: Array<{
   { pattern: /\bcontact\s+form\b/i, category: "feature", title: "Contact Form" },
   { pattern: /\bbooking(?:\s+(?:system|form|page|flow|calendar))?\b/i, category: "feature", title: "Booking / Scheduling" },
   { pattern: /\bpayment(?:s)?\s+(?:integration|gateway|checkout)?\b/i, category: "feature", title: "Payment Integration" },
-  { pattern: /\b(?:user\s+)?(?:login|auth|authentication|sign\s*in)\b/i, category: "feature", title: "User Authentication" },
+  { pattern: /\b(?:user\s+)?(?:login|auth|authentication|sign\s*in|role\s+permissions?)\b/i, category: "feature", title: "User Authentication" },
   { pattern: /\bdashboard\b/i, category: "deliverable", title: "Admin / Analytics Dashboard" },
   { pattern: /\blanding\s+page\b/i, category: "deliverable", title: "Landing Page" },
   { pattern: /\b(?:mobile\s+app|ios\s+app|android\s+app|(?:ios|android)[^.!?\n]{0,30}\bapp)\b/i, category: "deliverable", title: "Mobile Application" },
@@ -56,16 +56,16 @@ const FEATURE_PATTERNS: Array<{
   },
   { pattern: /\b(?:poster|flyer|brochure|banner)s?\b/i, category: "deliverable", title: "Print / Marketing Collateral" },
   { pattern: /\bpitch\s+deck\b/i, category: "deliverable", title: "Pitch Deck" },
-  { pattern: /\billustrations?\b/i, category: "deliverable", title: "Custom Illustrations" },
-  { pattern: /\b(?:asmr\s+sounds?|sound\s+effects?|sfx|foley)\b/i, category: "feature", title: "ASMR / Sound Design" },
+  { pattern: /\b(?:illustrate|illustrations?)\b/i, category: "deliverable", title: "Custom Illustrations" },
+  { pattern: /\b(?:asmr(?:\s+sounds?)?|sound\s+effects?|sfx|foley)\b/i, category: "feature", title: "ASMR / Sound Design" },
   { pattern: /\b(?:raw\s+)?clips\b/i, category: "responsibility", title: "Video Clips / Footage" },
   { pattern: /\b(?:brand\s+collab(?:oration)?|collaboration)\b/i, category: "constraint", title: "Brand Collaboration Scope" },
-  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+video|tiktok\s+ads?|video\s+podcast|drone\s+tour\s+video|video\s+edit)\b/i, category: "deliverable", title: "Video / Reel Production" },
+  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+(?:video|shorts?)|tiktok\s+ads?|video\s+podcast|drone\s+tour\s+video|recap\s+video|highlight\s+film|video\s+edit)\b/i, category: "deliverable", title: "Video / Reel Production" },
   { pattern: /\bthumbnails?\b/i, category: "deliverable", title: "Video Thumbnails" },
   { pattern: /\bcaptions?\b/i, category: "feature", title: "Animated Captions / Subtitles" },
   { pattern: /\bvoiceover\b/i, category: "feature", title: "Voiceover" },
   {
-    pattern: /\bscript(?:ing)?\b/i,
+    pattern: /\bscripts?(?:ing)?\b/i,
     category: "deliverable",
     title: "Video / Ad Script",
     guard: (rawText, match) => {
@@ -73,13 +73,13 @@ const FEATURE_PATTERNS: Array<{
       return !/[<>]/.test(around);
     },
   },
-  { pattern: /\b(?:copywriting|ad\s+copy|sales\s+copy)\b/i, category: "deliverable", title: "Copywriting" },
+  { pattern: /\b(?:copywriting|ad\s+copy|sales\s+copy|landing\s+page\s+copy|about\s+page\s+copy)\b/i, category: "deliverable", title: "Copywriting" },
   { pattern: /\b(?:(?:welcome|cold)\s+)?email\s+sequences?\b/i, category: "deliverable", title: "Email Sequence" },
-  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+posts?|instagram\s+posts?|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i, category: "deliverable", title: "Social Media Posts" },
+  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+(?:promo\s+)?posts?|instagram\s+posts?|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i, category: "deliverable", title: "Social Media Posts" },
   { pattern: /\bnewsletter\b/i, category: "deliverable", title: "Email Newsletter" },
 ];
 
-const DOMAIN_PATTERN = /\b(?:(?:for|with)\s+(?:a|an|our|the)\s+(?!few\b|strong\b|good\b|lot\b|bunch\b|couple\b|pair\b|set\b|bit\b)([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and)|[.,;!?]|$)|(?:build|make|create)\s+a\s+([a-z0-9\s-]{2,25}?\s+(?:clinic|agency|studio|cafe|restaurant|salon))\b)/i;
+const DOMAIN_PATTERN = /\b(?:(?:for|with)\s+(?:a|an|our|the)\s+(?!few\b|strong\b|good\b|lot\b|bunch\b|couple\b|pair\b|set\b|bit\b)([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and|next)\b|[.,;:!?]|$)|(?:build|make|create)\s+a\s+([a-z0-9\s-]{2,25}?\s+(?:clinic|agency|studio|cafe|restaurant|salon))\b)/i;
 const DURATION_PATTERN = /\b\d+(?:\s*[-–]\s*\d+)?\s*(?:s\b|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const SERVICES_LIST_PATTERN = /\b(?:services?\s+offered(?:\s+like)?|such\s+as|including)\s+([a-z0-9,\s/-]{4,90}?)(?=\s*(?:\.|!|\?|$|\betc\b))/i;
 const OWN_PAGE_PATTERN = /\b(?:all\s+these\s+features|each\s+(?:service|feature)|services?)\s+should\s+have\s+their\s+own\s+page\b|\bown\s+page\b/i;
@@ -137,7 +137,7 @@ const HARDENED_AMBIGUITY_RULES: Array<{
 ];
 
 const DATE_PATTERN =
-  /\b(?:by\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+\w+|end\s+of\s+\w+|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})|\d+\s*(?:days?|weeks?|months?))\b/i;
+  /\b(?:(?:by\s+)?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|week|month)|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})|by\s+(?:end\s+of\s+\w+|next\s+\w+)|\d+\s*(?:days?|weeks?|months?))\b/i;
 
 const BUDGET_PATTERN = /(?:[$₹€£]\s?\d[\d,]*(?:k)?|\bbudget\s+(?:is|of)\s+[^.;\n]+)/i;
 
