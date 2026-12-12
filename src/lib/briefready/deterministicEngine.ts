@@ -37,7 +37,7 @@ const FEATURE_PATTERNS: Array<{
     },
   },
   { pattern: /\bblog\b/i, category: "feature", title: "Blog / Articles" },
-  { pattern: /\bseo\b/i, category: "constraint", title: "SEO Optimization" },
+  { pattern: /\bseo(?:-friendly)?\b/i, category: "constraint", title: "SEO Optimization" },
   { pattern: /\bloyalty\s+(?:page|program|system)\b/i, category: "feature", title: "Loyalty Page / Program" },
   { pattern: /\badmin\s+panel\b/i, category: "deliverable", title: "Admin Panel" },
   { pattern: /\bemail\s+notifications?\b/i, category: "feature", title: "Email Notifications" },
@@ -60,7 +60,7 @@ const FEATURE_PATTERNS: Array<{
   { pattern: /\b(?:asmr\s+sounds?|sound\s+effects?|sfx|foley)\b/i, category: "feature", title: "ASMR / Sound Design" },
   { pattern: /\b(?:raw\s+)?clips\b/i, category: "responsibility", title: "Video Clips / Footage" },
   { pattern: /\b(?:brand\s+collab(?:oration)?|collaboration)\b/i, category: "constraint", title: "Brand Collaboration Scope" },
-  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+video|tiktok\s+ads?|video\s+podcast)\b/i, category: "deliverable", title: "Video / Reel Production" },
+  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+video|tiktok\s+ads?|video\s+podcast|drone\s+tour\s+video|video\s+edit)\b/i, category: "deliverable", title: "Video / Reel Production" },
   { pattern: /\bthumbnails?\b/i, category: "deliverable", title: "Video Thumbnails" },
   { pattern: /\bcaptions?\b/i, category: "feature", title: "Animated Captions / Subtitles" },
   { pattern: /\bvoiceover\b/i, category: "feature", title: "Voiceover" },
@@ -74,12 +74,12 @@ const FEATURE_PATTERNS: Array<{
     },
   },
   { pattern: /\b(?:copywriting|ad\s+copy|sales\s+copy)\b/i, category: "deliverable", title: "Copywriting" },
-  { pattern: /\b(?:(?:welcome\s+)?email\s+sequence)\b/i, category: "deliverable", title: "Email Sequence" },
+  { pattern: /\b(?:(?:welcome|cold)\s+)?email\s+sequences?\b/i, category: "deliverable", title: "Email Sequence" },
   { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+posts?|instagram\s+posts?|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i, category: "deliverable", title: "Social Media Posts" },
   { pattern: /\bnewsletter\b/i, category: "deliverable", title: "Email Newsletter" },
 ];
 
-const DOMAIN_PATTERN = /\b(?:for|with)\s+(?:a|an|our|the)\s+(?!few\b|strong\b|good\b|lot\b|bunch\b|couple\b|pair\b|set\b|bit\b)([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and)|[.,;!?]|$)/i;
+const DOMAIN_PATTERN = /\b(?:(?:for|with)\s+(?:a|an|our|the)\s+(?!few\b|strong\b|good\b|lot\b|bunch\b|couple\b|pair\b|set\b|bit\b)([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and)|[.,;!?]|$)|(?:build|make|create)\s+a\s+([a-z0-9\s-]{2,25}?\s+(?:clinic|agency|studio|cafe|restaurant|salon))\b)/i;
 const DURATION_PATTERN = /\b\d+(?:\s*[-–]\s*\d+)?\s*(?:s\b|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const SERVICES_LIST_PATTERN = /\b(?:services?\s+offered(?:\s+like)?|such\s+as|including)\s+([a-z0-9,\s/-]{4,90}?)(?=\s*(?:\.|!|\?|$|\betc\b))/i;
 const OWN_PAGE_PATTERN = /\b(?:all\s+these\s+features|each\s+(?:service|feature)|services?)\s+should\s+have\s+their\s+own\s+page\b|\bown\s+page\b/i;
@@ -101,7 +101,7 @@ const UNSCOPED_ASSET_RULES: Array<{
   },
 ];
 const COLOR_DIRECTION_PATTERN =
-  /\b(?:(?:[a-z]+\s+)?colou?r\s+pal+et+e(?:\s+all\s+different\s+shades\s+of\s+[a-z]+)?|(?:all\s+different\s+)?(?:shades|tints|tones)\s+of\s+[a-z]+(?:\s+or\s+[a-z\s]+)?)\b/gi;
+  /\b(?:(?:[a-z]+\s+)?colou?r\s+pal+et+e(?:\s+all\s+different\s+shades\s+of\s+[a-z]+)?|(?:all\s+different\s+)?(?:shades|tints|tones)\s+of\s+[a-z]+(?:\s+or\s+[a-z]+(?:\s+[a-z]+)?)?)\b/gi;
 const PLACEMENT_VARIANTS_PATTERN =
   /\b(?:for\s+(?:my|the)\s+main\s+page|different\s+versions(?:\s+of\s+it)?\s+for\s+[^.!?\n]+)\b/gi;
 
@@ -192,20 +192,21 @@ export function runDeterministicAudit(
   const domainMatch = DOMAIN_PATTERN.exec(rawText);
   if (domainMatch) {
     const rawDomainPhrase = domainMatch[0].trim();
-    const isUnnamedBrand = /\b(?:for|with)\s+(?:a|an)\s+/i.test(rawDomainPhrase);
+    const domainName = (domainMatch[1] ?? domainMatch[2] ?? "").trim();
+    const isUnnamedBrand = /\b(?:for|with|build|make|create)\s+(?:a|an)\s+/i.test(rawDomainPhrase);
     candidates.push({
       id: `ext-domain-${candidates.length + 1}`,
       category: "constraint",
       status: isUnnamedBrand ? "unclear" : "confirmed",
       title: isUnnamedBrand
-        ? `Clarify Brand / Client Identity (${domainMatch[1].trim()})`
-        : `Target Domain: ${domainMatch[1].trim()}`,
+        ? `Clarify Brand / Client Identity (${domainName})`
+        : `Target Domain: ${domainName}`,
       detail: isUnnamedBrand
         ? `Unnamed brand/client ("${rawDomainPhrase}") — no brand name, URL, or style guidelines provided.`
         : `Business context stated: "${rawDomainPhrase}"`,
       exactQuote: rawDomainPhrase,
       riskReason: isUnnamedBrand
-        ? `No specific brand name, website/social handle, or brand guidelines provided for "${domainMatch[1].trim()}".`
+        ? `No specific brand name, website/social handle, or brand guidelines provided for "${domainName}".`
         : undefined,
       needToKnow: isUnnamedBrand
         ? "Which exact brand is this? Share brand name, website/IG handle, brand guidelines (logo, colors, fonts), and visual references."
@@ -374,7 +375,7 @@ export function runDeterministicAudit(
 
   for (const hit of lexiconHits) {
     const alreadyCovered = candidates.some((c) => {
-      if (!c.exactQuote) return false;
+      if (!c.exactQuote || c.title.includes("Contradiction")) return false;
       return c.exactQuote.toLowerCase().includes(hit.exactQuote.toLowerCase());
     });
     if (!alreadyCovered) {

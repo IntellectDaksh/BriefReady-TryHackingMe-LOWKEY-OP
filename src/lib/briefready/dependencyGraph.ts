@@ -7,33 +7,45 @@ import type {
 
 export function detectDiscipline(rawText: string): CreativeDiscipline {
   const clean = rawText.replace(/<[^>]+>/g, " ");
+  // Explicit copywriting/content requests (even if mentioning SaaS/Shopify/video script)
   if (
-    /\b(video|reel|reels|tiktok(?:\s+ads?)?|youtube|shorts|footage|b-roll|voiceover|burned-in\s+captions?|promo\s+video|video\s+edit(?:ing)?|video\s+podcast)\b/i.test(
+    /\b(copywriting|blog\s*posts?|articles?|linkedin\s*posts?|ad\s*copy|email\s*sequences?|welcome\s+email|product\s+descriptions?|case\s+stud(?:y|ies)|press\s+release|video\s+script|vsl|ghostwrite|content\s*writing)\b/i.test(
+      clean
+    ) &&
+    !/\b(website\s+with\s+(?:a\s+)?blog|migrate\b|landing\s+page\s+with\b|pitch\s*deck)\b/i.test(clean)
+  ) {
+    return "copywriting";
+  }
+  // Explicit branding/graphic assets (even if mentioning YouTube banner/thumbnails)
+  if (
+    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|book\s+cover|mascot|merch|cover\s+art|carousel\s+posts?|story\s+templates?|social\s+media\s+kit|channel\s+banner)\b/i.test(
+      clean
+    ) &&
+    !/\b(edit\b|footage|b-roll|voiceover|video\s+reel|promo\s+video)\b/i.test(clean)
+  ) {
+    return "branding";
+  }
+  // Web & App (check before newsletter/video-lessons in LMS/portal briefs)
+  if (
+    /\b(website|web\s*app|landing\s*page|portfolio\s+site|shopify\s+store|course\s+platform|saas|dashboard|portal|e-?commerce|online\s*order|webflow|framer|wordpress|shopify|next\.?js|mobile\s*app|(?:ios|android)[^.!?\n]{0,30}\bapp\b|ui\/ux)\b/i.test(
+      clean
+    ) &&
+    !/\b(promo\s+video|video\s+reel|saas\s+landing\s+page\s+copy|copywriting)\b/i.test(clean)
+  ) {
+    return "web";
+  }
+  if (
+    /\b(video|reel|reels|tiktok(?:\s+ads?)?|youtube|shorts|footage|b-roll|voiceover|burned-in\s+captions?|srt\s+captions?|talking-head|promo\s+video|video\s+edit(?:ing)?|video\s+podcast)\b/i.test(
       clean
     )
   ) {
     return "video";
   }
-  if (
-    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|thumbnail|mascot|merch|cover\s+art|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i.test(
-      clean
-    )
-  ) {
-    return "branding";
-  }
-  if (
-    /\b(copywriting|blog\s*posts?|articles?|newsletter|linkedin\s*posts?|ad\s*copy|email\s*sequence|welcome\s+email|script|content\s*writing)\b/i.test(
-      clean
-    )
-  ) {
+  if (/\b(newsletter|script)\b/i.test(clean)) {
     return "copywriting";
   }
-  if (
-    /\b(website|web\s*app|landing\s*page|portfolio\s+site|shopify\s+store|saas|dashboard|portal|e-?commerce|online\s*order|webflow|framer|wordpress|shopify|next\.?js|mobile\s*app|(?:ios|android)[^.!?\n]{0,30}\bapp\b|ui\/ux)\b/i.test(
-      clean
-    )
-  ) {
-    return "web";
+  if (/\bthumbnails?\b/i.test(clean)) {
+    return "branding";
   }
   return "general";
 }

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "npx tsx tests/briefready.test.ts"
+    "test": "npx tsx tests/briefready.test.ts && npx tsx tests/benchmark_library.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

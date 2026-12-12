@@ -99,6 +99,7 @@ export const VAGUENESS_LEXICON: LexiconEntry[] = [
   { term: "trending", kind: "vague", riskReason: "Moving target — unclear which specific audio track, meme format, or style is wanted.", clarificationHint: "Send 2 exact reference links or approved audio tracks." },
   { term: "faster", kind: "vague", riskReason: "Unmeasurable improvement — no baseline metric or target load/checkout time given.", clarificationHint: "Define target metric or bottleneck to fix." },
   { term: "seo-friendly", kind: "vague", riskReason: "Undefined SEO scope — unclear if client supplies keywords/briefs or expects full keyword research & schema.", clarificationHint: "Confirm who supplies target keywords and on-page SEO checklist." },
+  { term: "dramatic", kind: "vague", riskReason: "Subjective mood/pacing — unclear lighting, music swell, or cut intensity.", clarificationHint: "Share 1–2 reference videos for the dramatic tone." },
   { term: "better", kind: "vague", riskReason: "Subjective improvement — no baseline or concrete flaw identified.", clarificationHint: "Specify what isn't working today and what 'better' looks like." },
   { term: "relative graphics", kind: "vague", riskReason: "Unscoped asset deliverable — unclear if client provides graphics or designer must illustrate custom art per page.", clarificationHint: "Confirm asset source: client-supplied, stock/icons, or bespoke illustrations." },
 
