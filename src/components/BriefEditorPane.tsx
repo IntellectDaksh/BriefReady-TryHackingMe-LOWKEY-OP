@@ -51,7 +51,7 @@ const STATUS_META: Record<
     icon: AlertTriangle,
   },
   missing: {
-    label: "To be confirmed",
+    label: "Missing",
     textClass: "text-[#c92a35]",
     icon: HelpCircle,
   },
@@ -217,7 +217,7 @@ export function BriefEditorPane({
       "",
       section("Confirmed Requirements", confirmed),
       section("Unclear Wording (Needs Clarification)", unclear),
-      section("Missing Decisions (To be confirmed)", missing),
+      section("Missing Decisions", missing),
       "## Questions for Client",
       formatQuestionsText(),
     ].join("\n");
@@ -301,7 +301,7 @@ export function BriefEditorPane({
               { key: "all", label: `All (${audit.items.length})` },
               { key: "confirmed", label: `Confirmed (${audit.summary.confirmedCount})` },
               { key: "unclear", label: `Unclear (${audit.summary.unclearCount})` },
-              { key: "missing", label: `To be confirmed (${audit.summary.missingCount})` },
+              { key: "missing", label: `Missing (${audit.summary.missingCount})` },
             ] as const
           ).map((tab) => (
             <button
@@ -465,7 +465,7 @@ export function BriefEditorPane({
                   >
                     <option value="confirmed">Confirmed</option>
                     <option value="unclear">Unclear</option>
-                    <option value="missing">To be confirmed</option>
+                    <option value="missing">Missing</option>
                   </select>
                   <button
                     type="button"
@@ -492,7 +492,7 @@ export function BriefEditorPane({
             value={newItemTitle}
             onChange={(e) => setNewItemTitle(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && addCustomItem()}
-            placeholder="Add custom deliverable or decision (marked To be confirmed)..."
+            placeholder="Add custom deliverable or decision (marked Missing)..."
             className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.14)] px-3 py-1.5 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
           />
           <button
@@ -569,7 +569,7 @@ export function BriefEditorPane({
           <h3 className="text-sm font-semibold text-[#091520]">Client Reply Merge</h3>
         </div>
         <p className="text-[11.5px] text-[#5a6b7a] mb-2">
-          Paste the client&apos;s follow-up reply to resolve open &ldquo;To be confirmed&rdquo; items.
+          Paste the client&apos;s follow-up reply to resolve open &ldquo;Missing&rdquo; items.
         </p>
         <div className="flex gap-2">
           <textarea

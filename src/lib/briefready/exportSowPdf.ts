@@ -53,7 +53,7 @@ export function downloadSowPdf(audit: AuditResult): void {
   doc.setFontSize(9);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}  |  Confirmed: ${audit.summary.confirmedCount}  |  Unclear: ${audit.summary.unclearCount}  |  To be confirmed: ${audit.summary.missingCount}`,
+    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}  |  Confirmed: ${audit.summary.confirmedCount}  |  Unclear: ${audit.summary.unclearCount}  |  Missing: ${audit.summary.missingCount}`,
     margin,
     y
   );
@@ -92,7 +92,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     addWrapped("All identified decisions have been confirmed.", 9.5);
   } else {
     for (const item of unresolved) {
-      const tag = item.status === "unclear" ? "UNCLEAR" : "TO BE CONFIRMED";
+      const tag = item.status === "unclear" ? "UNCLEAR" : "MISSING";
       const color: [number, number, number] = item.status === "unclear" ? [154, 91, 12] : [201, 42, 53];
       addWrapped(`[${tag}] ${item.title}`, 9.5, true, color);
       addWrapped(`    ${item.detail}`, 9);

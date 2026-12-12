@@ -105,7 +105,7 @@ export function RedlineSourcePane({ rawText, items, activeItemId, onSelectItem }
           <div className="flex items-center justify-between gap-2 mb-0.5">
             <span className="font-semibold">{activeItem.title}</span>
             <span className="font-mono text-[10.5px] uppercase text-[#3d5163]">
-              {activeItem.status === "missing" ? "To be confirmed" : activeItem.status}
+              {activeItem.status === "missing" ? "Missing" : activeItem.status}
             </span>
           </div>
           <p className="text-[#3d5163]">{activeItem.riskReason || activeItem.detail}</p>

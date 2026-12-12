@@ -186,7 +186,7 @@ export default function HomePage() {
                 <p className="text-xs sm:text-sm text-[#3d5163] mt-0.5 max-w-[72ch]">
                   Works for Web, Design, Video, and Copywriting. Confirmed facts cite exact words; unclear
                   wording and missing decisions stay flagged as{" "}
-                  <span className="font-semibold text-[#c92a35]">To be confirmed</span>.
+                  <span className="font-semibold text-[#c92a35]">Missing</span>.
                 </p>
               </div>
 
