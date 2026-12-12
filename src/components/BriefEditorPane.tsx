@@ -55,6 +55,24 @@ const STATUS_META: Record<
   },
 };
 
+const PRIORITY_META: Record<1 | 2 | 3, { label: string; dotClass: string; textClass: string }> = {
+  1: {
+    label: "High Risk",
+    dotClass: "bg-[#c92a35]",
+    textClass: "text-[#c92a35] bg-[#c92a35]/10 border-[#c92a35]/25",
+  },
+  2: {
+    label: "Medium Risk",
+    dotClass: "bg-[#b7741a]",
+    textClass: "text-[#9a5b0c] bg-[#b7741a]/12 border-[#b7741a]/25",
+  },
+  3: {
+    label: "Low Risk",
+    dotClass: "bg-[#0f9a6e]",
+    textClass: "text-[#0f9a6e] bg-[#0f9a6e]/10 border-[#0f9a6e]/25",
+  },
+};
+
 export function BriefEditorPane({
   audit,
   onChangeAudit,
@@ -511,7 +529,17 @@ export function BriefEditorPane({
                 <span className="font-semibold text-[#091520]">
                   {idx + 1}. {q.topic}
                 </span>
-                <span className="font-mono text-[10.5px] font-medium text-[#3d5163]">P{q.priority}</span>
+                <span
+                  className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border ${
+                    PRIORITY_META[q.priority].textClass
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${PRIORITY_META[q.priority].dotClass}`}
+                    aria-hidden="true"
+                  />
+                  {PRIORITY_META[q.priority].label}
+                </span>
               </div>
               <input
                 type="text"
