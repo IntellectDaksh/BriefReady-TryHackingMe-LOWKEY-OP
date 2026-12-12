@@ -29,7 +29,6 @@ const SAMPLE_PRESETS = [
   },
 ];
 
-const STORAGE_KEY = "briefready_last_audit_v2";
 const THEME_KEY = "briefready_theme";
 
 export default function HomePage() {
@@ -44,6 +43,8 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
+      localStorage.removeItem("briefready_last_audit_v1");
+      localStorage.removeItem("briefready_last_audit_v2");
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === "dark") {
         setIsDark(true);
@@ -52,6 +53,7 @@ export default function HomePage() {
     } catch {
       // Ignore storage errors
     }
+    void runAudit(SAMPLE_PRESETS[0].text);
   }, []);
 
   const toggleTheme = () => {
@@ -66,33 +68,6 @@ export default function HomePage() {
       return next;
     });
   };
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as AuditResult;
-        if (parsed && parsed.rawText && Array.isArray(parsed.items)) {
-          setRawText(parsed.rawText);
-          setAudit(parsed);
-          return;
-        }
-      }
-    } catch {
-      // Ignore corrupt localStorage
-    }
-    void runAudit(SAMPLE_PRESETS[0].text);
-  }, []);
-
-  useEffect(() => {
-    if (audit) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(audit));
-      } catch {
-        // Ignore quota errors
-      }
-    }
-  }, [audit]);
 
   const runAudit = async (inputText: string, discipline?: CreativeDiscipline) => {
     const trimmed = inputText.trim();
@@ -288,7 +263,6 @@ export default function HomePage() {
                     setRawText("");
                     setAudit(null);
                     setError(null);
-                    localStorage.removeItem(STORAGE_KEY);
                   }}
                   className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[rgba(28,55,73,0.15)] text-[#3d5163] hover:bg-slate-50 btn-ease cursor-pointer"
                 >
