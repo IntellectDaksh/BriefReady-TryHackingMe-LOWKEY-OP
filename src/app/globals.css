@@ -96,6 +96,26 @@
   animation: panelIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes sunBreathe {
+  0%, 100% { opacity: 0.45; transform: scale(1) rotate(0deg); }
+  50% { opacity: 0.68; transform: scale(1.06) rotate(4deg); }
+}
+
+@keyframes birdGlide {
+  0% { transform: translate3d(-8vw, 8px, 0); opacity: 0; }
+  12% { opacity: 0.55; }
+  88% { opacity: 0.55; }
+  100% { transform: translate3d(108vw, -28px, 0); opacity: 0; }
+}
+
+.sun-breathe {
+  animation: sunBreathe 9s ease-in-out infinite;
+}
+
+.bird-glide {
+  animation: birdGlide var(--glide-dur, 28s) linear var(--glide-delay, 0s) infinite;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 520ms;

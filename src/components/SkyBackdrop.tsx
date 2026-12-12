@@ -93,6 +93,16 @@ const STARS = Array.from({ length: 90 }, (_, i) => {
   return { x, y, r, dur, delay, gold, sparkle };
 });
 
+// Deterministic sunlit motes for Day Sky mode (45 floating particles)
+const DAY_MOTES = Array.from({ length: 45 }, (_, i) => ({
+  x: ((i * 67 + 13) % 96) + 2,
+  y: ((i * 53 + 11) % 92) + 4,
+  r: i % 5 === 0 ? 4.2 : i % 2 === 0 ? 2.6 : 1.6,
+  speedX: 4 + (i % 7) * 1.4,
+  speedY: -(3 + (i % 5) * 1.1),
+  gold: i % 3 === 0,
+}));
+
 const isReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -183,6 +193,21 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
               ctx.lineTo(near[i].x, near[i].y);
               ctx.stroke();
             }
+          } else if (!isDarkRef.current) {
+            const px = (mx + 0.5) * cw;
+            const py = (my + 0.5) * ch;
+            for (const m of DAY_MOTES) {
+              const bx = (((m.x / 100) * cw + t * m.speedX) % (cw + 40)) - 20;
+              const by = ((((m.y / 100) * ch + t * m.speedY) % (ch + 40)) + ch + 40) % (ch + 40) - 20;
+              const dist = finePointer ? Math.hypot(bx - px, by - py) : 999;
+              const boost = dist < 140 ? 1 + (140 - dist) / 140 : 1;
+              ctx.beginPath();
+              ctx.arc(bx, by, m.r * boost, 0, Math.PI * 2);
+              ctx.fillStyle = m.gold
+                ? `rgba(251, 191, 36, ${dist < 140 ? 0.34 : 0.18})`
+                : `rgba(255, 255, 255, ${dist < 140 ? 0.65 : 0.42})`;
+              ctx.fill();
+            }
           }
         }
       }
@@ -251,6 +276,58 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
           </filter>
         </defs>
       </svg>
+
+      {/* Living Day Sky Sunbeams & Distant Gliding Birds (Light Mode) */}
+      {!isDark && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          <svg
+            viewBox="0 0 1600 900"
+            className="fixed inset-0 w-screen h-screen sun-breathe"
+            preserveAspectRatio="xMidYMid slice"
+          >
+            <defs>
+              <linearGradient id="sunBeamGrad" x1="85%" y1="0%" x2="25%" y2="85%">
+                <stop offset="0%" stopColor="#fff7d6" stopOpacity="0.52" />
+                <stop offset="55%" stopColor="#c8f1ff" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#f7f9ff" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <polygon points="1480,-40 1640,-40 960,920 620,920" fill="url(#sunBeamGrad)" />
+            <polygon points="1240,-40 1390,-40 480,920 260,920" fill="url(#sunBeamGrad)" opacity="0.65" />
+            <circle cx="1440" cy="70" r="140" fill="#fff4d1" opacity="0.55" />
+          </svg>
+
+          {[
+            { top: "14%", dur: "30s", delay: "-6s", scale: 1 },
+            { top: "22%", dur: "36s", delay: "-18s", scale: 0.78 },
+            { top: "10%", dur: "42s", delay: "-26s", scale: 0.65 },
+          ].map((b, idx) => (
+            <svg
+              key={idx}
+              width={26 * b.scale}
+              height={12 * b.scale}
+              viewBox="0 0 26 12"
+              className="absolute left-0 bird-glide"
+              style={
+                {
+                  top: b.top,
+                  "--glide-dur": b.dur,
+                  "--glide-delay": b.delay,
+                } as React.CSSProperties
+              }
+            >
+              <path
+                d="M1 9 Q7 1 13 7 Q19 1 25 9"
+                fill="none"
+                stroke="#3d5163"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                opacity="0.55"
+              />
+            </svg>
+          ))}
+        </div>
+      )}
 
       {/* Living Starry Night Layer */}
       {isDark && (
