@@ -9,7 +9,12 @@ import type {
   RequirementCategory,
 } from "./types";
 
-const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; title: string }> = [
+const FEATURE_PATTERNS: Array<{
+  pattern: RegExp;
+  category: RequirementCategory;
+  title: string;
+  guard?: (rawText: string, match: RegExpExecArray) => boolean;
+}> = [
   // Web & Product
   { pattern: /\bonline\s+order(?:ing)?\b/i, category: "feature", title: "Online Ordering" },
   { pattern: /\bcontact\s+form\b/i, category: "feature", title: "Contact Form" },
@@ -19,7 +24,18 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
   { pattern: /\bdashboard\b/i, category: "deliverable", title: "Admin / Analytics Dashboard" },
   { pattern: /\blanding\s+page\b/i, category: "deliverable", title: "Landing Page" },
   { pattern: /\b(?:mobile\s+app|ios\s+app|android\s+app)\b/i, category: "deliverable", title: "Mobile Application" },
-  { pattern: /\bwebsite\b/i, category: "deliverable", title: "Website Build" },
+  {
+    pattern: /\bwebsite\b/i,
+    category: "deliverable",
+    title: "Website Build",
+    guard: (rawText, match) => {
+      const prefix = rawText.slice(Math.max(0, match.index - 65), match.index).toLowerCase();
+      if (/\b(?:versions?\s+of\s+(?:it|the\s+logo)|for\s+(?:the\s+)?(?:packagings?|social\s+media)|on\s+(?:my|the))\b/.test(prefix)) {
+        return /\b(?:build|make|create|design|develop|need)\s+(?:a|an|my|our)?\s*(?:[a-z]+\s+){0,2}website\b/i.test(rawText);
+      }
+      return true;
+    },
+  },
   { pattern: /\bblog\b/i, category: "feature", title: "Blog / Articles" },
   { pattern: /\bseo\b/i, category: "constraint", title: "SEO Optimization" },
   { pattern: /\bloyalty\s+(?:page|program|system)\b/i, category: "feature", title: "Loyalty Page / Program" },
@@ -29,7 +45,15 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
   // Branding, Graphic Design, Video & Copywriting
   { pattern: /\bbrand\s+(?:identity|kit|guidelines)\b/i, category: "deliverable", title: "Brand Identity / Kit" },
   { pattern: /\blogo(?:\s+design)?\b/i, category: "deliverable", title: "Logo Design" },
-  { pattern: /\bpackaging(?:\s+design)?\b/i, category: "deliverable", title: "Packaging Design" },
+  {
+    pattern: /\bpackaging(?:\s+design)?\b/i,
+    category: "deliverable",
+    title: "Packaging Design",
+    guard: (rawText, match) => {
+      const prefix = rawText.slice(Math.max(0, match.index - 45), match.index).toLowerCase();
+      return !/\bversions?\s+of\s+it\s+for\b|\bfor\s+(?:the\s+)?$/.test(prefix);
+    },
+  },
   { pattern: /\b(?:poster|flyer|brochure|banner)s?\b/i, category: "deliverable", title: "Print / Marketing Collateral" },
   { pattern: /\bpitch\s+deck\b/i, category: "deliverable", title: "Pitch Deck" },
   { pattern: /\billustrations?\b/i, category: "deliverable", title: "Custom Illustrations" },
@@ -67,6 +91,67 @@ const UNSCOPED_ASSET_RULES: Array<{
     needToKnow: "Which illustration style (2D, hand-drawn, 3D) and how many custom illustrations are needed?",
   },
 ];
+const HARDENED_AMBIGUITY_RULES: Array<{
+  pattern: RegExp;
+  category: RequirementCategory;
+  title: string;
+  riskReason: string;
+  needToKnow: string;
+  guard?: (rawText: string) => boolean;
+}> = [
+  {
+    pattern: /\b(?:(?:involve|include|engrave|use|feature|show)\s+(?:the\s+)?(?:name\s+of\s+(?:the\s+)?(?:[a-z]+\s+)?brand|brand\s+name|initials(?:\s+of\s+(?:the\s+)?brand)?|tagline|slogan)|(?:name|initials)\s+of\s+the\s+(?:[a-z]+\s+)?brand)\b/i,
+    category: "constraint",
+    title: "Missing Brand Name & Initials",
+    riskReason: "Brand name/initials referenced but exact spelling, monogram letters, or tagline were not provided.",
+    needToKnow: "What is the exact brand name spelling, initials/monogram letters, and tagline (if any)?",
+  },
+  {
+    pattern: /\b(?:not\s+the\s+usual|avoid\s+(?:the\s+)?(?:usual|typical|clich[eé])|no\s+clich[eé]s?|don'?t\s+use)\s+[^.!?\n]{3,65}/i,
+    category: "constraint",
+    title: "Negative Direction Only (Missing Concept)",
+    riskReason: "Client stated what symbols/tropes to avoid, without defining what visual concept or metaphor to use instead.",
+    needToKnow: "You stated what to avoid — what positive visual symbol, metaphor, or typography direction should replace it?",
+  },
+  {
+    pattern: /\b(?:[a-z]+\s+colou?r\s+pal+et+e|colou?r\s+pal+et+e|all\s+different\s+shades\s+of\s+[a-z]+|shades?\s+of\s+[a-z]+|tints?\s+of\s+[a-z\s]+)\b/i,
+    category: "constraint",
+    title: "Unpinned Color Palette (No Hex / Pantone)",
+    riskReason: "Descriptive color words used without exact Hex, Pantone, RGB, or CMYK codes or primary/accent ratios.",
+    needToKnow: "Provide exact Hex/Pantone/CMYK codes and confirm primary vs. accent color ratio.",
+    guard: (raw) => !/(?:#(?:[0-9a-f]{3}|[0-9a-f]{6})\b|\bpantone\b|\bcmyk\b|\brgb\()/i.test(raw),
+  },
+  {
+    pattern: /\b(?:different\s+versions(?:\s+of\s+it)?|multiple\s+versions|logo\s+variations?|variations?)\b/i,
+    category: "deliverable",
+    title: "Unspecified Deliverable Variants / Lockups",
+    riskReason: "Exact number and types of variants (horizontal, stacked, icon/favicon, monochrome, inverted) are not listed.",
+    needToKnow: "List exact required lockups/variants (e.g., horizontal, stacked, icon-only, monochrome, dark/light).",
+  },
+  {
+    pattern: /\bsocial\s+media\s+page\b|\bfor\s+(?:the\s+)?social\s+media\b/i,
+    category: "deliverable",
+    title: "Unspecified Social Platforms & Sizes",
+    riskReason: "Social media platforms (Instagram, LinkedIn, X, YouTube) and asset formats (profile avatar vs. banner) not named.",
+    needToKnow: "Which exact social platforms and asset dimensions (avatar, cover banner, post template) are needed?",
+    guard: (raw) => !/\b(instagram|tiktok|linkedin|youtube|twitter|x\.com|facebook)\b/i.test(raw),
+  },
+  {
+    pattern: /\bmain\s+page\b/i,
+    category: "constraint",
+    title: "Unspecified Main Page Placement",
+    riskReason: "Unclear if placement is navbar header, hero banner, or app home, and what aspect ratio/size is required.",
+    needToKnow: "Where on the main page will this appear (navbar, hero, footer) and at what pixel/aspect ratio?",
+  },
+  {
+    pattern: /\bfor\s+(?:the\s+)?packagings?\b/i,
+    category: "deliverable",
+    title: "Unspecified Packaging Formats & Print Specs",
+    riskReason: "Exact packaging types (bag, pouch, cup, box, label), dimensions, and printer dielines/CMYK specs missing.",
+    needToKnow: "Which exact packaging formats (pouch, cup, box, label), dimensions, and print specs (CMYK/bleed/foil) are required?",
+  },
+];
+
 const DATE_PATTERN =
   /\b(?:by\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+\w+|end\s+of\s+\w+|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})|\d+\s*(?:days?|weeks?|months?))\b/i;
 
@@ -95,7 +180,7 @@ export function runDeterministicAudit(
   const seenTitles = new Set<string>();
   for (const fp of FEATURE_PATTERNS) {
     const match = fp.pattern.exec(rawText);
-    if (match && !seenTitles.has(fp.title)) {
+    if (match && !seenTitles.has(fp.title) && (!fp.guard || fp.guard(rawText, match))) {
       seenTitles.add(fp.title);
       const unscopedRule = UNSCOPED_ASSET_RULES.find((r) => r.titleMatch.test(fp.title));
       candidates.push({
@@ -246,6 +331,26 @@ export function runDeterministicAudit(
     }
   }
 
+  for (const rule of HARDENED_AMBIGUITY_RULES) {
+    if (rule.guard && !rule.guard(rawText)) continue;
+    const match = rule.pattern.exec(rawText);
+    if (match && !seenTitles.has(rule.title)) {
+      seenTitles.add(rule.title);
+      candidates.push({
+        id: `amb-${candidates.length + 1}`,
+        category: rule.category,
+        status: "unclear",
+        title: rule.title,
+        detail: rule.riskReason,
+        exactQuote: match[0].trim(),
+        riskReason: rule.riskReason,
+        needToKnow: rule.needToKnow,
+        source: "explicit",
+        checked: false,
+      });
+    }
+  }
+
   for (const hit of lexiconHits) {
     const alreadyCovered = candidates.some((c) => {
       if (!c.exactQuote) return false;
@@ -283,11 +388,13 @@ export function runDeterministicAudit(
       );
       questions.push({
         id: `q-unc-${questions.length + 1}`,
-        priority: hit?.entry.kind === "temporal" || hit?.entry.term === "etc" ? 1 : 2,
+        priority: !hit || hit.entry.kind === "temporal" || hit.entry.term === "etc" ? 1 : 2,
         topic: item.title,
         question: hit
           ? `You mentioned "${hit.exactQuote}" — ${hit.entry.clarificationHint}`
-          : `Could you clarify what "${item.exactQuote}" means for v1?`,
+          : item.needToKnow
+            ? `You mentioned "${item.exactQuote}" — ${item.needToKnow}`
+            : `Could you clarify what "${item.exactQuote}" means for v1?`,
         options:
           hit?.entry.kind === "hedge" && hit.entry.term !== "etc"
             ? ["A) Include in v1 scope", "B) Defer to Phase 2"]

@@ -286,6 +286,33 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
   ],
   branding: [
     {
+      id: "brand-name",
+      category: "constraint",
+      title: "Exact Brand Name, Initials & Tagline",
+      coveredBy: (items, raw) =>
+        !items.some((i) => i.title.includes("Missing Brand Name") || i.title.includes("Clarify Brand")) &&
+        /\b(?:brand\s+name\s+is|called|named)\s+[A-Z"']/.test(raw),
+      question: "What is the exact brand name spelling, initials/monogram, and tagline (if any) to appear on the mark?",
+      options: [
+        "A) Wordmark + icon (supply exact spelling)",
+        "B) Monogram / initials + full name below",
+      ],
+      priority: 1,
+    },
+    {
+      id: "brand-concept",
+      category: "constraint",
+      title: "Visual Symbol / Metaphor & Typography Style",
+      coveredBy: (_items, raw) =>
+        /\b(serif|sans-serif|geometric|script|hand-lettered|mascot|abstract\s+mark|monogram\s+only)\b/i.test(raw),
+      question: "What logo structure and typography style should be explored (wordmark, monogram, abstract mark, serif vs. geometric sans)?",
+      options: [
+        "A) Custom monogram / engraved crest + wordmark",
+        "B) Minimal geometric icon + clean sans-serif",
+      ],
+      priority: 1,
+    },
+    {
       id: "brand-formats",
       category: "deliverable",
       title: "Required File Formats & Print Specs",

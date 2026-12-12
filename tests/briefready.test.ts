@@ -196,4 +196,27 @@ import type { BriefItem } from "../src/lib/briefready/types";
   assert.ok(titles.some((t) => t.includes("brand guidelines")), "Should surface Brand Collab dependency");
 }
 
+// 10. Coffee brand logo prompt regression test (no false-positive Website Build, catch all ambiguities)
+{
+  const raw =
+    "Make me a logo for a coffee brand. It should involve the name of the coffee brand but not the usual coffe beans,cup or coffee smog. it should obviously follow the coffee colour pallete all different shades of brown but also includes tints of emerald or forest green to give it a contrasting dynamic view. ht should engrave the initials of the brand as well as making it visually appealing. i need a logo for my main page and then different versions of it for the packagings, social media page, website etc";
+  const audit = runDeterministicAudit(raw);
+  const titles = audit.items.map((i) => i.title.toLowerCase());
+
+  assert.equal(audit.discipline, "branding");
+  assert.ok(!titles.some((t) => t === "website build"), "Must NOT falsely confirm Website Build for logo placement");
+  assert.ok(!titles.some((t) => t === "packaging design"), "Must NOT falsely confirm Packaging Design for logo placement");
+  assert.ok(titles.some((t) => t.includes("clarify brand")), "Should flag unnamed coffee brand");
+  assert.ok(titles.some((t) => t.includes("missing brand name")), "Should flag missing brand name & initials");
+  assert.ok(titles.some((t) => t.includes("negative direction")), "Should flag negative-only direction");
+  assert.ok(titles.some((t) => t.includes("unpinned color palette")), "Should flag unpinned color palette");
+  assert.ok(titles.some((t) => t.includes("unspecified deliverable variants")), "Should flag different versions");
+  assert.ok(titles.some((t) => t.includes("unspecified social platforms")), "Should flag social media page");
+  assert.ok(titles.some((t) => t.includes("unspecified main page")), "Should flag main page placement");
+  assert.ok(titles.some((t) => t.includes("unspecified packaging formats")), "Should flag packagings placement");
+  assert.ok(titles.some((t) => t.includes("contrasting")), "Should flag 'contrasting'");
+  assert.ok(titles.some((t) => t.includes("visually appealing")), "Should flag 'visually appealing'");
+  assert.ok(titles.some((t) => t.includes("engrave")), "Should flag 'engrave'");
+}
+
 console.log("All BriefReady unit & integration tests passed!");
