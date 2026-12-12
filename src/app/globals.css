@@ -29,6 +29,8 @@
     background: radial-gradient(1100px 560px at 16% -8%, rgba(124, 221, 255, 0.34), transparent 62%),
       radial-gradient(880px 500px at 86% 2%, rgba(200, 241, 255, 0.52), transparent 58%),
       #f7f9ff;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: #091520;
     font-family: var(--font-sans);
     min-height: 100vh;
@@ -94,20 +96,41 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-ease, .quote-pulse, .star-twinkle {
+  .btn-ease, .quote-pulse, .star-twinkle, .aurora-breathe, .shooting-star {
     transition: none !important;
     animation: none !important;
   }
 }
 
 @keyframes starTwinkle {
-  0%, 100% { opacity: 0.35; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.12); }
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes auroraBreathe {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+@keyframes shootingStar {
+  0%, 78% { opacity: 0; transform: translate3d(0, 0, 0); }
+  82% { opacity: 0.9; }
+  90% { opacity: 0; transform: translate3d(-260px, 140px, 0); }
+  100% { opacity: 0; transform: translate3d(-260px, 140px, 0); }
 }
 
 .star-twinkle {
   animation: starTwinkle var(--twinkle-dur, 4s) ease-in-out infinite;
   animation-delay: var(--twinkle-delay, 0s);
+}
+
+.aurora-breathe {
+  animation: auroraBreathe 11s ease-in-out infinite;
+}
+
+.shooting-star {
+  animation: shootingStar 9s ease-out infinite;
+  animation-delay: 2s;
 }
 
 /* Pharos-inspired Starry Night Dark Mode */
@@ -116,9 +139,11 @@ html.dark {
 }
 
 html.dark body {
-  background: radial-gradient(1000px 520px at 18% -8%, rgba(165, 180, 252, 0.14), transparent 60%),
-    radial-gradient(820px 460px at 84% 6%, rgba(251, 207, 125, 0.09), transparent 58%),
-    linear-gradient(180deg, #070b16 0%, #0f172a 55%, #111c33 100%);
+  background: radial-gradient(1000px 520px at 18% -8%, rgba(165, 180, 252, 0.16), transparent 60%),
+    radial-gradient(820px 460px at 84% 6%, rgba(251, 207, 125, 0.11), transparent 58%),
+    linear-gradient(180deg, #060a14 0%, #0d1629 55%, #111d36 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: #f1f5f9;
 }
 

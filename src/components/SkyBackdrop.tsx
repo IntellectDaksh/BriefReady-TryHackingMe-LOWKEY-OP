@@ -15,21 +15,21 @@ const CLOUDS: CloudLayer[] = [
     box: [-80, 90, 680, 200],
     depth: 0.3,
     filter: "paintSoft",
-    opacity: 0.55,
+    opacity: 0.58,
     body: (_f, _w, soft) => <ellipse cx="260" cy="190" rx="260" ry="60" fill={soft} />,
   },
   {
     box: [780, 40, 740, 200],
     depth: 0.25,
     filter: "paintSoft",
-    opacity: 0.55,
+    opacity: 0.58,
     body: (_f, warm) => <ellipse cx="1150" cy="140" rx="300" ry="50" fill={warm} />,
   },
   {
     box: [520, 190, 380, 200],
     depth: 0.45,
     filter: "paint",
-    opacity: 0.72,
+    opacity: 0.74,
     body: (f) => (
       <>
         <ellipse cx="700" cy="300" rx="120" ry="48" fill={f} />
@@ -41,7 +41,7 @@ const CLOUDS: CloudLayer[] = [
     box: [1280, 140, 360, 180],
     depth: 0.4,
     filter: "paint",
-    opacity: 0.68,
+    opacity: 0.7,
     body: (f) => (
       <>
         <ellipse cx="1460" cy="230" rx="110" ry="40" fill={f} />
@@ -80,34 +80,18 @@ const CLOUDS: CloudLayer[] = [
   },
 ];
 
-const STARS = [
-  { x: 5, y: 11, r: 1.5, dur: "3.2s", delay: "0.1s", gold: false },
-  { x: 11, y: 24, r: 1.1, dur: "4.6s", delay: "1.1s", gold: true },
-  { x: 17, y: 8, r: 1.7, dur: "3.7s", delay: "0.6s", gold: false },
-  { x: 23, y: 31, r: 1.0, dur: "5.2s", delay: "1.8s", gold: false },
-  { x: 29, y: 15, r: 1.5, dur: "4.0s", delay: "0.4s", gold: true },
-  { x: 35, y: 27, r: 1.2, dur: "3.5s", delay: "2.1s", gold: false },
-  { x: 42, y: 7, r: 1.8, dur: "4.8s", delay: "0.9s", gold: false },
-  { x: 49, y: 20, r: 1.1, dur: "3.4s", delay: "1.5s", gold: true },
-  { x: 55, y: 12, r: 1.5, dur: "4.3s", delay: "0.3s", gold: false },
-  { x: 61, y: 30, r: 1.2, dur: "5.0s", delay: "2.4s", gold: false },
-  { x: 68, y: 9, r: 1.9, dur: "3.8s", delay: "0.6s", gold: true },
-  { x: 74, y: 23, r: 1.1, dur: "4.7s", delay: "1.3s", gold: false },
-  { x: 80, y: 14, r: 1.6, dur: "3.9s", delay: "0.2s", gold: false },
-  { x: 87, y: 28, r: 1.3, dur: "4.5s", delay: "1.7s", gold: true },
-  { x: 93, y: 10, r: 1.6, dur: "3.6s", delay: "0.7s", gold: false },
-  { x: 8, y: 48, r: 1.2, dur: "4.3s", delay: "0.8s", gold: false },
-  { x: 19, y: 63, r: 1.5, dur: "3.7s", delay: "1.9s", gold: true },
-  { x: 33, y: 55, r: 1.1, dur: "5.1s", delay: "0.5s", gold: false },
-  { x: 46, y: 72, r: 1.4, dur: "4.0s", delay: "2.2s", gold: false },
-  { x: 59, y: 58, r: 1.3, dur: "3.6s", delay: "1.0s", gold: true },
-  { x: 71, y: 69, r: 1.6, dur: "4.8s", delay: "0.1s", gold: false },
-  { x: 84, y: 52, r: 1.2, dur: "4.2s", delay: "1.4s", gold: true },
-  { x: 92, y: 76, r: 1.5, dur: "3.5s", delay: "2.0s", gold: false },
-  { x: 14, y: 83, r: 1.3, dur: "4.9s", delay: "0.4s", gold: false },
-  { x: 52, y: 86, r: 1.4, dur: "3.8s", delay: "1.6s", gold: true },
-  { x: 77, y: 84, r: 1.1, dur: "4.4s", delay: "0.9s", gold: false },
-];
+// Deterministic rich starfield (90 stars across 3 depth tiers)
+const STARS = Array.from({ length: 90 }, (_, i) => {
+  const x = ((i * 73 + 19) % 97) + 1.5;
+  const y = ((i * 41 + 7) % 94) + 2;
+  const tier = i % 5 === 0 ? "bright" : i % 2 === 0 ? "mid" : "dim";
+  const r = tier === "bright" ? 2.1 : tier === "mid" ? 1.4 : 0.95;
+  const dur = `${(2.4 + ((i * 17) % 32) / 10).toFixed(1)}s`;
+  const delay = `${(((i * 13) % 40) / 10).toFixed(1)}s`;
+  const gold = i % 4 === 0;
+  const sparkle = i % 11 === 0;
+  return { x, y, r, dur, delay, gold, sparkle };
+});
 
 const isReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -200,8 +184,8 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
   }, []);
 
   const cloudFill = isDark ? "url(#nightCloudBody)" : "url(#dayCloudBody)";
-  const accentWarm = isDark ? "#2a3b59" : "#fff4df";
-  const accentSoft = isDark ? "#1e2d47" : "#e9f2f8";
+  const accentWarm = isDark ? "#35496e" : "#fff4df";
+  const accentSoft = isDark ? "#253654" : "#e9f2f8";
 
   return (
     <div
@@ -209,7 +193,6 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
-      {/* Shared painterly SVG filter definitions (AdSnitch-inspired) */}
       <svg width="0" height="0" style={{ position: "absolute" }}>
         <defs>
           <radialGradient id="dayCloudBody" cx=".55" cy=".3" r=".75">
@@ -217,10 +200,10 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
             <stop offset=".45" stopColor="#f3f1ee" />
             <stop offset="1" stopColor="#9fb7cc" />
           </radialGradient>
-          <radialGradient id="nightCloudBody" cx=".55" cy=".3" r=".75">
-            <stop offset="0" stopColor="#324668" />
-            <stop offset=".5" stopColor="#1e2b45" />
-            <stop offset="1" stopColor="#0f172a" />
+          <radialGradient id="nightCloudBody" cx=".55" cy=".25" r=".78">
+            <stop offset="0" stopColor="#435a85" />
+            <stop offset=".5" stopColor="#263654" />
+            <stop offset="1" stopColor="#121d33" />
           </radialGradient>
           <filter id="paint" x="-20%" y="-20%" width="140%" height="140%">
             <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7" />
@@ -235,46 +218,80 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
         </defs>
       </svg>
 
-      {/* Starry Night Layer (only in Dark Mode) */}
+      {/* Living Starry Night Layer */}
       {isDark && (
         <svg
           viewBox="0 0 1600 900"
-          className="absolute inset-0 w-full h-full object-cover"
-          preserveAspectRatio="xMidYMin slice"
+          className="fixed inset-0 w-screen h-screen"
+          preserveAspectRatio="xMidYMid slice"
         >
           <defs>
-            <radialGradient id="nightAurora1" cx="20%" cy="10%" r="55%">
-              <stop offset="0%" stopColor="#a5b4fc" stopOpacity="0.18" />
+            <radialGradient id="nightAurora1" cx="22%" cy="15%" r="55%">
+              <stop offset="0%" stopColor="#a5b4fc" stopOpacity="0.2" />
               <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
             </radialGradient>
-            <radialGradient id="nightAurora2" cx="85%" cy="15%" r="50%">
-              <stop offset="0%" stopColor="#fbcf7d" stopOpacity="0.12" />
+            <radialGradient id="nightAurora2" cx="82%" cy="20%" r="50%">
+              <stop offset="0%" stopColor="#fbcf7d" stopOpacity="0.14" />
               <stop offset="100%" stopColor="#0f172a" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect width="1600" height="900" fill="url(#nightAurora1)" />
-          <rect width="1600" height="900" fill="url(#nightAurora2)" />
-          {STARS.map((s, idx) => (
-            <circle
-              key={idx}
-              cx={s.x * 16}
-              cy={s.y * 9}
-              r={s.r * 1.4}
-              fill={s.gold ? "#fbcf7d" : "#f1f5f9"}
-              className="star-twinkle"
-              style={
-                {
-                  "--twinkle-dur": s.dur,
-                  "--twinkle-delay": s.delay,
-                  transformOrigin: `${s.x * 16}px ${s.y * 9}px`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
+          <g className="aurora-breathe" style={{ transformOrigin: "800px 450px" }}>
+            <rect width="1600" height="900" fill="url(#nightAurora1)" />
+            <rect width="1600" height="900" fill="url(#nightAurora2)" />
+          </g>
+
+          {/* Subtle shooting star */}
+          <line
+            x1="1380"
+            y1="110"
+            x2="1470"
+            y2="60"
+            stroke="#fbcf7d"
+            strokeWidth="2"
+            strokeLinecap="round"
+            className="shooting-star"
+          />
+
+          {STARS.map((s, idx) => {
+            const cx = s.x * 16;
+            const cy = s.y * 9;
+            const color = s.gold ? "#fbcf7d" : "#e2e8f0";
+            return s.sparkle ? (
+              <path
+                key={idx}
+                d={`M ${cx} ${cy - 6} L ${cx + 1.5} ${cy - 1.5} L ${cx + 6} ${cy} L ${cx + 1.5} ${cy + 1.5} L ${cx} ${cy + 6} L ${cx - 1.5} ${cy + 1.5} L ${cx - 6} ${cy} L ${cx - 1.5} ${cy - 1.5} Z`}
+                fill={color}
+                className="star-twinkle"
+                style={
+                  {
+                    "--twinkle-dur": s.dur,
+                    "--twinkle-delay": s.delay,
+                    transformOrigin: `${cx}px ${cy}px`,
+                  } as React.CSSProperties
+                }
+              />
+            ) : (
+              <circle
+                key={idx}
+                cx={cx}
+                cy={cy}
+                r={s.r}
+                fill={color}
+                className="star-twinkle"
+                style={
+                  {
+                    "--twinkle-dur": s.dur,
+                    "--twinkle-delay": s.delay,
+                    transformOrigin: `${cx}px ${cy}px`,
+                  } as React.CSSProperties
+                }
+              />
+            );
+          })}
         </svg>
       )}
 
-      {/* Drifting Painterly Clouds (both Day Sky & Moonlit Starry Night) */}
+      {/* Drifting Painterly Clouds */}
       {CLOUDS.map((c, i) => (
         <div
           key={i}
@@ -286,7 +303,7 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
             left: `${(c.box[0] / 1600) * 100}%`,
             top: `${(c.box[1] / 900) * 100}%`,
             width: `${(c.box[2] / 1600) * 100}%`,
-            opacity: isDark ? c.opacity * 0.42 : c.opacity,
+            opacity: isDark ? c.opacity * 0.72 : c.opacity,
           }}
         >
           <svg viewBox={c.box.join(" ")} width="100%" style={{ display: "block", overflow: "visible" }}>
