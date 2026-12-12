@@ -93,15 +93,38 @@ const STARS = Array.from({ length: 90 }, (_, i) => {
   return { x, y, r, dur, delay, gold, sparkle };
 });
 
-// Deterministic sunlit motes for Day Sky mode (45 floating particles)
-const DAY_MOTES = Array.from({ length: 45 }, (_, i) => ({
+// Deterministic sunlit pollen motes for Light Mode (55 floating particles)
+const DAY_MOTES = Array.from({ length: 55 }, (_, i) => ({
   x: ((i * 67 + 13) % 96) + 2,
   y: ((i * 53 + 11) % 92) + 4,
-  r: i % 5 === 0 ? 4.2 : i % 2 === 0 ? 2.6 : 1.6,
-  speedX: 4 + (i % 7) * 1.4,
-  speedY: -(3 + (i % 5) * 1.1),
-  gold: i % 3 === 0,
+  r: i % 5 === 0 ? 3.8 : i % 2 === 0 ? 2.2 : 1.4,
+  speedX: 3.5 + (i % 7) * 1.2,
+  speedY: -(2.5 + (i % 5) * 1.0),
+  gold: i % 3 !== 0,
 }));
+
+// Deterministic procedural grass blades along sloping hill
+const MEADOW_GRASS = Array.from({ length: 140 }, (_, i) => ({
+  nx: (i / 139) * 1.06 - 0.03,
+  h: 42 + ((i * 37) % 68),
+  phase: (i * 0.73) % (Math.PI * 2),
+  width: 1.4 + (i % 3) * 0.7,
+  hue: 72 + (i % 24),
+  light: 18 + (i % 16),
+}));
+
+// Deterministic multi-petal wildflowers along sloping hill
+const MEADOW_FLOWERS = Array.from({ length: 28 }, (_, i) => ({
+  nx: 0.04 + ((i * 0.034 + (i % 3) * 0.011) % 0.92),
+  stemH: 55 + ((i * 29) % 85),
+  petals: 5 + (i % 2),
+  size: 5.5 + (i % 4) * 2.2,
+  phase: (i * 1.1) % (Math.PI * 2),
+  palette: i % 3 === 0 ? "rgba(255, 248, 232, 0.88)" : i % 3 === 1 ? "rgba(251, 146, 60, 0.85)" : "rgba(253, 224, 71, 0.82)",
+  bokeh: i % 4 === 0,
+}));
+
+const hillYAt = (nx: number, ch: number) => ch * (0.56 + 0.22 * nx + 0.03 * Math.sin(nx * 4.2));
 
 const isReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -196,28 +219,165 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
           } else if (!isDarkRef.current) {
             const px = (mx + 0.5) * cw;
             const py = (my + 0.5) * ch;
-            // Cursor-following falling sunset rays
-            const sunX = cw * 0.84 + mx * 110;
-            const sunY = -40 + my * 40;
-            const rayOffsets = [-0.48, -0.26, -0.06, 0.16, 0.36];
-            for (let i = 0; i < rayOffsets.length; i++) {
-              const spread = rayOffsets[i] + mx * 0.22;
-              const targetX = sunX + spread * cw * 0.72;
-              const width = 90 + (i % 2) * 55;
-              const grad = ctx.createLinearGradient(sunX, 0, targetX, ch);
-              grad.addColorStop(0, "rgba(254, 240, 138, 0.26)");
-              grad.addColorStop(0.5, "rgba(251, 146, 60, 0.11)");
-              grad.addColorStop(1, "rgba(251, 146, 60, 0)");
-              ctx.fillStyle = grad;
+
+            // 1. Moody slate-teal -> golden-hour horizon sky
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, ch);
+            skyGrad.addColorStop(0, "#15323b");
+            skyGrad.addColorStop(0.32, "#29535c");
+            skyGrad.addColorStop(0.62, "#6a877d");
+            skyGrad.addColorStop(1, "#e2c493");
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, cw, ch);
+
+            // 2. Additive golden vortex bloom + rotating spiral arcs + star-flare
+            ctx.save();
+            ctx.globalCompositeOperation = "screen";
+            const vx = cw * 0.54 + mx * 28;
+            const vy = ch * 0.36 + my * 18;
+            const vortexCore = ctx.createRadialGradient(vx, vy, 12, vx, vy, cw * 0.45);
+            vortexCore.addColorStop(0, "rgba(255, 250, 230, 0.85)");
+            vortexCore.addColorStop(0.28, "rgba(253, 224, 138, 0.45)");
+            vortexCore.addColorStop(0.62, "rgba(217, 155, 78, 0.16)");
+            vortexCore.addColorStop(1, "rgba(22, 51, 60, 0)");
+            ctx.fillStyle = vortexCore;
+            ctx.fillRect(0, 0, cw, ch);
+
+            // Rotating concentric golden spiral rings
+            const ringCount = 5;
+            for (let rIdx = 0; rIdx < ringCount; rIdx++) {
+              const rx = cw * (0.12 + rIdx * 0.068);
+              const ry = ch * (0.07 + rIdx * 0.042);
+              const rot = -0.18 + Math.sin(t * 0.35 + rIdx * 0.6) * 0.05;
+              ctx.save();
+              ctx.translate(vx, vy);
+              ctx.rotate(rot);
               ctx.beginPath();
-              ctx.moveTo(sunX - 18, sunY);
-              ctx.lineTo(sunX + 18, sunY);
-              ctx.lineTo(targetX + width, ch);
-              ctx.lineTo(targetX - width, ch);
+              ctx.ellipse(0, 0, rx, ry, 0, t * (0.18 + rIdx * 0.03), t * (0.18 + rIdx * 0.03) + Math.PI * 1.55);
+              ctx.strokeStyle = `rgba(254, 240, 185, ${0.34 - rIdx * 0.045})`;
+              ctx.lineWidth = 10 - rIdx * 1.4;
+              ctx.lineCap = "round";
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // Bright star-flare on right vortex rim
+            const fx = cw * 0.76 + mx * 42;
+            const fy = ch * 0.41 + my * 22;
+            const flare = ctx.createRadialGradient(fx, fy, 2, fx, fy, 95);
+            flare.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+            flare.addColorStop(0.25, "rgba(254, 240, 138, 0.65)");
+            flare.addColorStop(1, "rgba(245, 158, 11, 0)");
+            ctx.fillStyle = flare;
+            ctx.beginPath();
+            ctx.arc(fx, fy, 95, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cursor-following falling volumetric sunset rays
+            const rayOffsets = [-0.45, -0.24, -0.05, 0.16, 0.35];
+            for (let i = 0; i < rayOffsets.length; i++) {
+              const spread = rayOffsets[i] + mx * 0.24;
+              const targetX = fx + spread * cw * 0.68;
+              const w = 85 + (i % 2) * 50;
+              const rGrad = ctx.createLinearGradient(fx, fy - 40, targetX, ch);
+              rGrad.addColorStop(0, "rgba(254, 243, 199, 0.24)");
+              rGrad.addColorStop(0.55, "rgba(251, 191, 120, 0.09)");
+              rGrad.addColorStop(1, "rgba(251, 191, 120, 0)");
+              ctx.fillStyle = rGrad;
+              ctx.beginPath();
+              ctx.moveTo(fx - 14, fy - 40);
+              ctx.lineTo(fx + 14, fy - 40);
+              ctx.lineTo(targetX + w, ch);
+              ctx.lineTo(targetX - w, ch);
               ctx.closePath();
               ctx.fill();
             }
+            ctx.restore();
 
+            // 3. Sloping dark-olive wildflower hill
+            const hillGrad = ctx.createLinearGradient(0, ch * 0.5, 0, ch);
+            hillGrad.addColorStop(0, "#3b4b2f");
+            hillGrad.addColorStop(0.45, "#1f2b1c");
+            hillGrad.addColorStop(1, "#0e150e");
+            ctx.fillStyle = hillGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, ch);
+            for (let s = 0; s <= 24; s++) {
+              const nx = s / 24;
+              ctx.lineTo(nx * cw, hillYAt(nx, ch));
+            }
+            ctx.lineTo(cw, ch);
+            ctx.closePath();
+            ctx.fill();
+
+            // 4. Swaying backlit grass blades
+            for (const g of MEADOW_GRASS) {
+              const gx = g.nx * cw;
+              const baseY = hillYAt(g.nx, ch) + 26;
+              const sway = Math.sin(t * 1.45 + g.nx * 9 + g.phase) * 12 + mx * 10;
+              ctx.beginPath();
+              ctx.moveTo(gx - g.width, ch);
+              ctx.quadraticCurveTo(gx, baseY + (ch - baseY) * 0.35, gx + sway, baseY - g.h * 0.55);
+              ctx.quadraticCurveTo(gx + g.width, baseY + (ch - baseY) * 0.35, gx + g.width, ch);
+              ctx.fillStyle = `hsla(${g.hue}, 38%, ${g.light}%, 0.85)`;
+              ctx.fill();
+            }
+
+            // 5. Swaying multi-petal wildflowers + soft foreground bokeh
+            for (const f of MEADOW_FLOWERS) {
+              const fxPos = f.nx * cw;
+              const baseY = hillYAt(f.nx, ch) + 18;
+              const sway = Math.sin(t * 1.2 + f.nx * 7 + f.phase) * 14 + mx * 14;
+              const headX = fxPos + sway;
+              const headY = baseY - f.stemH * 0.55;
+
+              ctx.beginPath();
+              ctx.moveTo(fxPos, ch);
+              ctx.quadraticCurveTo(fxPos - 4, baseY + 25, headX, headY);
+              ctx.strokeStyle = "rgba(62, 79, 44, 0.85)";
+              ctx.lineWidth = 1.6;
+              ctx.stroke();
+
+              if (f.bokeh) {
+                ctx.save();
+                ctx.globalCompositeOperation = "screen";
+                const bGrad = ctx.createRadialGradient(headX, headY, 1, headX, headY, f.size * 3.1);
+                bGrad.addColorStop(0, f.palette);
+                bGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+                ctx.fillStyle = bGrad;
+                ctx.beginPath();
+                ctx.arc(headX, headY, f.size * 3.1, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+              } else {
+                ctx.save();
+                ctx.translate(headX, headY);
+                ctx.rotate(sway * 0.015);
+                ctx.fillStyle = f.palette;
+                for (let p = 0; p < f.petals; p++) {
+                  const a = (p * Math.PI * 2) / f.petals;
+                  ctx.beginPath();
+                  ctx.ellipse(
+                    Math.cos(a) * f.size * 0.62,
+                    Math.sin(a) * f.size * 0.62,
+                    f.size * 0.45,
+                    f.size * 0.25,
+                    a,
+                    0,
+                    Math.PI * 2
+                  );
+                  ctx.fill();
+                }
+                ctx.beginPath();
+                ctx.arc(0, 0, f.size * 0.26, 0, Math.PI * 2);
+                ctx.fillStyle = "#fef08a";
+                ctx.fill();
+                ctx.restore();
+              }
+            }
+
+            // 6. Floating sunlit pollen motes
+            ctx.save();
+            ctx.globalCompositeOperation = "screen";
             for (const m of DAY_MOTES) {
               const bx = (((m.x / 100) * cw + t * m.speedX) % (cw + 40)) - 20;
               const by = ((((m.y / 100) * ch + t * m.speedY) % (ch + 40)) + ch + 40) % (ch + 40) - 20;
@@ -226,10 +386,11 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
               ctx.beginPath();
               ctx.arc(bx, by, m.r * boost, 0, Math.PI * 2);
               ctx.fillStyle = m.gold
-                ? `rgba(251, 191, 36, ${dist < 140 ? 0.34 : 0.18})`
-                : `rgba(255, 255, 255, ${dist < 140 ? 0.65 : 0.42})`;
+                ? `rgba(254, 240, 138, ${dist < 140 ? 0.62 : 0.35})`
+                : `rgba(255, 255, 255, ${dist < 140 ? 0.72 : 0.45})`;
               ctx.fill();
             }
+            ctx.restore();
           }
         }
       }
@@ -299,22 +460,9 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
         </defs>
       </svg>
 
-      {/* Dreamy Moody Painterly Golden-Vortex & Wildflower Meadow (Light Mode) */}
+      {/* Editorial Orbital Framing & Crosshair Stars (Light Mode, no static image, no text) */}
       {!isDark && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          <img
-            src="/images/sunset-dream.jpg"
-            alt=""
-            className="fixed inset-0 w-screen h-screen object-cover object-center scale-[1.03] transition-opacity duration-700"
-          />
-          {/* Soft optical bloom & editorial framing rings/crosshairs (no text) */}
-          <div
-            className="fixed inset-0"
-            style={{
-              background:
-                "radial-gradient(60% 50% at 58% 40%, rgba(255, 244, 214, 0.28), transparent 72%), linear-gradient(180deg, rgba(22, 51, 60, 0.18) 0%, transparent 38%, rgba(17, 26, 20, 0.22) 100%)",
-            }}
-          />
           <svg
             viewBox="0 0 1600 900"
             className="fixed inset-0 w-screen h-screen"
