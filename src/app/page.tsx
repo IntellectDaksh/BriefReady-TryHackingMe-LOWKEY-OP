@@ -200,7 +200,7 @@ export default function HomePage() {
       <div className="no-print relative min-h-screen flex flex-col">
         <SkyBackdrop isDark={isDark} />
 
-        <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/75 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-white/20 bg-gradient-to-b from-white/38 to-white/18 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2.5">
               <LogoMark size={25} />
