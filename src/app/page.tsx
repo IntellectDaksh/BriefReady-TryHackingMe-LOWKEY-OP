@@ -11,6 +11,8 @@ import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { runDeterministicAudit } from "@/lib/briefready/deterministicEngine";
 import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
+import { mergeClientReply } from "@/lib/briefready/replyDiff";
+import { parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
 
 const SAMPLE_PRESETS = [
@@ -30,6 +32,10 @@ const SAMPLE_PRESETS = [
     label: "Copywriting / Content",
     text: "We need engaging copywriting for our SaaS landing page and some LinkedIn posts to sound professional and high-converting. Budget is $1,200.",
   },
+  {
+    label: "WhatsApp Thread",
+    text: "[10:12] Client: Hi, we need a modern bakery website with a blog and online ordering.\n[10:18] Client: Actually skip the blog, instead add table booking by Friday.",
+  },
 ];
 
 const THEME_KEY = "briefready_theme";
@@ -45,6 +51,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [isDark, setIsDark] = useState(false);
+  const [threadInfo, setThreadInfo] = useState<ParsedThread | null>(null);
 
   useEffect(() => {
     try {
@@ -54,6 +61,10 @@ export default function HomePage() {
       if (savedTheme === "dark") {
         setIsDark(true);
         document.documentElement.classList.add("dark");
+      }
+      const replyParam = new URLSearchParams(window.location.search).get("reply");
+      if (replyParam) {
+        setAudit((prev) => (prev ? mergeClientReply(prev, replyParam).updated : prev));
       }
     } catch {
       // Ignore storage errors
@@ -101,11 +112,15 @@ export default function HomePage() {
     setError(null);
     setActiveItemId(null);
 
+    const parsedThread = parseMessageThread(trimmed);
+    setThreadInfo(parsedThread.isThread ? parsedThread : null);
+    const auditInput = parsedThread.isThread ? parsedThread.effectiveText : trimmed;
+
     try {
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rawText: trimmed, discipline }),
+        body: JSON.stringify({ rawText: auditInput, discipline }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -322,6 +337,26 @@ export default function HomePage() {
               <p role="alert" className="mt-2 text-xs font-medium text-[#c92a35]">
                 {error}
               </p>
+            )}
+
+            {threadInfo?.isThread && (
+              <div className="mt-2.5 rounded-lg bg-[#eef6fc]/80 border border-[rgba(28,55,73,0.12)] px-3 py-2 text-xs flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[#091520]">
+                  Thread Parsed ({threadInfo.messageCount} turns • {threadInfo.speakers.join(", ")})
+                </span>
+                {threadInfo.superseded.length > 0 ? (
+                  threadInfo.superseded.map((s, idx) => (
+                    <span
+                      key={idx}
+                      className="px-2 py-0.5 rounded-full bg-[#b7741a]/14 text-[#9a5b0c] border border-[#b7741a]/25 text-[11px] font-medium"
+                    >
+                      Superseded: &ldquo;{s.dropped}&rdquo; (Turn {s.turnIndex})
+                    </span>
+                  ))
+                ) : (
+                  <span className="text-[#5a6b7a] text-[11px]">No cancelled items detected.</span>
+                )}
+              </div>
             )}
           </section>
 

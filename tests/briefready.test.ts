@@ -1,7 +1,11 @@
 import assert from "node:assert/strict";
+import { generateChangeOrder } from "../src/lib/briefready/changeOrder";
 import { runDeterministicAudit } from "../src/lib/briefready/deterministicEngine";
+import { estimateEffort } from "../src/lib/briefready/effortEstimator";
+import { buildIntakeUrl, decodeIntakePayload } from "../src/lib/briefready/intakeCodec";
 import { scanLexicon } from "../src/lib/briefready/lexicon";
 import { mergeClientReply } from "../src/lib/briefready/replyDiff";
+import { parseMessageThread } from "../src/lib/briefready/threadParser";
 import {
   applyInlineBracketLock,
   locateExactSpan,
@@ -241,6 +245,35 @@ import type { BriefItem } from "../src/lib/briefready/types";
     "Need a simple 1-page minimalist website with user login, Stripe marketplace, AI chatbot, and 3D WebGL animations for $200 by tomorrow."
   );
   assert.ok(contradictionAudit.items.some((i) => i.title.includes("Contradiction")));
+}
+
+// 12. 5 Major Additions tests (Effort Estimator, Thread Parser, Change Order, Intake Codec)
+{
+  const audit = runDeterministicAudit(
+    "Build an immersive 3D WebGL website with online ordering and per-service own page ASAP."
+  );
+  const effort = estimateEffort(audit);
+  assert.ok(effort.totalMultiplier >= 2.6, "Immersive + WebGL + own page + ASAP should be High Creep Risk");
+  assert.equal(effort.riskTier, "High Creep Risk");
+
+  const thread = parseMessageThread(
+    "[10:12] Client: Build a bakery website with a blog and online ordering.\n[10:18] Client: Actually skip the blog, instead add table booking by Friday."
+  );
+  assert.equal(thread.isThread, true);
+  assert.equal(thread.superseded.length, 1);
+  assert.equal(thread.superseded[0].dropped, "blog");
+  const threadAudit = runDeterministicAudit(thread.effectiveText);
+  assert.ok(!threadAudit.items.some((i) => i.title === "Blog / Articles"), "Skipped blog must not be confirmed");
+
+  const baseline = runDeterministicAudit("Build a 3-page landing page by Friday.");
+  const co = generateChangeOrder(baseline, "Also add user login and Stripe checkout.");
+  assert.ok(co.addedItems.some((i) => i.title === "User Authentication"));
+  assert.ok(co.effortDelta > 0);
+
+  const url = buildIntakeUrl(baseline, "https://briefready.test");
+  const dParam = new URL(url).searchParams.get("d");
+  const decoded = decodeIntakePayload(dParam);
+  assert.ok(decoded && decoded.questions.length > 0);
 }
 
 console.log("All BriefReady unit & integration tests passed!");

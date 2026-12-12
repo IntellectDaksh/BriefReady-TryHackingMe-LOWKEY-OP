@@ -1,5 +1,6 @@
 "use client";
 
+import { estimateEffort } from "@/lib/briefready/effortEstimator";
 import type { AuditResult, RequirementCategory } from "@/lib/briefready/types";
 
 interface Props {
@@ -34,6 +35,7 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
   const topBlockers = audit.items
     .filter((i) => i.status !== "confirmed")
     .slice(0, 4);
+  const effort = estimateEffort(audit);
 
   return (
     <div className="flex flex-col gap-4">
@@ -123,6 +125,45 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
                 </button>
               ))}
             </div>
+          </div>
+        )}
+      </div>
+
+      {/* Card 3: Scope Creep & Effort Multiplier Estimator */}
+      <div className="workbench-surface rounded-xl p-4 flex flex-col gap-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#091520]">Effort Creep Multiplier</span>
+          <span
+            className={`font-mono text-xs font-bold px-2 py-0.5 rounded-full border ${
+              effort.riskTier === "High Creep Risk"
+                ? "text-[#c92a35] bg-[#c92a35]/10 border-[#c92a35]/25"
+                : effort.riskTier === "Elevated"
+                  ? "text-[#9a5b0c] bg-[#b7741a]/12 border-[#b7741a]/25"
+                  : "text-[#0f9a6e] bg-[#0f9a6e]/10 border-[#0f9a6e]/25"
+            }`}
+          >
+            {effort.totalMultiplier}x • {effort.riskTier}
+          </span>
+        </div>
+
+        {effort.factors.length === 0 ? (
+          <p className="text-[11.5px] text-[#5a6b7a]">
+            Base 1.0x scope — no major hidden effort multipliers detected.
+          </p>
+        ) : (
+          <div className="flex flex-col gap-1">
+            {effort.factors.slice(0, 4).map((f) => (
+              <button
+                key={f.label}
+                type="button"
+                disabled={!f.itemId}
+                onClick={() => f.itemId && onSelectItem(f.itemId)}
+                className="flex items-center justify-between gap-2 text-left text-[11.5px] rounded-md px-2 py-1 bg-white/55 border border-[rgba(28,55,73,0.08)] hover:bg-[#eef6fc] disabled:cursor-default btn-ease"
+              >
+                <span className="text-[#3d5163] truncate">{f.label}</span>
+                <span className="font-mono font-semibold text-[#9a5b0c] shrink-0">{f.deltaLabel}</span>
+              </button>
+            ))}
           </div>
         )}
       </div>
