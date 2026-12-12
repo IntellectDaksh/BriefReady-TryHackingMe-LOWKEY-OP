@@ -20,6 +20,8 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
   const total = Math.max(audit.items.length, 1);
   const confirmed = audit.summary.confirmedCount;
   const pct = Math.round((confirmed / total) * 100);
+  const unclearPct = Math.round((audit.summary.unclearCount / total) * 100);
+  const missingPct = Math.max(0, 100 - pct - unclearPct);
   const openCount = audit.summary.unclearCount + audit.summary.missingCount;
 
   const statusText =
@@ -48,10 +50,21 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
           </span>
         </div>
 
-        <div className="h-2 w-full rounded-full bg-[#eef3fa] overflow-hidden border border-[rgba(28,55,73,0.08)]">
+        <div className="h-2 w-full rounded-full bg-[#eef3fa] overflow-hidden border border-[rgba(28,55,73,0.08)] flex">
           <div
-            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+            className="h-full bg-[#0f9a6e] transition-all duration-300"
             style={{ width: `${pct}%` }}
+            title={`Confirmed: ${pct}%`}
+          />
+          <div
+            className="h-full bg-[#b7741a] transition-all duration-300"
+            style={{ width: `${unclearPct}%` }}
+            title={`Unclear: ${unclearPct}%`}
+          />
+          <div
+            className="h-full bg-[#c92a35] transition-all duration-300"
+            style={{ width: `${missingPct}%` }}
+            title={`Missing: ${missingPct}%`}
           />
         </div>
 
@@ -161,7 +174,15 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
                 className="flex items-center justify-between gap-2 text-left text-[11.5px] rounded-md px-2 py-1 bg-white/55 border border-[rgba(28,55,73,0.08)] hover:bg-[#eef6fc] disabled:cursor-default btn-ease"
               >
                 <span className="text-[#3d5163] truncate">{f.label}</span>
-                <span className="font-mono font-semibold text-[#9a5b0c] shrink-0">{f.deltaLabel}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="w-12 h-1.5 rounded-full bg-[#eef3fa] overflow-hidden">
+                    <div
+                      className="h-full bg-[#b7741a] rounded-full"
+                      style={{ width: `${Math.min(100, Math.round((f.delta / 1.5) * 100))}%` }}
+                    />
+                  </div>
+                  <span className="font-mono font-semibold text-[#9a5b0c]">{f.deltaLabel}</span>
+                </div>
               </button>
             ))}
           </div>

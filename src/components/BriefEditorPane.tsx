@@ -86,6 +86,9 @@ export function BriefEditorPane({
   const [inlineAnswers, setInlineAnswers] = useState<Record<string, string>>({});
   const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
   const [briefFieldOverrides, setBriefFieldOverrides] = useState<Record<string, string>>({});
+  const [showSowPreview, setShowSowPreview] = useState(false);
+  const [hideResolved, setHideResolved] = useState(false);
+  const [lockedToast, setLockedToast] = useState<string | null>(null);
 
   const confirmedByCategory = (cats: RequirementCategory[]) => {
     const matched = audit.items.filter(
@@ -154,6 +157,8 @@ export function BriefEditorPane({
       return copy;
     });
     onSelectItem(item.id);
+    setLockedToast(item.title);
+    setTimeout(() => setLockedToast(null), 2200);
   };
 
   const addCustomItem = () => {
@@ -247,7 +252,14 @@ export function BriefEditorPane({
             </select>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowSowPreview((v) => !v)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 border border-[rgba(28,55,73,0.16)] text-[#3d5163] hover:text-[#091520] btn-ease cursor-pointer"
+            >
+              {showSowPreview ? "Hide SOW Preview" : "Preview SOW"}
+            </button>
             <button
               type="button"
               onClick={() => downloadSowPdf(audit)}
@@ -298,13 +310,95 @@ export function BriefEditorPane({
             );
           })}
         </div>
+
+        {showSowPreview && (
+          <div className="mt-3 rounded-lg bg-white/85 border border-[rgba(28,55,73,0.14)] p-3 text-xs space-y-2 animate-panel-in">
+            <div className="flex items-center justify-between border-b border-[rgba(28,55,73,0.08)] pb-1.5">
+              <span className="font-semibold text-[#091520]">SOW Executive Preview</span>
+              <span className="font-mono text-[10.5px] text-[#5a6b7a]">
+                {DISCIPLINE_LABELS[audit.discipline]}
+              </span>
+            </div>
+            <p className="text-[#3d5163]">{audit.projectGoal}</p>
+            <div className="text-[11px] text-[#0f9a6e] font-medium">
+              Locked Deliverables:{" "}
+              {audit.items
+                .filter((i) => i.status === "confirmed" && i.category === "deliverable")
+                .map((i) => i.title)
+                .join(", ") || "Pending confirmation"}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* BLOCK 2: Deliverables & Scope Checklist */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[rgba(28,55,73,0.1)] bg-white/45">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-[#3d5163]">
-          2. Deliverables &amp; Decisions Checklist
-        </h3>
+        <div className="flex items-center gap-2">
+          {(() => {
+            const pct = Math.round(
+              (audit.summary.confirmedCount / Math.max(1, audit.items.length)) * 100
+            );
+            const r = 7;
+            const c = 2 * Math.PI * r;
+            const offset = c - (pct / 100) * c;
+            return (
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+                <circle cx="9" cy="9" r={r} fill="none" stroke="rgba(28,55,73,0.14)" strokeWidth="2.5" />
+                <circle
+                  cx="9"
+                  cy="9"
+                  r={r}
+                  fill="none"
+                  stroke="#0f9a6e"
+                  strokeWidth="2.5"
+                  strokeDasharray={c}
+                  strokeDashoffset={offset}
+                  strokeLinecap="round"
+                  transform="rotate(-90 9 9)"
+                />
+              </svg>
+            );
+          })()}
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#3d5163]">
+            2. Deliverables &amp; Decisions Checklist
+          </h3>
+          {lockedToast && (
+            <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#0f9a6e]/12 text-[#0f9a6e] border border-[#0f9a6e]/25">
+              Locked ✓
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => {
+              const nextItems = audit.items.map((it) =>
+                it.status === "confirmed" ? { ...it, checked: true } : it
+              );
+              onChangeAudit({ ...audit, items: nextItems });
+            }}
+            className="text-[10.5px] px-2 py-1 rounded-md bg-white/75 border border-[rgba(28,55,73,0.12)] text-[#3d5163] hover:text-[#091520] cursor-pointer"
+          >
+            Check Confirmed
+          </button>
+          <button
+            type="button"
+            onClick={() => setHideResolved((v) => !v)}
+            className="text-[10.5px] px-2 py-1 rounded-md bg-white/75 border border-[rgba(28,55,73,0.12)] text-[#3d5163] hover:text-[#091520] cursor-pointer"
+          >
+            {hideResolved ? "Show Resolved" : "Hide Resolved"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const nextMissing = audit.items.find((i) => i.status !== "confirmed");
+              if (nextMissing) onSelectItem(nextMissing.id);
+            }}
+            className="text-[10.5px] px-2 py-1 rounded-md bg-white/75 border border-[rgba(28,55,73,0.12)] text-[#c92a35] font-medium cursor-pointer"
+          >
+            Next Open
+          </button>
+        </div>
         <div
           role="tablist"
           aria-label="Filter brief items by status"
@@ -337,16 +431,24 @@ export function BriefEditorPane({
       </div>
 
       <div className="divide-y divide-[rgba(28,55,73,0.1)] bg-white/60">
-        {filteredItems.map((item) => {
+        {filteredItems
+          .filter((i) => (!hideResolved ? true : i.status !== "confirmed"))
+          .map((item) => {
           const meta = STATUS_META[item.status];
           const StatusIcon = meta.icon;
           const isSelected = item.id === activeItemId;
+          const borderAccent =
+            item.status === "confirmed"
+              ? "border-l-[3px] border-l-[#0f9a6e]"
+              : item.status === "unclear"
+                ? "border-l-[3px] border-l-[#b7741a]"
+                : "border-l-[3px] border-l-[#c92a35]";
 
           return (
             <div
               key={item.id}
               onClick={() => onSelectItem(item.id)}
-              className={`px-4 py-3 transition-colors ${
+              className={`px-4 py-3 transition-colors ${borderAccent} ${
                 isSelected ? "bg-[#eef6fc]" : "hover:bg-white/80"
               }`}
             >

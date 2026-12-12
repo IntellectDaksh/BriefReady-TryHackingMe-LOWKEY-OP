@@ -102,6 +102,9 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
   const cloudRefs = useRef<(HTMLDivElement | null)[]>([]);
   const glowRef = useRef<HTMLDivElement>(null);
   const fgRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const isDarkRef = useRef(isDark);
+  isDarkRef.current = isDark;
 
   useEffect(() => {
     const host = rootRef.current;
@@ -159,6 +162,29 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       }
       if (fgRef.current) {
         fgRef.current.style.transform = `translate3d(${(mx * -26).toFixed(1)}px,${(my * -16).toFixed(1)}px,0)`;
+      }
+      const canvas = canvasRef.current;
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          const cw = (canvas.width = window.innerWidth);
+          const ch = (canvas.height = window.innerHeight);
+          ctx.clearRect(0, 0, cw, ch);
+          if (isDarkRef.current && finePointer) {
+            const px = (mx + 0.5) * cw;
+            const py = (my + 0.5) * ch;
+            const near = STARS.map((s) => ({ x: (s.x / 100) * cw, y: (s.y / 100) * ch }))
+              .filter((p) => Math.hypot(p.x - px, p.y - py) < 130);
+            ctx.strokeStyle = "rgba(251, 207, 125, 0.22)";
+            ctx.lineWidth = 0.85;
+            for (let i = 0; i < near.length; i++) {
+              ctx.beginPath();
+              ctx.moveTo(px, py);
+              ctx.lineTo(near[i].x, near[i].y);
+              ctx.stroke();
+            }
+          }
+        }
       }
       raf = requestAnimationFrame(frame);
     };
@@ -320,6 +346,19 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
         </div>
       ))}
 
+      {/* Interactive Constellation Canvas (Dark Mode) */}
+      <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none" />
+
+      {/* Horizon Sun-Ray / Moon-Halo Rim */}
+      <div
+        className="fixed -top-24 right-[6%] w-80 h-80 rounded-full blur-3xl pointer-events-none transition-colors duration-700"
+        style={{
+          background: isDark
+            ? "radial-gradient(circle, rgba(251, 207, 125, 0.16), rgba(165, 180, 252, 0.08) 55%, transparent 75%)"
+            : "radial-gradient(circle, rgba(255, 240, 200, 0.55), rgba(124, 221, 255, 0.25) 55%, transparent 75%)",
+        }}
+      />
+
       {/* Interactive Cursor-Parallax Atmospheric Glow */}
       <div
         ref={glowRef}
@@ -348,6 +387,12 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
             background: isDark ? "rgba(251, 207, 125, 0.09)" : "rgba(200, 241, 255, 0.45)",
           }}
         />
+        {!isDark && (
+          <div
+            className="absolute top-[38%] -right-24 w-[28vw] h-28 rounded-full blur-2xl opacity-35"
+            style={{ background: "rgba(255, 255, 255, 0.72)" }}
+          />
+        )}
       </div>
     </div>
   );

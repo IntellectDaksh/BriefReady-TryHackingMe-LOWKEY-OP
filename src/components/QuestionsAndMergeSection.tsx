@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Check, Copy, FileDown, FileDiff, GitMerge, Link2, Lock } from "lucide-react";
+import { ArrowUpToLine, Check, Copy, FileDown, FileDiff, GitMerge, Link2, Lock } from "lucide-react";
 import {
   downloadChangeOrderPdf,
   formatChangeOrderText,
@@ -50,6 +50,23 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
   const [baselineAudit, setBaselineAudit] = useState<AuditResult | null>(null);
   const [followupInput, setFollowupInput] = useState("");
   const [copiedCo, setCopiedCo] = useState(false);
+  const [copiedSingleId, setCopiedSingleId] = useState<string | null>(null);
+
+  const moveQuestionToTop = (id: string) => {
+    const target = audit.questions.find((q) => q.id === id);
+    if (!target) return;
+    onChangeAudit({
+      ...audit,
+      questions: [target, ...audit.questions.filter((q) => q.id !== id)],
+    });
+  };
+
+  const copySingleQuestion = async (q: ClientQuestion) => {
+    const text = `${q.topic}: ${q.question}${q.options.length ? "\n" + q.options.join("\n") : ""}`;
+    await navigator.clipboard.writeText(text);
+    setCopiedSingleId(q.id);
+    setTimeout(() => setCopiedSingleId(null), 1500);
+  };
 
   const visibleQuestions = showAllQuestions ? audit.questions : audit.questions.slice(0, 5);
 
@@ -183,17 +200,43 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
                 <span className="font-semibold text-[#091520] leading-snug">
                   {idx + 1}. {q.topic}
                 </span>
-                <span
-                  className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border shrink-0 ${
-                    PRIORITY_META[q.priority].textClass
-                  }`}
-                >
+                <div className="flex items-center gap-1 shrink-0">
+                  {idx > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => moveQuestionToTop(q.id)}
+                      title="Pin question to top"
+                      aria-label={`Pin ${q.topic} to top`}
+                      className="p-1 rounded text-[#5a6b7a] hover:text-[#091520] hover:bg-[#eef6fc] cursor-pointer"
+                    >
+                      <ArrowUpToLine className="w-3 h-3" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void copySingleQuestion(q)}
+                    title="Copy single question"
+                    aria-label={`Copy ${q.topic}`}
+                    className="p-1 rounded text-[#5a6b7a] hover:text-[#091520] hover:bg-[#eef6fc] cursor-pointer"
+                  >
+                    {copiedSingleId === q.id ? (
+                      <Check className="w-3 h-3 text-[#0f9a6e]" />
+                    ) : (
+                      <Copy className="w-3 h-3" />
+                    )}
+                  </button>
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${PRIORITY_META[q.priority].dotClass}`}
-                    aria-hidden="true"
-                  />
-                  {PRIORITY_META[q.priority].label}
-                </span>
+                    className={`inline-flex items-center gap-1.5 text-[10.5px] font-semibold px-2 py-0.5 rounded-full border ${
+                      PRIORITY_META[q.priority].textClass
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${PRIORITY_META[q.priority].dotClass}`}
+                      aria-hidden="true"
+                    />
+                    {PRIORITY_META[q.priority].label}
+                  </span>
+                </div>
               </div>
 
               <textarea
@@ -327,9 +370,12 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
                     .map((item) => (
                       <div
                         key={item.id}
-                        className="rounded-md px-2.5 py-1.5 bg-[#0f9a6e]/10 border border-[#0f9a6e]/25 text-[#091520]"
+                        className="rounded-md px-2.5 py-1.5 bg-[#0f9a6e]/10 border border-[#0f9a6e]/25 text-[#091520] animate-panel-in"
                       >
-                        <div className="font-semibold text-[#0f9a6e]">+ Resolved: {item.title}</div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#0f9a6e]">+ Resolved: {item.title}</span>
+                          <span className="text-[10px] line-through text-[#c92a35]">Missing</span>
+                        </div>
                         <div className="text-[11px] text-[#3d5163]">{item.detail}</div>
                       </div>
                     ))}
@@ -387,7 +433,16 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
               </div>
 
               {changeOrder ? (
-                <div className="space-y-2">
+                <div className="space-y-2 animate-panel-in">
+                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+                    <span className="px-2 py-0.5 rounded-full bg-[#0f9a6e]/10 text-[#0f9a6e] border border-[#0f9a6e]/25">
+                      +{changeOrder.addedItems.length} Deliverables
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#b7741a]/12 text-[#9a5b0c] border border-[#b7741a]/25">
+                      {changeOrder.effortDelta >= 0 ? "+" : ""}
+                      {changeOrder.effortDelta}x Effort
+                    </span>
+                  </div>
                   {changeOrder.addedItems.map((i) => (
                     <div
                       key={i.id}

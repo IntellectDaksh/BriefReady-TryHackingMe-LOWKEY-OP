@@ -205,4 +205,7 @@ export function downloadSowPdf(audit: AuditResult): void {
   }
 
   doc.save("BriefReady_Scope_of_Work.pdf");
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("briefready:sow-exported"));
+  }
 }

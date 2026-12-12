@@ -1,7 +1,25 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
-import { ArrowRight, FileText, Image as ImageIcon, Moon, RotateCcw, ShieldCheck, Sun, Upload } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  CheckCircle2,
+  FileDown,
+  FileText,
+  Film,
+  Globe,
+  Image as ImageIcon,
+  Link2,
+  Moon,
+  Palette,
+  PenTool,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Upload,
+} from "lucide-react";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
@@ -10,10 +28,20 @@ import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { runDeterministicAudit } from "@/lib/briefready/deterministicEngine";
+import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
 import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
+import { buildIntakeUrl } from "@/lib/briefready/intakeCodec";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
 import { parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
+
+const DISCIPLINE_ICON: Record<CreativeDiscipline, typeof Globe> = {
+  web: Globe,
+  branding: Palette,
+  video: Film,
+  copywriting: PenTool,
+  general: Sparkles,
+};
 
 const SAMPLE_PRESETS = [
   {
@@ -52,6 +80,23 @@ export default function HomePage() {
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [isDark, setIsDark] = useState(false);
   const [threadInfo, setThreadInfo] = useState<ParsedThread | null>(null);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [showFloatingNav, setShowFloatingNav] = useState(false);
+  const [exportToast, setExportToast] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowFloatingNav(window.scrollY > 260);
+    const onSowExported = () => {
+      setExportToast(true);
+      setTimeout(() => setExportToast(false), 4200);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("briefready:sow-exported", onSowExported);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("briefready:sow-exported", onSowExported);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -189,6 +234,22 @@ export default function HomePage() {
             )}
 
             <div className="flex items-center gap-2.5 text-xs text-[#3d5163]">
+              {audit && (() => {
+                const readinessPct = Math.round(
+                  (audit.summary.confirmedCount / Math.max(1, audit.items.length)) * 100
+                );
+                return (
+                  <span
+                    className={`hidden md:inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                      readinessPct >= 85
+                        ? "text-[#0f9a6e] bg-[#0f9a6e]/10 border-[#0f9a6e]/25"
+                        : "text-[#9a5b0c] bg-[#b7741a]/12 border-[#b7741a]/25"
+                    }`}
+                  >
+                    {readinessPct}% Ready
+                  </span>
+                );
+              })()}
               <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/60 border border-[rgba(28,55,73,0.12)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
                 <span className="text-[11.5px]">
@@ -213,8 +274,27 @@ export default function HomePage() {
         </header>
 
         <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5 flex-1">
-          {/* Input Workbench */}
-          <section className="workbench-surface rounded-xl p-4 sm:p-5">
+          {/* Input Workbench with Drag-and-Drop Overlay */}
+          <section
+            onDragOver={(e) => {
+              e.preventDefault();
+              setIsDraggingFile(true);
+            }}
+            onDragLeave={() => setIsDraggingFile(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setIsDraggingFile(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file) void handleFileUpload(file);
+            }}
+            className="workbench-surface rounded-xl p-4 sm:p-5 relative"
+          >
+            {isDraggingFile && (
+              <div className="absolute inset-0 z-20 rounded-xl bg-[#091520]/85 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-2 border-2 border-dashed border-[#4bc7f4]">
+                <Upload className="w-6 h-6 text-[#7cddff]" />
+                <span className="text-sm font-semibold">Drop PDF or Screenshot to OCR</span>
+              </div>
+            )}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-3">
               <div>
                 <h1 className="text-xl font-bold text-[#091520]">
@@ -233,6 +313,7 @@ export default function HomePage() {
                   <button
                     key={preset.label}
                     type="button"
+                    title={preset.text.slice(0, 110) + "..."}
                     onClick={() => {
                       setInputMode("text");
                       setRawText(preset.text);
@@ -398,10 +479,14 @@ export default function HomePage() {
                   <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
                   <div className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 text-[#091520] font-medium">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#0f9a6e]" />
+                      {(() => {
+                        const DIcon = DISCIPLINE_ICON[audit.discipline];
+                        return <DIcon className="w-3.5 h-3.5 text-[#0f9a6e]" />;
+                      })()}
                       <span>{DISCIPLINE_LABELS[audit.discipline]}</span>
                     </div>
                     <div className="flex items-center gap-3 text-[11px] font-mono text-[#5a6b7a]">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0f9a6e]" />
                       <span>{audit.summary.impliedDependencyCount} implied</span>
                       <span>•</span>
                       <span>{audit.questions.length} client Qs</span>
@@ -441,6 +526,50 @@ export default function HomePage() {
           )}
         </main>
       </div>
+
+      {audit && showFloatingNav && (
+        <div className="no-print fixed bottom-4 right-4 z-30 flex items-center gap-1.5 workbench-surface rounded-full px-3 py-1.5 text-xs shadow-lg animate-panel-in">
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-full hover:bg-[#eef6fc] text-[#091520] font-medium cursor-pointer"
+          >
+            <ArrowUp className="w-3.5 h-3.5" /> Top
+          </button>
+          <span className="text-[#8e9cab]">•</span>
+          <button
+            type="button"
+            onClick={() => downloadSowPdf(audit)}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[#091520] text-white font-semibold cursor-pointer"
+          >
+            <FileDown className="w-3 h-3" /> Export SOW
+          </button>
+          <span className="text-[#8e9cab]">•</span>
+          <span className="font-mono text-[11px] text-[#c92a35] pr-1">
+            {audit.summary.unclearCount + audit.summary.missingCount} open
+          </span>
+        </div>
+      )}
+
+      {audit && exportToast && (
+        <div
+          role="status"
+          className="no-print fixed bottom-16 right-4 z-30 workbench-surface rounded-xl px-3.5 py-2.5 text-xs shadow-lg flex items-center gap-2.5 animate-panel-in"
+        >
+          <CheckCircle2 className="w-4 h-4 text-[#0f9a6e] shrink-0" />
+          <span className="font-medium text-[#091520]">BriefReady_Scope_of_Work.pdf downloaded</span>
+          <button
+            type="button"
+            onClick={() => {
+              const url = buildIntakeUrl(audit, window.location.origin);
+              void navigator.clipboard.writeText(url);
+            }}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#c8f1ff]/70 text-[#091520] font-semibold cursor-pointer"
+          >
+            <Link2 className="w-3 h-3" /> Share Intake
+          </button>
+        </div>
+      )}
 
       {audit && <PrintableSow audit={audit} />}
     </>

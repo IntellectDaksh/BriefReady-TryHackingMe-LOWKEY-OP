@@ -44,6 +44,7 @@ function buildSegments(rawText: string, items: BriefItem[]): TextSegment[] {
 export function RedlineSourcePane({ rawText, items, activeItemId, onSelectItem }: Props) {
   const activeRef = useRef<HTMLButtonElement | null>(null);
   const [filter, setFilter] = useState<"all" | "confirmed" | "unclear">("all");
+  const [hoveredItem, setHoveredItem] = useState<BriefItem | null>(null);
   const filteredItems =
     filter === "all" ? items : items.filter((i) => i.status === filter);
   const segments = buildSegments(rawText, filteredItems);
@@ -98,6 +99,8 @@ export function RedlineSourcePane({ rawText, items, activeItemId, onSelectItem }
               ref={isSelected ? activeRef : undefined}
               type="button"
               onClick={() => onSelectItem(seg.item!.id)}
+              onMouseEnter={() => setHoveredItem(seg.item!)}
+              onMouseLeave={() => setHoveredItem((prev) => (prev?.id === seg.item!.id ? null : prev))}
               title={seg.item.riskReason || seg.item.title}
               className={[
                 "inline text-left rounded-sm px-0.5 py-0.5 btn-ease cursor-pointer",
@@ -113,18 +116,30 @@ export function RedlineSourcePane({ rawText, items, activeItemId, onSelectItem }
         })}
       </div>
 
-      {activeItem && (
+      {(activeItem || hoveredItem) && (
         <div
           aria-live="polite"
-          className="px-4 py-2.5 border-t border-[rgba(28,55,73,0.11)] bg-[#eef6fc]/90 text-xs text-[#091520]"
+          className="px-4 py-2.5 border-t border-[rgba(28,55,73,0.11)] bg-[#eef6fc]/90 text-xs text-[#091520] space-y-1"
         >
-          <div className="flex items-center justify-between gap-2 mb-0.5">
-            <span className="font-semibold">{activeItem.title}</span>
-            <span className="font-mono text-[10.5px] uppercase text-[#3d5163]">
-              {activeItem.status === "missing" ? "Missing" : activeItem.status}
-            </span>
-          </div>
-          <p className="text-[#3d5163]">{activeItem.riskReason || activeItem.detail}</p>
+          {(() => {
+            const shown = hoveredItem ?? activeItem!;
+            return (
+              <>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold">{shown.title}</span>
+                  <span className="font-mono text-[10.5px] uppercase text-[#3d5163]">
+                    {shown.status === "missing" ? "Missing" : shown.status}
+                  </span>
+                </div>
+                <p className="text-[#3d5163]">{shown.riskReason || shown.detail}</p>
+                {shown.needToKnow && (
+                  <p className="text-[11px] font-medium text-[#9a5b0c]">
+                    Need to know: {shown.needToKnow}
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </div>
       )}
 
