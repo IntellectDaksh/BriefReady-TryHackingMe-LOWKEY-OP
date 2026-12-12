@@ -113,12 +113,12 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
                   {PRIORITY_META[q.priority].label}
                 </span>
               </div>
-              <input
-                type="text"
+              <textarea
+                rows={2}
                 aria-label={`Question ${idx + 1}`}
                 value={q.question}
                 onChange={(e) => updateQuestion(q.id, e.target.value)}
-                className="w-full text-[#091520] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
+                className="w-full resize-none text-[#091520] leading-relaxed bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
               />
             </div>
 
