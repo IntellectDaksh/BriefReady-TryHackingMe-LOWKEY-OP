@@ -116,7 +116,9 @@ export default function HomePage() {
     }
   }, []);
 
-  const toggleTheme = (e: MouseEvent<HTMLButtonElement>) => {
+  const toggleTheme = (e: MouseEvent<HTMLButtonElement>, targetDark?: boolean) => {
+    const next = targetDark ?? !isDark;
+    if (next === isDark) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = `${Math.round(rect.left + rect.width / 2)}px`;
     const y = `${Math.round(rect.top + rect.height / 2)}px`;
@@ -124,16 +126,13 @@ export default function HomePage() {
     document.documentElement.style.setProperty("--theme-y", y);
 
     const applyTheme = () => {
-      setIsDark((prev) => {
-        const next = !prev;
-        document.documentElement.classList.toggle("dark", next);
-        try {
-          localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-        } catch {
-          // Ignore storage errors
-        }
-        return next;
-      });
+      setIsDark(next);
+      document.documentElement.classList.toggle("dark", next);
+      try {
+        localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+      } catch {
+        // Ignore storage errors
+      }
     };
 
     const docWithTransition = document as Document & {
@@ -256,19 +255,40 @@ export default function HomePage() {
                   {audit?.engineMode === "gemini+verifier" ? "Gemini + Verifier" : "Verifier Active"}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? "Switch to day sky mode" : "Switch to starry night mode"}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(28,55,73,0.16)] bg-white/80 text-[#091520] hover:bg-[#eef6fc] font-medium btn-ease cursor-pointer"
+              <div
+                role="group"
+                aria-label="Color theme"
+                className="inline-flex items-center rounded-lg p-0.5 border border-[rgba(28,55,73,0.16)] bg-white/75"
               >
-                {isDark ? (
-                  <Sun className="w-3.5 h-3.5 text-[#fbcf7d] transition-transform duration-300 rotate-0" />
-                ) : (
-                  <Moon className="w-3.5 h-3.5 transition-transform duration-300 -rotate-12" />
-                )}
-                <span>{isDark ? "Day Sky" : "Starry Night"}</span>
-              </button>
+                <button
+                  type="button"
+                  onClick={(e) => toggleTheme(e, false)}
+                  aria-pressed={!isDark}
+                  title="Light Mode (Day Sky)"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium btn-ease cursor-pointer ${
+                    !isDark
+                      ? "bg-[#091520] text-white"
+                      : "text-[#3d5163] hover:text-[#091520]"
+                  }`}
+                >
+                  <Sun className="w-3.5 h-3.5" />
+                  <span>Light</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => toggleTheme(e, true)}
+                  aria-pressed={isDark}
+                  title="Dark Mode (Starry Night)"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium btn-ease cursor-pointer ${
+                    isDark
+                      ? "bg-[#091520] text-white"
+                      : "text-[#3d5163] hover:text-[#091520]"
+                  }`}
+                >
+                  <Moon className="w-3.5 h-3.5" />
+                  <span>Dark</span>
+                </button>
+              </div>
             </div>
           </div>
         </header>
