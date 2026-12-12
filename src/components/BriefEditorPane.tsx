@@ -14,7 +14,9 @@ import {
   HelpCircle,
   CheckCircle2,
 } from "lucide-react";
+import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
+import { validateInlineAnswer } from "@/lib/briefready/spanVerifier";
 import {
   DISCIPLINE_LABELS,
   type AuditResult,
@@ -87,6 +89,7 @@ export function BriefEditorPane({
   const [mergeBanner, setMergeBanner] = useState<string | null>(null);
   const [newItemTitle, setNewItemTitle] = useState("");
   const [inlineAnswers, setInlineAnswers] = useState<Record<string, string>>({});
+  const [inlineErrors, setInlineErrors] = useState<Record<string, string>>({});
 
   const recalcSummary = (items: BriefItem[]): AuditResult["summary"] => ({
     confirmedCount: items.filter((i) => i.status === "confirmed").length,
@@ -113,7 +116,20 @@ export function BriefEditorPane({
    */
   const lockInlineAnswer = (item: BriefItem) => {
     const answer = (inlineAnswers[item.id] || "").trim();
-    if (!answer) return;
+    const check = validateInlineAnswer(item, answer);
+    if (!check.ok) {
+      setInlineErrors((prev) => ({
+        ...prev,
+        [item.id]: check.reason || "Answer is still too vague to lock.",
+      }));
+      return;
+    }
+
+    setInlineErrors((prev) => {
+      const copy = { ...prev };
+      delete copy[item.id];
+      return copy;
+    });
 
     const addendumPrefix = `\n[Confirmed — ${item.title}]: `;
     const nextRawText = `${audit.rawText.trimEnd()}${addendumPrefix}${answer}`;
@@ -269,11 +285,11 @@ export function BriefEditorPane({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => downloadSowPdf(audit)}
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
             >
               <FileDown className="w-3.5 h-3.5" />
-              Export SOW PDF
+              Download SOW PDF
             </button>
             <button
               type="button"
@@ -418,11 +434,18 @@ export function BriefEditorPane({
                             type="text"
                             aria-label={`Enter decision for ${item.title}`}
                             value={inlineAnswers[item.id] || ""}
-                            onChange={(e) =>
-                              setInlineAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))
-                            }
+                            onChange={(e) => {
+                              setInlineAnswers((prev) => ({ ...prev, [item.id]: e.target.value }));
+                              if (inlineErrors[item.id]) {
+                                setInlineErrors((prev) => {
+                                  const copy = { ...prev };
+                                  delete copy[item.id];
+                                  return copy;
+                                });
+                              }
+                            }}
                             onKeyDown={(e) => e.key === "Enter" && lockInlineAnswer(item)}
-                            placeholder="Type exact decision (adds to Original Request & locks)..."
+                            placeholder="Type concrete decision (verified before locking)..."
                             className="flex-1 rounded-md bg-white border border-[rgba(28,55,73,0.16)] px-2.5 py-1 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
                           />
                           <button
@@ -433,6 +456,11 @@ export function BriefEditorPane({
                             <Lock className="w-3 h-3" /> Lock
                           </button>
                         </div>
+                        {inlineErrors[item.id] && (
+                          <p role="alert" className="text-[11px] font-medium text-[#c92a35]">
+                            {inlineErrors[item.id]}
+                          </p>
+                        )}
                       </div>
                     )}
 

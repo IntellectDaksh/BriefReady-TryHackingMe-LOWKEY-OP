@@ -111,3 +111,45 @@ export function verifyAndEnforceItems(rawText: string, items: BriefItem[]): Brie
     };
   });
 }
+
+const NON_ANSWER_PATTERN = /^(?:yes|no|ok|okay|fine|sure|idk|tbd|na|n\/a|same|whatever|anything|maybe|later)$/i;
+
+/**
+ * Verifies user-typed inline answers before allowing them into Confirmed scope
+ * or appending them to Original Client Request.
+ */
+export function validateInlineAnswer(
+  item: BriefItem,
+  rawAnswer: string
+): { ok: boolean; reason?: string } {
+  const answer = rawAnswer.trim();
+  if (answer.length < 4 || NON_ANSWER_PATTERN.test(answer)) {
+    return {
+      ok: false,
+      reason: "Too vague — enter a concrete specification, format, date, or reference.",
+    };
+  }
+
+  const hits = scanLexicon(answer);
+  if (hits.length > 0) {
+    const first = hits[0];
+    return {
+      ok: false,
+      reason: `Still unclear ("${first.exactQuote}"): ${first.entry.clarificationHint}`,
+    };
+  }
+
+  if (
+    item.category === "date" &&
+    !/\b(?:\d|monday|tuesday|wednesday|thursday|friday|saturday|sunday|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|tomorrow|week|day|month)\b/i.test(
+      answer
+    )
+  ) {
+    return {
+      ok: false,
+      reason: "Include a concrete date or duration (e.g., 'May 20' or '14 days').",
+    };
+  }
+
+  return { ok: true };
+}

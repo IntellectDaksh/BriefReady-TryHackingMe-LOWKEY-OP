@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { runDeterministicAudit } from "../src/lib/briefready/deterministicEngine";
 import { scanLexicon } from "../src/lib/briefready/lexicon";
 import { mergeClientReply } from "../src/lib/briefready/replyDiff";
-import { locateExactSpan, verifyAndEnforceItems } from "../src/lib/briefready/spanVerifier";
+import {
+  locateExactSpan,
+  validateInlineAnswer,
+  verifyAndEnforceItems,
+} from "../src/lib/briefready/spanVerifier";
 import type { BriefItem } from "../src/lib/briefready/types";
 
 // 1. Span alignment tests
@@ -128,6 +132,34 @@ import type { BriefItem } from "../src/lib/briefready/types";
   assert.equal(copyAudit.discipline, "copywriting");
   assert.ok(copyAudit.items.some((i) => i.title.includes("Piece Count")));
   assert.ok(copyAudit.items.some((i) => i.title.toLowerCase().includes("high-converting")));
+}
+
+// 7. Inline answer verification gate rejects vague or non-concrete entries
+{
+  const styleItem: BriefItem = {
+    id: "v1",
+    category: "constraint",
+    status: "unclear",
+    title: 'Clarify "new age"',
+    detail: "Subjective",
+    source: "explicit",
+    checked: false,
+  };
+  assert.equal(validateInlineAnswer(styleItem, "make it sleek and modern").ok, false);
+  assert.equal(validateInlineAnswer(styleItem, "ok").ok, false);
+  assert.equal(validateInlineAnswer(styleItem, "Dark mode like linear.app with #4bc7f4 accent").ok, true);
+
+  const dateItem: BriefItem = {
+    id: "d1",
+    category: "date",
+    status: "missing",
+    title: "Target Delivery Date",
+    detail: "Missing",
+    source: "explicit",
+    checked: false,
+  };
+  assert.equal(validateInlineAnswer(dateItem, "whenever ready").ok, false);
+  assert.equal(validateInlineAnswer(dateItem, "May 20").ok, true);
 }
 
 console.log("All BriefReady unit & integration tests passed!");
