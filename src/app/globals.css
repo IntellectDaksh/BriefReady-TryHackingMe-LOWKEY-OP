@@ -144,6 +144,26 @@ html.dark .text-\[\#3d5163\] { color: #cbd5e1 !important; }
 html.dark .text-\[\#5a6b7a\],
 html.dark .text-\[\#6b7c8c\] { color: #94a3b8 !important; }
 
+/* Luminous Pharos-harmonized semantic colors for Starry Night mode */
+html.dark .text-\[\#c92a35\] { color: #fda4af !important; }
+html.dark .bg-\[\#c92a35\] { background-color: #fb7185 !important; }
+html.dark .bg-\[\#c92a35\]\/10 { background-color: rgba(251, 113, 133, 0.14) !important; }
+html.dark .border-\[\#c92a35\]\/25 { border-color: rgba(251, 113, 133, 0.28) !important; }
+
+html.dark .text-\[\#9a5b0c\],
+html.dark .text-\[\#b7741a\] { color: #fbcf7d !important; }
+html.dark .bg-\[\#b7741a\] { background-color: #fbcf7d !important; }
+html.dark .bg-\[\#b7741a\]\/12,
+html.dark .bg-\[\#b7741a\]\/14 { background-color: rgba(251, 207, 125, 0.14) !important; }
+html.dark .border-\[\#b7741a\]\/25,
+html.dark .border-\[\#b7741a\] { border-color: rgba(251, 207, 125, 0.35) !important; }
+
+html.dark .text-\[\#0f9a6e\] { color: #6ee7b7 !important; }
+html.dark .bg-\[\#0f9a6e\]\/10,
+html.dark .bg-\[\#0f9a6e\]\/12 { background-color: rgba(52, 211, 153, 0.14) !important; }
+html.dark .border-\[\#0f9a6e\]\/25,
+html.dark .border-\[\#0f9a6e\] { border-color: rgba(52, 211, 153, 0.35) !important; }
+
 html.dark .bg-white,
 html.dark .bg-white\/85,
 html.dark .bg-white\/80,
