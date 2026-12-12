@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, FileText, Image as ImageIcon, RotateCcw, Upload } from "lucide-react";
+import { ArrowRight, FileText, Image as ImageIcon, Moon, RotateCcw, Sun, Upload } from "lucide-react";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
@@ -30,6 +30,7 @@ const SAMPLE_PRESETS = [
 ];
 
 const STORAGE_KEY = "briefready_last_audit_v2";
+const THEME_KEY = "briefready_theme";
 
 export default function HomePage() {
   const [rawText, setRawText] = useState(SAMPLE_PRESETS[0].text);
@@ -39,6 +40,32 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark") {
+        setIsDark(true);
+        document.documentElement.classList.add("dark");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      document.documentElement.classList.toggle("dark", next);
+      try {
+        localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     try {
@@ -115,7 +142,7 @@ export default function HomePage() {
   return (
     <>
       <div className="no-print relative min-h-screen flex flex-col">
-        <SkyBackdrop />
+        <SkyBackdrop isDark={isDark} />
 
         <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/80 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-4">
@@ -126,13 +153,24 @@ export default function HomePage() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-[#3d5163]">
-              <span className="w-2 h-2 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
-              <span>
-                {audit?.engineMode === "gemini+verifier"
-                  ? "Gemini + Verbatim Verifier"
-                  : "Deterministic Verifier Active"}
-              </span>
+            <div className="flex items-center gap-3 text-xs text-[#3d5163]">
+              <div className="hidden sm:flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
+                <span>
+                  {audit?.engineMode === "gemini+verifier"
+                    ? "Gemini + Verbatim Verifier"
+                    : "Deterministic Verifier Active"}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? "Switch to day sky mode" : "Switch to starry night mode"}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[rgba(28,55,73,0.15)] bg-white/80 text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
+              >
+                {isDark ? <Sun className="w-3.5 h-3.5 text-[#fbcf7d]" /> : <Moon className="w-3.5 h-3.5" />}
+                <span>{isDark ? "Day Sky" : "Starry Night"}</span>
+              </button>
             </div>
           </div>
         </header>

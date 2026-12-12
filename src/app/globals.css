@@ -94,10 +94,101 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-ease, .quote-pulse {
+  .btn-ease, .quote-pulse, .star-twinkle {
     transition: none !important;
     animation: none !important;
   }
+}
+
+@keyframes starTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+.star-twinkle {
+  animation: starTwinkle var(--twinkle-dur, 4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+/* Pharos-inspired Starry Night Dark Mode */
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: radial-gradient(1000px 520px at 18% -8%, rgba(165, 180, 252, 0.14), transparent 60%),
+    radial-gradient(820px 460px at 84% 6%, rgba(251, 207, 125, 0.09), transparent 58%),
+    linear-gradient(180deg, #070b16 0%, #0f172a 55%, #111c33 100%);
+  color: #f1f5f9;
+}
+
+html.dark input,
+html.dark textarea,
+html.dark select {
+  caret-color: #fbcf7d;
+}
+
+html.dark .workbench-surface {
+  background: rgba(15, 23, 42, 0.74);
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.65), 0 0 28px rgba(165, 180, 252, 0.06);
+}
+
+html.dark header {
+  background-color: rgba(9, 14, 26, 0.78) !important;
+  border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+html.dark .text-\[\#091520\] { color: #f1f5f9 !important; }
+html.dark .text-\[\#3d5163\] { color: #cbd5e1 !important; }
+html.dark .text-\[\#5a6b7a\],
+html.dark .text-\[\#6b7c8c\] { color: #94a3b8 !important; }
+
+html.dark .bg-white,
+html.dark .bg-white\/85,
+html.dark .bg-white\/80,
+html.dark .bg-white\/65,
+html.dark .bg-white\/60,
+html.dark .bg-white\/55,
+html.dark .bg-white\/50,
+html.dark .bg-white\/45,
+html.dark .bg-white\/40 {
+  background-color: rgba(15, 23, 42, 0.68) !important;
+}
+
+html.dark .bg-\[\#eef6fc\],
+html.dark .bg-\[\#eef6fc\]\/90,
+html.dark .bg-\[\#eef6fc\]\/70,
+html.dark .bg-\[\#eef3fa\],
+html.dark .bg-\[\#f8fbff\],
+html.dark .bg-\[\#f1f6fb\],
+html.dark .bg-\[\#f7f9ff\]\/70 {
+  background-color: rgba(30, 41, 59, 0.78) !important;
+}
+
+html.dark .bg-\[\#091520\] {
+  background-color: #fbcf7d !important;
+  color: #091520 !important;
+  border-color: #fbcf7d !important;
+}
+
+html.dark .bg-\[\#091520\]:hover {
+  background-color: #f5c062 !important;
+}
+
+html.dark .border-\[rgba\(28\,55\,73\,0\.16\)\],
+html.dark .border-\[rgba\(28\,55\,73\,0\.15\)\],
+html.dark .border-\[rgba\(28\,55\,73\,0\.14\)\],
+html.dark .border-\[rgba\(28\,55\,73\,0\.12\)\],
+html.dark .border-\[rgba\(28\,55\,73\,0\.11\)\],
+html.dark .border-\[rgba\(28\,55\,73\,0\.1\)\],
+html.dark .border-\[rgba\(28\,55\,73\,0\.08\)\] {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html.dark .divide-\[rgba\(28\,55\,73\,0\.1\)\] > :not(:last-child),
+html.dark .divide-\[rgba\(28\,55\,73\,0\.08\)\] > :not(:last-child) {
+  border-color: rgba(148, 163, 184, 0.14) !important;
 }
 
 @media print {
