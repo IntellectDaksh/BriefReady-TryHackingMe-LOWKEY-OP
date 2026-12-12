@@ -176,4 +176,22 @@ import type { BriefItem } from "../src/lib/briefready/types";
   );
 }
 
+// 9. Sunscreen 46s ASMR reel regression test
+{
+  const raw =
+    "I need to edit a 46 second video reel which is a collaboration with a sunscreen brand. The edit should be flowy smooth dewy and refreshing following storyline of the brand collab. There needs to be a voiceover and asmr sounds which represent a bright sunny day along with clips and illustrations";
+  const audit = runDeterministicAudit(raw);
+  const titles = audit.items.map((i) => i.title.toLowerCase());
+
+  assert.equal(audit.discipline, "video");
+  assert.ok(titles.some((t) => t.includes("46 second")), "Should extract 46 second duration");
+  assert.ok(titles.some((t) => t.includes("sunscreen brand")), "Should extract sunscreen brand domain");
+  assert.ok(titles.some((t) => t.includes("flowy")), "Should flag 'flowy'");
+  assert.ok(titles.some((t) => t.includes("dewy")), "Should flag 'dewy'");
+  assert.ok(titles.some((t) => t.includes("storyline")), "Should flag 'storyline'");
+  assert.ok(titles.some((t) => t.includes("voiceover script")), "Should surface Voiceover Script dependency");
+  assert.ok(titles.some((t) => t.includes("asmr & sound")), "Should surface ASMR dependency");
+  assert.ok(titles.some((t) => t.includes("brand guidelines")), "Should surface Brand Collab dependency");
+}
+
 console.log("All BriefReady unit & integration tests passed!");

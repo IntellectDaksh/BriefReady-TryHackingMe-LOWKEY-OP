@@ -33,7 +33,10 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
   { pattern: /\b(?:poster|flyer|brochure|banner)s?\b/i, category: "deliverable", title: "Print / Marketing Collateral" },
   { pattern: /\bpitch\s+deck\b/i, category: "deliverable", title: "Pitch Deck" },
   { pattern: /\billustrations?\b/i, category: "deliverable", title: "Custom Illustrations" },
-  { pattern: /\b(?:promo\s+video|reel|reels|short-form\s+video|youtube\s+video)\b/i, category: "deliverable", title: "Video / Reel Production" },
+  { pattern: /\b(?:asmr\s+sounds?|sound\s+effects?|sfx|foley)\b/i, category: "feature", title: "ASMR / Sound Design" },
+  { pattern: /\b(?:raw\s+)?clips\b/i, category: "responsibility", title: "Video Clips / Footage" },
+  { pattern: /\b(?:brand\s+collab(?:oration)?|collaboration)\b/i, category: "constraint", title: "Brand Collaboration Scope" },
+  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+video)\b/i, category: "deliverable", title: "Video / Reel Production" },
   { pattern: /\bthumbnails?\b/i, category: "deliverable", title: "Video Thumbnails" },
   { pattern: /\bcaptions?\b/i, category: "feature", title: "Animated Captions / Subtitles" },
   { pattern: /\bvoiceover\b/i, category: "feature", title: "Voiceover" },
@@ -43,7 +46,8 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
   { pattern: /\bnewsletter\b/i, category: "deliverable", title: "Email Newsletter" },
 ];
 
-const DOMAIN_PATTERN = /\bfor\s+(?:a|an|our|the)\s+([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and|,|\.|$))/i;
+const DOMAIN_PATTERN = /\b(?:for|with)\s+(?:a|an|our|the)\s+([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and)|[.,;!?]|$)/i;
+const DURATION_PATTERN = /\b\d+\s*(?:sec|secs|seconds?|min|mins|minutes?)\b/i;
 const SERVICES_LIST_PATTERN = /\b(?:services?\s+offered(?:\s+like)?|such\s+as|including)\s+([a-z0-9,\s/-]{4,90}?)(?=\s*(?:\.|!|\?|$|\betc\b))/i;
 const OWN_PAGE_PATTERN = /\b(?:all\s+these\s+features|each\s+(?:service|feature)|services?)\s+should\s+have\s+their\s+own\s+page\b|\bown\s+page\b/i;
 
@@ -155,6 +159,20 @@ export function runDeterministicAudit(
       title: "Budget Constraint",
       detail: `Stated budget: "${budgetMatch[0]}"`,
       exactQuote: budgetMatch[0],
+      source: "explicit",
+      checked: true,
+    });
+  }
+
+  const durationMatch = DURATION_PATTERN.exec(rawText);
+  if (durationMatch) {
+    candidates.push({
+      id: `ext-duration-${candidates.length + 1}`,
+      category: "constraint",
+      status: "confirmed",
+      title: `Target Duration: ${durationMatch[0]}`,
+      detail: `Stated runtime: "${durationMatch[0]}"`,
+      exactQuote: durationMatch[0],
       source: "explicit",
       checked: true,
     });

@@ -144,6 +144,57 @@ const DEPENDENCY_RULES: DependencyRule[] = [
     ],
   },
   {
+    trigger: /\b(voiceover|vo|narration)\b/i,
+    triggerLabel: "Voiceover",
+    impliedItems: [
+      {
+        category: "responsibility",
+        title: "Voiceover Script, Talent & Language",
+        detail: "Who writes the VO script, who records it (client vs. hired/AI VO), and target language/accent.",
+        question: "Who is providing the voiceover script and recording?",
+        options: [
+          "A) Client sends recorded audio + script",
+          "B) Creator writes script & records / hires VO artist",
+        ],
+        priority: 1,
+      },
+    ],
+  },
+  {
+    trigger: /\b(asmr|sfx|sound\s+effects?|foley)\b/i,
+    triggerLabel: "ASMR / Sound Design",
+    impliedItems: [
+      {
+        category: "responsibility",
+        title: "ASMR & Sound Effects Source",
+        detail: "Whether client supplies product-recorded ASMR clips or editor sources licensed foley/SFX.",
+        question: "Where do the ASMR / ambient sounds come from?",
+        options: [
+          "A) Client supplies raw product ASMR audio",
+          "B) Editor sources licensed foley & ambient SFX",
+        ],
+        priority: 1,
+      },
+    ],
+  },
+  {
+    trigger: /\b(collab(?:oration)?|brand\s+collab|sponsored)\b/i,
+    triggerLabel: "Brand Collaboration",
+    impliedItems: [
+      {
+        category: "constraint",
+        title: "Brand Guidelines, Usage Rights & Disclaimers",
+        detail: "Mandatory product shots, logo/CTA rules, paid-ad whitelisting rights, and #ad/legal disclaimers.",
+        question: "Are there mandatory brand guidelines, CTA text, or paid-ad usage rights?",
+        options: [
+          "A) Organic post only — standard brand logo/tag",
+          "B) Paid ad / whitelisting rights + brand compliance review required",
+        ],
+        priority: 1,
+      },
+    ],
+  },
+  {
     trigger: /\b(booking|appointment|schedule|reservation|calendar|slot)\b/i,
     triggerLabel: "Booking / Scheduling",
     impliedItems: [
@@ -387,7 +438,7 @@ export function expandDependenciesAndGaps(
     if (rule.trigger.test(rawText)) {
       for (const imp of rule.impliedItems) {
         const alreadyMentioned = existingItems.some(
-          (i) => i.status === "confirmed" && i.title.toLowerCase().includes(imp.title.split(" ")[0].toLowerCase())
+          (i) => i.status === "confirmed" && i.title.toLowerCase() === imp.title.toLowerCase()
         );
         if (!alreadyMentioned) {
           const itemId = `dep-${extraItems.length + 1}`;

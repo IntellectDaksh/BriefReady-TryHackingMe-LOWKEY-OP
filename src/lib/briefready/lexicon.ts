@@ -6,7 +6,22 @@ export interface LexiconEntry {
 }
 
 export const VAGUENESS_LEXICON: LexiconEntry[] = [
-  // Universal creative, design, video & copy buzzwords
+  // Sensory, mood, pacing & editorial buzzwords
+  { term: "flowy", kind: "vague", riskReason: "Subjective pacing/transition feel — unclear cut rhythm or motion curves.", clarificationHint: "Share a reference reel showing the transition/cut speed you want." },
+  { term: "smooth", kind: "vague", riskReason: "Undefined edit/UI feel — could mean 60fps speed-ramps, cross-dissolves, or easing.", clarificationHint: "Specify transition style or share 1–2 reference edits." },
+  { term: "dewy", kind: "vague", riskReason: "Subjective visual/color mood — unclear lighting, color grading LUT, or skin/product texture.", clarificationHint: "Share moodboard images or color-grade references." },
+  { term: "refreshing", kind: "vague", riskReason: "Subjective mood — does not define color palette, music tempo, or copy tone.", clarificationHint: "Share 2 visual/audio references that capture this mood." },
+  { term: "bright sunny day", kind: "vague", riskReason: "Abstract audio/visual direction — unclear which exact SFX (birds, waves, breeze, chime) are needed.", clarificationHint: "Name specific ambient sounds or approve editor-selected SFX." },
+  { term: "storyline", kind: "vague", riskReason: "Missing narrative — no scene-by-scene script, hook, or CTA sequence provided.", clarificationHint: "Send the storyline/script or confirm if creator must write it." },
+  { term: "dreamy", kind: "vague", riskReason: "Subjective mood — unclear blur, grain, glow, or pacing expectations.", clarificationHint: "Share 2 visual references." },
+  { term: "moody", kind: "vague", riskReason: "Subjective lighting/color tone — high risk of grade mismatch.", clarificationHint: "Confirm color palette or LUT reference." },
+  { term: "edgy", kind: "vague", riskReason: "Subjective tone — unclear typography, cut speed, or copy boundaries.", clarificationHint: "Share 2 references and brand do-nots." },
+  { term: "organic", kind: "vague", riskReason: "Subjective aesthetic — could mean hand-drawn textures, natural light, or casual UGC.", clarificationHint: "Clarify exact visual treatment." },
+  { term: "luxury", kind: "vague", riskReason: "Implies high-craft polish, serif/minimal type, or studio lighting without budget bounds.", clarificationHint: "Share brand guidelines and budget tier." },
+  { term: "upbeat", kind: "vague", riskReason: "Subjective audio/pacing feel — no BPM, track genre, or cut cadence defined.", clarificationHint: "Share 1–2 reference audio tracks." },
+  { term: "energetic", kind: "vague", riskReason: "Subjective pacing — unclear cut frequency or motion intensity.", clarificationHint: "Share a reference reel for pacing." },
+  { term: "chill", kind: "vague", riskReason: "Subjective mood/audio tone — unclear tempo or visual style.", clarificationHint: "Share a reference track or reel." },
+  { term: "authentic", kind: "vague", riskReason: "Subjective style — unclear if UGC smartphone look or polished studio.", clarificationHint: "Confirm UGC vs. studio production style." },
   { term: "new age", kind: "vague", riskReason: "Undefined visual direction — could mean brutalist, glassmorphism, 3D WebGL, or dark neon.", clarificationHint: "Share 2–3 reference examples that match this style." },
   { term: "techy", kind: "vague", riskReason: "Subjective aesthetic — unclear color palette, typography, or visual motifs.", clarificationHint: "Confirm preferred color mode (dark/light) and 2 visual references." },
   { term: "immersive", kind: "vague", riskReason: "High-risk scope multiplier — often implies WebGL/3D, motion graphics, or custom sound/effects (3x effort).", clarificationHint: "Confirm motion/production tier: subtle polish vs. custom 3D/VFX." },
