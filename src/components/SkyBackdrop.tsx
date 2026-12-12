@@ -299,79 +299,28 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
         </defs>
       </svg>
 
-      {/* Dreamy Moody Golden-Vortex & Wildflower Meadow (Light Mode) */}
+      {/* Dreamy Moody Painterly Golden-Vortex & Wildflower Meadow (Light Mode) */}
       {!isDark && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          <img
+            src="/images/sunset-dream.jpg"
+            alt=""
+            className="fixed inset-0 w-screen h-screen object-cover object-center scale-[1.03] transition-opacity duration-700"
+          />
+          {/* Soft optical bloom & editorial framing rings/crosshairs (no text) */}
+          <div
+            className="fixed inset-0"
+            style={{
+              background:
+                "radial-gradient(60% 50% at 58% 40%, rgba(255, 244, 214, 0.28), transparent 72%), linear-gradient(180deg, rgba(22, 51, 60, 0.18) 0%, transparent 38%, rgba(17, 26, 20, 0.22) 100%)",
+            }}
+          />
           <svg
             viewBox="0 0 1600 900"
             className="fixed inset-0 w-screen h-screen"
             preserveAspectRatio="xMidYMid slice"
           >
-            <defs>
-              <radialGradient id="vortexGlow" cx="54%" cy="38%" r="44%">
-                <stop offset="0%" stopColor="#fffbeb" stopOpacity="0.88" />
-                <stop offset="35%" stopColor="#fde68a" stopOpacity="0.48" />
-                <stop offset="68%" stopColor="#d99b4e" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#16333c" stopOpacity="0" />
-              </radialGradient>
-              <radialGradient id="flareGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-                <stop offset="28%" stopColor="#fef08a" stopOpacity="0.85" />
-                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="hillGrad" x1="0%" y1="0%" x2="80%" y2="100%">
-                <stop offset="0%" stopColor="#4c5c39" stopOpacity="0.92" />
-                <stop offset="45%" stopColor="#263322" stopOpacity="0.97" />
-                <stop offset="100%" stopColor="#111a14" stopOpacity="1" />
-              </linearGradient>
-              <filter id="softBokeh" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="7" />
-              </filter>
-              <filter id="vortexBlur" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="4.5" />
-              </filter>
-            </defs>
-
-            {/* Ambient golden vortex aura */}
-            <rect width="1600" height="900" fill="url(#vortexGlow)" />
-
-            {/* Concentric rotating golden-light spiral rings */}
-            <g className="vortex-breathe" style={{ transformOrigin: "860px 330px" }} filter="url(#vortexBlur)">
-              {[
-                { rx: 460, ry: 210, rot: -12, op: 0.42, sw: 14 },
-                { rx: 380, ry: 170, rot: -10, op: 0.52, sw: 10 },
-                { rx: 300, ry: 132, rot: -8, op: 0.62, sw: 7 },
-                { rx: 220, ry: 95, rot: -6, op: 0.58, sw: 5 },
-                { rx: 145, ry: 62, rot: -4, op: 0.48, sw: 3.5 },
-              ].map((ring, idx) => (
-                <ellipse
-                  key={idx}
-                  cx="860"
-                  cy="330"
-                  rx={ring.rx}
-                  ry={ring.ry}
-                  transform={`rotate(${ring.rot} 860 330)`}
-                  fill="none"
-                  stroke="#fef3c7"
-                  strokeWidth={ring.sw}
-                  strokeDasharray={idx % 2 === 0 ? "520 110 340 90" : "410 85 280 70"}
-                  opacity={ring.op}
-                />
-              ))}
-            </g>
-
-            {/* Bright golden star-flare on right vortex rim */}
-            <g transform="translate(1225, 385)">
-              <circle r="76" fill="url(#flareGlow)" />
-              <path
-                d="M 0 -34 L 4 -4 L 34 0 L 4 4 L 0 34 L -4 4 L -34 0 L -4 -4 Z"
-                fill="#ffffff"
-                opacity="0.92"
-              />
-            </g>
-
-            {/* Editorial geometric framing: interlocking ring chains + orbital arcs + crosshair stars (no text) */}
-            <g stroke="#fff8eb" fill="none" opacity="0.34">
+            <g stroke="#fff8eb" fill="none" opacity="0.32">
               {[0, 1, 2, 3, 4, 5, 6].map((n) => (
                 <circle key={`lc-${n}`} cx={240 + n * 16} cy={72} r={18} strokeWidth="0.9" />
               ))}
@@ -382,8 +331,6 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
               <ellipse cx="1440" cy="430" rx="130" ry="42" transform="rotate(14 1440 430)" strokeWidth="0.9" />
               <ellipse cx="320" cy="830" rx="340" ry="95" transform="rotate(16 320 830)" strokeWidth="0.85" />
             </g>
-
-            {/* Crosshair 4-point stars at editorial nodes */}
             {[
               { x: 800, y: 42 },
               { x: 112, y: 545 },
@@ -394,70 +341,10 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
                 key={`ch-${idx}`}
                 d={`M ${pt.x} ${pt.y - 10} L ${pt.x + 2} ${pt.y - 2} L ${pt.x + 10} ${pt.y} L ${pt.x + 2} ${pt.y + 2} L ${pt.x} ${pt.y + 10} L ${pt.x - 2} ${pt.y + 2} L ${pt.x - 10} ${pt.y} L ${pt.x - 2} ${pt.y - 2} Z`}
                 fill="#fff8eb"
-                opacity="0.65"
+                opacity="0.68"
               />
             ))}
-
-            {/* Sloping wildflower meadow hill silhouette */}
-            <path
-              d="M -40 420 Q 420 580 860 660 T 1640 735 L 1640 940 L -40 940 Z"
-              fill="url(#hillGrad)"
-            />
-            <path
-              d="M -40 420 Q 420 580 860 660 T 1640 735"
-              fill="none"
-              stroke="#fde68a"
-              strokeWidth="4"
-              opacity="0.45"
-              filter="url(#vortexBlur)"
-            />
-
-            {/* Soft-focus bokeh wildflowers along the meadow */}
-            <g filter="url(#softBokeh)">
-              {[
-                { cx: 180, cy: 640, r: 28, c: "#fff7ed", o: 0.72 },
-                { cx: 310, cy: 695, r: 34, c: "#fb923c", o: 0.65 },
-                { cx: 455, cy: 655, r: 24, c: "#fef08a", o: 0.62 },
-                { cx: 580, cy: 745, r: 30, c: "#f97316", o: 0.58 },
-                { cx: 740, cy: 715, r: 22, c: "#fffbeb", o: 0.6 },
-                { cx: 960, cy: 770, r: 26, c: "#fb923c", o: 0.55 },
-                { cx: 1140, cy: 750, r: 20, c: "#fde047", o: 0.55 },
-                { cx: 1320, cy: 810, r: 28, c: "#fff7ed", o: 0.48 },
-                { cx: 105, cy: 775, r: 32, c: "#ea580c", o: 0.52 },
-              ].map((fl, idx) => (
-                <circle key={`fl-${idx}`} cx={fl.cx} cy={fl.cy} r={fl.r} fill={fl.c} opacity={fl.o} />
-              ))}
-            </g>
           </svg>
-
-          {[
-            { top: "14%", dur: "30s", delay: "-6s", scale: 1 },
-            { top: "22%", dur: "36s", delay: "-18s", scale: 0.78 },
-          ].map((b, idx) => (
-            <svg
-              key={idx}
-              width={26 * b.scale}
-              height={12 * b.scale}
-              viewBox="0 0 26 12"
-              className="absolute left-0 bird-glide"
-              style={
-                {
-                  top: b.top,
-                  "--glide-dur": b.dur,
-                  "--glide-delay": b.delay,
-                } as React.CSSProperties
-              }
-            >
-              <path
-                d="M1 9 Q7 1 13 7 Q19 1 25 9"
-                fill="none"
-                stroke="#fef3c7"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-                opacity="0.55"
-              />
-            </svg>
-          ))}
         </div>
       )}
 

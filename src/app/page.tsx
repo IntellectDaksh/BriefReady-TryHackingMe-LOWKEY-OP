@@ -293,7 +293,7 @@ export default function HomePage() {
           </div>
         </header>
 
-        <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5 flex-1">
+        <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-16 flex flex-col gap-5 flex-1">
           {/* Input Workbench with Drag-and-Drop Overlay */}
           <section
             onDragOver={(e) => {

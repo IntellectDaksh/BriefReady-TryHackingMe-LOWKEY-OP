@@ -499,12 +499,12 @@ export function BriefEditorPane({
                       className="w-full font-semibold text-sm text-[#091520] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
                     />
                     {!(item.status === "missing" && item.needToKnow && item.detail === "Not stated in original request.") && (
-                      <input
-                        type="text"
+                      <textarea
+                        rows={item.detail.length > 72 ? 2 : 1}
                         aria-label="Requirement detail"
                         value={item.detail}
                         onChange={(e) => updateItem(item.id, { detail: e.target.value })}
-                        className="w-full text-xs text-[#3d5163] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
+                        className="w-full resize-none text-xs text-[#3d5163] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5 leading-relaxed"
                       />
                     )}
 

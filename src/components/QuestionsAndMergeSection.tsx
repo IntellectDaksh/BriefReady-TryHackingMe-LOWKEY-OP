@@ -240,7 +240,7 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
               </div>
 
               <textarea
-                rows={2}
+                rows={q.question.length > 85 ? 3 : 2}
                 aria-label={`Question ${idx + 1}`}
                 value={q.question}
                 onChange={(e) => updateQuestion(q.id, e.target.value)}
