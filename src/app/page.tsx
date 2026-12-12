@@ -529,8 +529,8 @@ export default function HomePage() {
                 <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
               </div>
 
-              <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#5a6b7a]">
-                <span>BriefReady • Deterministic Span-Verified Auditor • 55-Case Verified</span>
+              <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#3d5163]">
+                <span>BriefReady • Deterministic Span-Verified Auditor • 221-Case Verified</span>
                 <a
                   href="#top"
                   onClick={(e) => {
