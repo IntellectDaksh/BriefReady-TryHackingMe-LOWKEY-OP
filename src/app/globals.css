@@ -280,6 +280,16 @@ html.dark [class*="bg-[#f8f"] {
   background-color: rgba(30, 41, 68, 0.48) !important;
 }
 
+html.dark [class*="bg-[#c8f1ff"] {
+  background-color: rgba(56, 189, 248, 0.18) !important;
+  border-color: rgba(125, 211, 252, 0.42) !important;
+  color: #e0f2fe !important;
+}
+
+html.dark [class*="bg-[#c8f1ff"]:hover {
+  background-color: rgba(56, 189, 248, 0.28) !important;
+}
+
 html.dark .bg-\[\#091520\] {
   background-color: #fbcf7d !important;
   color: #091520 !important;
