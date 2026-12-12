@@ -16,16 +16,16 @@ const FEATURE_PATTERNS: Array<{
   guard?: (rawText: string, match: RegExpExecArray) => boolean;
 }> = [
   // Web & Product
-  { pattern: /\bonline\s+order(?:ing)?\b/i, category: "feature", title: "Online Ordering" },
+  { pattern: /\bonline\s+order(?:ing)?|\bupsell\s+cart\b|\bwishlist\b|\bcheckout\b/i, category: "feature", title: "Online Ordering / Checkout" },
   { pattern: /\bcontact\s+form\b/i, category: "feature", title: "Contact Form" },
   { pattern: /\bbooking(?:\s+(?:system|form|page|flow|calendar))?\b/i, category: "feature", title: "Booking / Scheduling" },
   { pattern: /\bpayment(?:s)?\s+(?:integration|gateway|checkout)?\b/i, category: "feature", title: "Payment Integration" },
   { pattern: /\b(?:user\s+)?(?:login|auth|authentication|sign\s*in)\b/i, category: "feature", title: "User Authentication" },
   { pattern: /\bdashboard\b/i, category: "deliverable", title: "Admin / Analytics Dashboard" },
   { pattern: /\blanding\s+page\b/i, category: "deliverable", title: "Landing Page" },
-  { pattern: /\b(?:mobile\s+app|ios\s+app|android\s+app)\b/i, category: "deliverable", title: "Mobile Application" },
+  { pattern: /\b(?:mobile\s+app|ios\s+app|android\s+app|(?:ios|android)[^.!?\n]{0,30}\bapp)\b/i, category: "deliverable", title: "Mobile Application" },
   {
-    pattern: /\bwebsite\b/i,
+    pattern: /\b(?:website|portfolio\s+site|shopify\s+store)\b/i,
     category: "deliverable",
     title: "Website Build",
     guard: (rawText, match) => {
@@ -60,18 +60,27 @@ const FEATURE_PATTERNS: Array<{
   { pattern: /\b(?:asmr\s+sounds?|sound\s+effects?|sfx|foley)\b/i, category: "feature", title: "ASMR / Sound Design" },
   { pattern: /\b(?:raw\s+)?clips\b/i, category: "responsibility", title: "Video Clips / Footage" },
   { pattern: /\b(?:brand\s+collab(?:oration)?|collaboration)\b/i, category: "constraint", title: "Brand Collaboration Scope" },
-  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+video)\b/i, category: "deliverable", title: "Video / Reel Production" },
+  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+video|tiktok\s+ads?|video\s+podcast)\b/i, category: "deliverable", title: "Video / Reel Production" },
   { pattern: /\bthumbnails?\b/i, category: "deliverable", title: "Video Thumbnails" },
   { pattern: /\bcaptions?\b/i, category: "feature", title: "Animated Captions / Subtitles" },
   { pattern: /\bvoiceover\b/i, category: "feature", title: "Voiceover" },
-  { pattern: /\bscript(?:ing)?\b/i, category: "deliverable", title: "Video / Ad Script" },
+  {
+    pattern: /\bscript(?:ing)?\b/i,
+    category: "deliverable",
+    title: "Video / Ad Script",
+    guard: (rawText, match) => {
+      const around = rawText.slice(Math.max(0, match.index - 2), match.index + match[0].length + 2);
+      return !/[<>]/.test(around);
+    },
+  },
   { pattern: /\b(?:copywriting|ad\s+copy|sales\s+copy)\b/i, category: "deliverable", title: "Copywriting" },
-  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+posts?|instagram\s+posts?)\b/i, category: "deliverable", title: "Social Media Posts" },
+  { pattern: /\b(?:(?:welcome\s+)?email\s+sequence)\b/i, category: "deliverable", title: "Email Sequence" },
+  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+posts?|instagram\s+posts?|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i, category: "deliverable", title: "Social Media Posts" },
   { pattern: /\bnewsletter\b/i, category: "deliverable", title: "Email Newsletter" },
 ];
 
-const DOMAIN_PATTERN = /\b(?:for|with)\s+(?:a|an|our|the)\s+([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and)|[.,;!?]|$)/i;
-const DURATION_PATTERN = /\b\d+\s*(?:sec|secs|seconds?|min|mins|minutes?)\b/i;
+const DOMAIN_PATTERN = /\b(?:for|with)\s+(?:a|an|our|the)\s+(?!few\b|strong\b|good\b|lot\b|bunch\b|couple\b|pair\b|set\b|bit\b)([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and)|[.,;!?]|$)/i;
+const DURATION_PATTERN = /\b\d+(?:\s*[-–]\s*\d+)?\s*(?:s\b|sec|secs|seconds?|min|mins|minutes?)\b/i;
 const SERVICES_LIST_PATTERN = /\b(?:services?\s+offered(?:\s+like)?|such\s+as|including)\s+([a-z0-9,\s/-]{4,90}?)(?=\s*(?:\.|!|\?|$|\betc\b))/i;
 const OWN_PAGE_PATTERN = /\b(?:all\s+these\s+features|each\s+(?:service|feature)|services?)\s+should\s+have\s+their\s+own\s+page\b|\bown\s+page\b/i;
 
@@ -118,6 +127,13 @@ const HARDENED_AMBIGUITY_RULES: Array<{
     riskReason: "Client stated what symbols/tropes to avoid, without defining what visual concept or metaphor to use instead.",
     needToKnow: "You stated what to avoid — what positive visual symbol, metaphor, or typography direction should replace it?",
   },
+  {
+    pattern: /\b(?:simple|1-page|one-page|minimalist)\b[^.!?\n]{0,120}\b(?:marketplace|3d\s+webgl|webgl|ai\s+chatbot|multi-tenant|saas)\b/i,
+    category: "constraint",
+    title: "Scope vs. Complexity Contradiction",
+    riskReason: "Client asks for a 'simple/1-page' build while requesting high-effort systems (WebGL/3D, marketplace, AI, or auth).",
+    needToKnow: "Which features are truly v1 must-haves vs. Phase 2, and does budget/timeline match enterprise complexity?",
+  },
 ];
 
 const DATE_PATTERN =
@@ -150,18 +166,25 @@ export function runDeterministicAudit(
     const match = fp.pattern.exec(rawText);
     if (match && !seenTitles.has(fp.title) && (!fp.guard || fp.guard(rawText, match))) {
       seenTitles.add(fp.title);
+      const prefix = rawText.slice(Math.max(0, match.index - 28), match.index).toLowerCase();
+      const isHedgedPrefix = /\b(?:maybe|perhaps|probably|if\s+possible|might)\s+(?:a|an|the|some)?\s*$/.test(prefix);
       const unscopedRule = UNSCOPED_ASSET_RULES.find((r) => r.titleMatch.test(fp.title));
+      const isUnclear = Boolean(unscopedRule) || isHedgedPrefix;
       candidates.push({
         id: `ext-${candidates.length + 1}`,
         category: fp.category,
-        status: unscopedRule ? "unclear" : "confirmed",
+        status: isUnclear ? "unclear" : "confirmed",
         title: fp.title,
-        detail: unscopedRule ? unscopedRule.riskReason : `Explicitly requested in brief: "${match[0]}"`,
+        detail: unscopedRule
+          ? unscopedRule.riskReason
+          : isHedgedPrefix
+            ? `Tentative / hedged mention: "${match[0]}" — confirm if included in v1.`
+            : `Explicitly requested in brief: "${match[0]}"`,
         exactQuote: match[0],
-        riskReason: unscopedRule?.riskReason,
-        needToKnow: unscopedRule?.needToKnow,
+        riskReason: unscopedRule?.riskReason ?? (isHedgedPrefix ? "Hedged phrasing before deliverable — not committed for v1." : undefined),
+        needToKnow: unscopedRule?.needToKnow ?? (isHedgedPrefix ? `Confirm whether "${match[0]}" is required in v1 or deferred.` : undefined),
         source: "explicit",
-        checked: !unscopedRule,
+        checked: !isUnclear,
       });
     }
   }
@@ -300,7 +323,7 @@ export function runDeterministicAudit(
     .filter((s) => s.length >= 12);
 
   for (const clause of clauses) {
-    const reqMatch = /\b(?:must\s+include|needs?\s+to\s+have|should\s+(?:have|include)|with\s+a)\s+([^,.;\n]{4,45})/i.exec(
+    const reqMatch = /\b(?:must\s+include|needs?\s+to\s+have|should\s+(?:have|include)|with\s+a)\s+(?!few\b|lot\b|bunch\b|couple\b)([^,.;\n]{4,45})/i.exec(
       clause
     );
     if (reqMatch) {

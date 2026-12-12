@@ -7,126 +7,202 @@ export function downloadSowPdf(audit: AuditResult): void {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 44;
+  const margin = 46;
   const maxWidth = pageWidth - margin * 2;
-  let y = margin;
+  const today = new Date().toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+  let y = 0;
 
   const ensureSpace = (needed: number) => {
-    if (y + needed > pageHeight - margin) {
+    if (y + needed > pageHeight - 54) {
       doc.addPage();
       y = margin;
     }
   };
 
-  const addHeading = (text: string) => {
-    ensureSpace(28);
-    y += 8;
+  const addSectionTitle = (num: string, title: string) => {
+    ensureSpace(34);
+    y += 12;
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.setTextColor(9, 21, 32);
-    doc.text(text, margin, y);
-    y += 5;
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text(`${num}. ${title.toUpperCase()}`, margin, y);
+    y += 6;
     doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.75);
     doc.line(margin, y, pageWidth - margin, y);
     y += 14;
   };
 
-  const addWrapped = (text: string, fontSize = 9.5, bold = false, color: [number, number, number] = [30, 41, 59]) => {
-    doc.setFont("helvetica", bold ? "bold" : "normal");
-    doc.setFontSize(fontSize);
-    doc.setTextColor(...color);
-    const lines = doc.splitTextToSize(text, maxWidth) as string[];
-    for (const line of lines) {
-      ensureSpace(fontSize + 5);
-      doc.text(line, margin, y);
-      y += fontSize + 4;
+  const addText = (
+    text: string,
+    opts?: {
+      size?: number;
+      bold?: boolean;
+      color?: [number, number, number];
+      indent?: number;
+      gapAfter?: number;
     }
+  ) => {
+    const size = opts?.size ?? 9.5;
+    const bold = opts?.bold ?? false;
+    const color = opts?.color ?? [51, 65, 85];
+    const indent = opts?.indent ?? 0;
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setFontSize(size);
+    doc.setTextColor(...color);
+    const lines = doc.splitTextToSize(text, maxWidth - indent) as string[];
+    for (const line of lines) {
+      ensureSpace(size + 5);
+      doc.text(line, margin + indent, y);
+      y += size + 4;
+    }
+    if (opts?.gapAfter) y += opts.gapAfter;
   };
 
-  // Header
+  // Top Header Band
+  doc.setFillColor(12, 23, 40);
+  doc.rect(0, 0, pageWidth, 84, "F");
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(17);
-  doc.setTextColor(9, 21, 32);
-  doc.text("BriefReady — Scope of Work (SOW) & Brief Audit", margin, y);
-  y += 16;
+  doc.setFontSize(18);
+  doc.setTextColor(255, 255, 255);
+  doc.text("STATEMENT OF WORK (SOW)", margin, 36);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9);
-  doc.setTextColor(71, 85, 105);
+  doc.setFontSize(9.5);
+  doc.setTextColor(148, 163, 184);
   doc.text(
-    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}  |  Confirmed: ${audit.summary.confirmedCount}  |  Unclear: ${audit.summary.unclearCount}  |  Missing: ${audit.summary.missingCount}`,
+    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}   |   Prepared: ${today}   |   Generated via BriefReady`,
     margin,
-    y
+    56
   );
-  y += 10;
-  doc.setDrawColor(9, 21, 32);
-  doc.setLineWidth(1.2);
-  doc.line(margin, y, pageWidth - margin, y);
-  doc.setLineWidth(0.5);
-  y += 12;
+  y = 104;
 
-  // 1. Project Goal
-  addHeading("1. Project Overview");
-  addWrapped(audit.projectGoal, 10);
-
-  // 2. Original Client Request
-  addHeading("2. Original Client Request & Locked Addendums");
-  addWrapped(audit.rawText.trim(), 9.2, false, [51, 65, 85]);
-
-  // 3. Confirmed Scope
-  addHeading("3. Confirmed Scope & Deliverables Checklist");
+  // Metadata Summary Strip
   const confirmed = audit.items.filter((i) => i.status === "confirmed");
-  if (confirmed.length === 0) {
-    addWrapped("No items confirmed yet.", 9.5);
-  } else {
-    for (const item of confirmed) {
-      addWrapped(`[${item.checked ? "x" : " "}] ${item.title} (${item.category.toUpperCase()})`, 9.5, true, [15, 154, 110]);
-      addWrapped(`    ${item.detail}${item.exactQuote ? ` — Quote: "${item.exactQuote}"` : ""}`, 9);
-      y += 2;
-    }
-  }
+  const deliverables = confirmed.filter((i) => i.category === "deliverable");
+  const specs = confirmed.filter((i) => i.category !== "deliverable");
+  const openItems = audit.items.filter((i) => i.status !== "confirmed");
+  const readinessPct = Math.round((confirmed.length / Math.max(1, audit.items.length)) * 100);
 
-  // 4. Unresolved Scope Errors & Open Decisions
-  addHeading("4. Unresolved Ambiguities & Missing Decisions (Out of Scope Until Confirmed)");
-  const unresolved = audit.items.filter((i) => i.status !== "confirmed");
-  if (unresolved.length === 0) {
-    addWrapped("All identified decisions have been confirmed.", 9.5);
-  } else {
-    for (const item of unresolved) {
-      const tag = item.status === "unclear" ? "UNCLEAR" : "MISSING";
-      const color: [number, number, number] = item.status === "unclear" ? [154, 91, 12] : [201, 42, 53];
-      addWrapped(`[${tag}] ${item.title}`, 9.5, true, color);
-      addWrapped(`    ${item.detail}`, 9);
-      if (item.needToKnow) {
-        addWrapped(`    Need to know: ${item.needToKnow}`, 9, false, [9, 21, 32]);
-      }
-      y += 2;
-    }
-  }
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(margin, y - 10, maxWidth, 34, 4, 4, "FD");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8.5);
+  doc.setTextColor(30, 41, 59);
+  doc.text(
+    `LOCKED DELIVERABLES: ${deliverables.length}     |     CONFIRMED SPECS: ${specs.length}     |     SCOPE READINESS: ${readinessPct}%`,
+    margin + 12,
+    y + 10
+  );
+  y += 38;
 
-  // 5. Pending Questions
-  if (audit.questions.length > 0) {
-    addHeading("5. Pending Questions for Client");
-    audit.questions.forEach((q, idx) => {
-      addWrapped(`${idx + 1}. ${q.topic}: ${q.question}`, 9.2, true);
-      for (const opt of q.options) {
-        addWrapped(`    ${opt}`, 8.8, false, [71, 85, 105]);
-      }
-      y += 2;
+  // 1. Executive Summary
+  addSectionTitle("1", "Project Objective & Executive Summary");
+  addText(audit.projectGoal, { size: 10, bold: true, color: [15, 23, 42], gapAfter: 6 });
+  addText(`Client Reference Brief: "${audit.rawText.trim()}"`, {
+    size: 8.8,
+    color: [71, 85, 105],
+    gapAfter: 4,
+  });
+
+  // 2. Confirmed Deliverables
+  addSectionTitle("2", "In-Scope Deliverables");
+  if (deliverables.length === 0) {
+    addText("Core deliverables are pending final confirmation from the client brief.", {
+      size: 9.5,
+      color: [100, 116, 139],
+      gapAfter: 4,
+    });
+  } else {
+    deliverables.forEach((item, idx) => {
+      addText(`${idx + 1}. ${item.title}`, { size: 9.8, bold: true, color: [15, 23, 42] });
+      addText(
+        `${item.detail}${item.exactQuote ? ` (Ref: "${item.exactQuote}")` : ""}`,
+        { size: 9, color: [71, 85, 105], indent: 14, gapAfter: 4 }
+      );
     });
   }
 
-  // 6. Sign-Off
-  ensureSpace(70);
-  y += 18;
+  // 3. Confirmed Creative & Technical Specifications
+  addSectionTitle("3", "Confirmed Specifications, Constraints & Timeline");
+  if (specs.length === 0) {
+    addText("Technical/creative constraints and timeline milestones will be locked upon kickoff.", {
+      size: 9.5,
+      color: [100, 116, 139],
+      gapAfter: 4,
+    });
+  } else {
+    specs.forEach((item) => {
+      addText(`• [${item.category.toUpperCase()}] ${item.title}: ${item.detail}`, {
+        size: 9.2,
+        color: [30, 41, 59],
+        indent: 6,
+        gapAfter: 3,
+      });
+    });
+  }
+
+  // 4. Scope Boundaries, Assumptions & Out-of-Scope
+  addSectionTitle("4", "Scope Boundaries, Assumptions & Exclusions");
+  addText(
+    "• Fixed Scope Clause: Only the deliverables and specifications explicitly confirmed in Sections 2 and 3 are included in this Statement of Work. Additional requests require a written Change Order.",
+    { size: 9, color: [51, 65, 85], indent: 4, gapAfter: 3 }
+  );
+  addText(
+    "• Client Inputs: All brand assets, copy, or source materials must be provided by the Client prior to production kickoff; timeline begins once all required inputs are received.",
+    { size: 9, color: [51, 65, 85], indent: 4, gapAfter: 4 }
+  );
+  if (openItems.length > 0) {
+    addText("Kickoff Dependencies (To Be Confirmed Prior to Final Quote):", {
+      size: 9.2,
+      bold: true,
+      color: [15, 23, 42],
+      gapAfter: 2,
+    });
+    openItems.slice(0, 8).forEach((item) => {
+      addText(`• ${item.title} — ${item.needToKnow ?? item.detail}`, {
+        size: 8.8,
+        color: [71, 85, 105],
+        indent: 10,
+        gapAfter: 2,
+      });
+    });
+  }
+
+  // 5. Approval & Sign-Off
+  addSectionTitle("5", "Authorization & Sign-Off");
+  addText(
+    "By signing below, both parties agree to the deliverables, specifications, and scope boundaries outlined in this Statement of Work.",
+    { size: 9, color: [71, 85, 105], gapAfter: 22 }
+  );
+  ensureSpace(64);
   doc.setDrawColor(148, 163, 184);
   doc.line(margin, y, margin + 210, y);
   doc.line(pageWidth - margin - 210, y, pageWidth - margin, y);
-  y += 12;
-  doc.setFont("helvetica", "normal");
+  y += 13;
+  doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
-  doc.setTextColor(71, 85, 105);
-  doc.text("Client Approval (Name & Date)", margin, y);
-  doc.text("Creator / Builder Sign-Off (Name & Date)", pageWidth - margin - 210, y);
+  doc.setTextColor(30, 41, 59);
+  doc.text("Client Signature & Date", margin, y);
+  doc.text("Service Provider Signature & Date", pageWidth - margin - 210, y);
+
+  // Page numbers
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.text(
+      `BriefReady Statement of Work  •  Page ${p} of ${totalPages}`,
+      margin,
+      pageHeight - 24
+    );
+  }
 
   doc.save("BriefReady_Scope_of_Work.pdf");
 }

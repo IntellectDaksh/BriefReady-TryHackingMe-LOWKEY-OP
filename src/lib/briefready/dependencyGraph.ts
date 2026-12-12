@@ -6,30 +6,31 @@ import type {
 } from "./types";
 
 export function detectDiscipline(rawText: string): CreativeDiscipline {
+  const clean = rawText.replace(/<[^>]+>/g, " ");
   if (
-    /\b(video|reel|reels|tiktok|youtube|shorts|footage|b-roll|voiceover|captions?|promo\s+video|video\s+edit(?:ing)?)\b/i.test(
-      rawText
+    /\b(video|reel|reels|tiktok(?:\s+ads?)?|youtube|shorts|footage|b-roll|voiceover|burned-in\s+captions?|promo\s+video|video\s+edit(?:ing)?|video\s+podcast)\b/i.test(
+      clean
     )
   ) {
     return "video";
   }
   if (
-    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|thumbnail|mascot)\b/i.test(
-      rawText
+    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|thumbnail|mascot|merch|cover\s+art|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i.test(
+      clean
     )
   ) {
     return "branding";
   }
   if (
-    /\b(copywriting|blog\s*posts?|articles?|newsletter|linkedin\s*posts?|ad\s*copy|email\s*sequence|script|content\s*writing)\b/i.test(
-      rawText
+    /\b(copywriting|blog\s*posts?|articles?|newsletter|linkedin\s*posts?|ad\s*copy|email\s*sequence|welcome\s+email|script|content\s*writing)\b/i.test(
+      clean
     )
   ) {
     return "copywriting";
   }
   if (
-    /\b(website|web\s*app|landing\s*page|saas|dashboard|portal|e-?commerce|online\s*order|webflow|framer|wordpress|shopify|next\.?js|mobile\s*app|ui\/ux)\b/i.test(
-      rawText
+    /\b(website|web\s*app|landing\s*page|portfolio\s+site|shopify\s+store|saas|dashboard|portal|e-?commerce|online\s*order|webflow|framer|wordpress|shopify|next\.?js|mobile\s*app|(?:ios|android)[^.!?\n]{0,30}\bapp\b|ui\/ux)\b/i.test(
+      clean
     )
   ) {
     return "web";

@@ -95,6 +95,11 @@ export const VAGUENESS_LEXICON: LexiconEntry[] = [
   { term: "easy to use", kind: "vague", riskReason: "Unmeasurable UX claim — no user flows or accessibility criteria defined.", clarificationHint: "Define top 2 user tasks and mobile/desktop support." },
   { term: "mobile friendly", kind: "vague", riskReason: "Unclear mobile scope — responsive web vs. dedicated mobile layouts.", clarificationHint: "Confirm mobile breakpoints and mobile-first priorities." },
   { term: "scalable", kind: "vague", riskReason: "Undefined engineering bar — could mean simple modular CMS or high-traffic cloud architecture.", clarificationHint: "Confirm expected traffic, CMS needs, and growth horizon." },
+  { term: "snappy", kind: "vague", riskReason: "Subjective pacing — unclear cut interval (e.g. 1–2s jumps) or motion speed.", clarificationHint: "Share 1–2 reference edits for pacing." },
+  { term: "trending", kind: "vague", riskReason: "Moving target — unclear which specific audio track, meme format, or style is wanted.", clarificationHint: "Send 2 exact reference links or approved audio tracks." },
+  { term: "faster", kind: "vague", riskReason: "Unmeasurable improvement — no baseline metric or target load/checkout time given.", clarificationHint: "Define target metric or bottleneck to fix." },
+  { term: "seo-friendly", kind: "vague", riskReason: "Undefined SEO scope — unclear if client supplies keywords/briefs or expects full keyword research & schema.", clarificationHint: "Confirm who supplies target keywords and on-page SEO checklist." },
+  { term: "better", kind: "vague", riskReason: "Subjective improvement — no baseline or concrete flaw identified.", clarificationHint: "Specify what isn't working today and what 'better' looks like." },
   { term: "relative graphics", kind: "vague", riskReason: "Unscoped asset deliverable — unclear if client provides graphics or designer must illustrate custom art per page.", clarificationHint: "Confirm asset source: client-supplied, stock/icons, or bespoke illustrations." },
 
   // Temporal vagueness

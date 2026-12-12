@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowRight, FileText, Image as ImageIcon, Moon, RotateCcw, Sun, Upload } from "lucide-react";
+import { useEffect, useState, type MouseEvent } from "react";
+import { ArrowRight, FileText, Image as ImageIcon, Moon, RotateCcw, ShieldCheck, Sun, Upload } from "lucide-react";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
@@ -9,8 +9,9 @@ import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection"
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
+import { runDeterministicAudit } from "@/lib/briefready/deterministicEngine";
 import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
-import type { AuditResult, CreativeDiscipline } from "@/lib/briefready/types";
+import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
 
 const SAMPLE_PRESETS = [
   {
@@ -37,7 +38,9 @@ export default function HomePage() {
   const [rawText, setRawText] = useState(SAMPLE_PRESETS[0].text);
   const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
-  const [audit, setAudit] = useState<AuditResult | null>(null);
+  const [audit, setAudit] = useState<AuditResult | null>(() =>
+    runDeterministicAudit(SAMPLE_PRESETS[0].text)
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -55,20 +58,37 @@ export default function HomePage() {
     } catch {
       // Ignore storage errors
     }
-    void runAudit(SAMPLE_PRESETS[0].text);
   }, []);
 
-  const toggleTheme = () => {
-    setIsDark((prev) => {
-      const next = !prev;
-      document.documentElement.classList.toggle("dark", next);
-      try {
-        localStorage.setItem(THEME_KEY, next ? "dark" : "light");
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+  const toggleTheme = (e: MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = `${Math.round(rect.left + rect.width / 2)}px`;
+    const y = `${Math.round(rect.top + rect.height / 2)}px`;
+    document.documentElement.style.setProperty("--theme-x", x);
+    document.documentElement.style.setProperty("--theme-y", y);
+
+    const applyTheme = () => {
+      setIsDark((prev) => {
+        const next = !prev;
+        document.documentElement.classList.toggle("dark", next);
+        try {
+          localStorage.setItem(THEME_KEY, next ? "dark" : "light");
+        } catch {
+          // Ignore storage errors
+        }
+        return next;
+      });
+    };
+
+    const docWithTransition = document as Document & {
+      startViewTransition?: (cb: () => void) => void;
+    };
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersReduced && typeof docWithTransition.startViewTransition === "function") {
+      docWithTransition.startViewTransition(applyTheme);
+    } else {
+      applyTheme();
+    }
   };
 
   const runAudit = async (inputText: string, discipline?: CreativeDiscipline) => {
@@ -166,7 +186,11 @@ export default function HomePage() {
                 aria-label={isDark ? "Switch to day sky mode" : "Switch to starry night mode"}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(28,55,73,0.16)] bg-white/80 text-[#091520] hover:bg-[#eef6fc] font-medium btn-ease cursor-pointer"
               >
-                {isDark ? <Sun className="w-3.5 h-3.5 text-[#fbcf7d]" /> : <Moon className="w-3.5 h-3.5" />}
+                {isDark ? (
+                  <Sun className="w-3.5 h-3.5 text-[#fbcf7d] transition-transform duration-300 rotate-0" />
+                ) : (
+                  <Moon className="w-3.5 h-3.5 transition-transform duration-300 -rotate-12" />
+                )}
                 <span>{isDark ? "Day Sky" : "Starry Night"}</span>
               </button>
             </div>
@@ -316,7 +340,7 @@ export default function HomePage() {
           {audit && (
             <>
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div id="source-pane" className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-4 scroll-mt-16">
+                <div id="source-pane" className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-4 scroll-mt-16 animate-panel-in">
                   <RedlineSourcePane
                     rawText={audit.rawText}
                     items={audit.items}
@@ -324,8 +348,19 @@ export default function HomePage() {
                     onSelectItem={setActiveItemId}
                   />
                   <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
+                  <div className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 text-[#091520] font-medium">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0f9a6e]" />
+                      <span>{DISCIPLINE_LABELS[audit.discipline]}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] font-mono text-[#5a6b7a]">
+                      <span>{audit.summary.impliedDependencyCount} implied</span>
+                      <span>•</span>
+                      <span>{audit.questions.length} client Qs</span>
+                    </div>
+                  </div>
                 </div>
-                <div id="brief-pane" className="lg:col-span-7 scroll-mt-16">
+                <div id="brief-pane" className="lg:col-span-7 scroll-mt-16 animate-panel-in">
                   <BriefEditorPane
                     audit={audit}
                     onChangeAudit={setAudit}
@@ -337,7 +372,7 @@ export default function HomePage() {
                 </div>
               </section>
 
-              <div id="questions-pane" className="scroll-mt-16">
+              <div id="questions-pane" className="scroll-mt-16 animate-panel-in">
                 <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
               </div>
             </>
