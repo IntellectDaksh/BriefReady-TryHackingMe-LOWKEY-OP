@@ -410,13 +410,15 @@ export function BriefEditorPane({
                       onChange={(e) => updateItem(item.id, { title: e.target.value })}
                       className="w-full font-semibold text-sm text-[#091520] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
                     />
-                    <input
-                      type="text"
-                      aria-label="Requirement detail"
-                      value={item.detail}
-                      onChange={(e) => updateItem(item.id, { detail: e.target.value })}
-                      className="w-full text-xs text-[#3d5163] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
-                    />
+                    {!(item.status === "missing" && item.needToKnow && item.detail === "Not stated in original request.") && (
+                      <input
+                        type="text"
+                        aria-label="Requirement detail"
+                        value={item.detail}
+                        onChange={(e) => updateItem(item.id, { detail: e.target.value })}
+                        className="w-full text-xs text-[#3d5163] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
+                      />
+                    )}
 
                     {item.status !== "confirmed" && (
                       <div

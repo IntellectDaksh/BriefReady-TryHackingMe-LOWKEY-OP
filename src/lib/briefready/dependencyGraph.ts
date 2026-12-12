@@ -58,7 +58,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "feature",
         title: "Payment Gateway & Order Flow",
-        detail: "To be confirmed — online ordering implies payment processing or manual order handoff.",
+        detail: "Online ordering requires payment processing or manual order handoff.",
         question: "For online ordering, how should customers pay and place orders?",
         options: [
           "A) Simple order form / WhatsApp checkout (no payment gateway)",
@@ -70,7 +70,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "responsibility",
         title: "Product / Menu Data & Pricing Owner",
-        detail: "To be confirmed — who supplies product names, prices, variants, and photos.",
+        detail: "Who supplies product names, prices, variants, and photos.",
         question: "Who will provide the product/menu list, prices, and photos?",
         options: [
           "A) Client provides spreadsheet + photos before build starts",
@@ -87,7 +87,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "responsibility",
         title: "Custom Graphics & Illustration Source",
-        detail: "To be confirmed — bespoke illustrations/3D graphics vs. curated stock/icon assets.",
+        detail: "Bespoke illustrations/3D graphics vs. curated stock/icon assets.",
         question: "Who creates or supplies the custom graphics/visuals?",
         options: [
           "A) Client provides existing brand graphics / illustrations",
@@ -99,7 +99,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "constraint",
         title: "Motion & Animation Complexity Tier",
-        detail: "To be confirmed — subtle transitions vs. custom scroll/3D/motion graphics.",
+        detail: "Subtle transitions vs. custom scroll/3D/motion graphics.",
         question: "What level of animation/motion do you expect?",
         options: [
           "A) Clean hover & standard transitions",
@@ -116,7 +116,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "deliverable",
         title: "Shared Template vs. Bespoke Page Layouts",
-        detail: "To be confirmed — whether each service page shares 1 reusable layout or needs unique custom layouts.",
+        detail: "Whether service pages share 1 reusable layout or need unique custom layouts.",
         question: "Should all service pages share one reusable layout template, or does each need a unique custom design?",
         options: [
           "A) 1 shared layout template populated with each service's copy & graphic",
@@ -133,7 +133,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "feature",
         title: "Authentication Method & Roles",
-        detail: "To be confirmed — login method (email/magic link/OAuth) and user roles not specified.",
+        detail: "Login method (email/magic link/OAuth) and user roles not specified.",
         question: "How should users sign in and what roles exist?",
         options: [
           "A) Email + password / magic link for standard users only",
@@ -150,7 +150,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "feature",
         title: "Booking Sync & Confirmation Rules",
-        detail: "To be confirmed — calendar integration (Calendly/Google) and cancellation rules.",
+        detail: "Calendar integration (Calendly/Google) and cancellation rules.",
         question: "How should bookings be managed?",
         options: [
           "A) Embed existing Calendly / Cal.com link",
@@ -367,7 +367,7 @@ export function expandDependenciesAndGaps(
         category: dim.category,
         status: "missing",
         title: dim.title,
-        detail: "To be confirmed — not settled in the original request.",
+        detail: "Not stated in original request.",
         needToKnow: dim.question,
         source: "explicit",
         checked: false,
