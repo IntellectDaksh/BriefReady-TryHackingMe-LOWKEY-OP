@@ -48,8 +48,9 @@ Analyze the pasted client request below (detected discipline: ${discipline}). NE
 Rules:
 1. Extract explicit deliverables, features, constraints, dates, and responsibilities.
 2. Every 'confirmed' or 'unclear' item MUST include exactQuote copied character-for-character from the client request.
-3. Mark vague words ("modern", "new age", "punchy", "immersive", "quickly", "ASAP") or hedged phrases ("maybe", "etc") as 'unclear' with riskReason and needToKnow.
-4. Generate 3-6 prioritized client questions (priority 1 = highest scope risk) with short A/B/C options.
+3. Mark vague words ("modern", "new age", "punchy", "immersive", "quickly", "ASAP", "decent"), negative-only specs ("not shit", "avoid clichés"), unnamed indefinite brands ("a coffee brand"), or hedged prefixes ("maybe write blog posts") as 'unclear' with riskReason and needToKnow.
+4. POSITIVE PRECISION: Do NOT over-flag concrete color directions ("shades of brown", "#3E2723"), explicit usage placements ("for packaging, social media"), or specs the client already supplied ("Stripe checkout", "client supplies copy").
+5. Generate 3-6 prioritized client questions (priority 1 = highest scope risk) with short A/B/C options.
 
 Client Request:
 """

@@ -18,25 +18,25 @@ const FEATURE_PATTERNS: Array<{
   // Web & Product
   { pattern: /\bonline\s+order(?:ing)?|\bupsell\s+cart\b|\bwishlist\b|\bcheckout\b/i, category: "feature", title: "Online Ordering / Checkout" },
   { pattern: /\bcontact\s+form\b/i, category: "feature", title: "Contact Form" },
-  { pattern: /\bbooking(?:\s+(?:system|form|page|flow|calendar))?\b/i, category: "feature", title: "Booking / Scheduling" },
+  { pattern: /\b(?:booking(?:\s+(?:system|form|page|flow|calendar))?|appointment\s+schedul(?:ing|e))\b/i, category: "feature", title: "Booking / Scheduling" },
   { pattern: /\bpayment(?:s)?\s+(?:integration|gateway|checkout)?\b/i, category: "feature", title: "Payment Integration" },
-  { pattern: /\b(?:user\s+)?(?:login|auth|authentication|sign\s*in|role\s+permissions?)\b/i, category: "feature", title: "User Authentication" },
-  { pattern: /\bdashboard\b/i, category: "deliverable", title: "Admin / Analytics Dashboard" },
+  { pattern: /\b(?:user\s+)?(?:login|auth|authentication|sign\s*in|role\s+permissions?|wallet\s+connect)\b/i, category: "feature", title: "User Authentication" },
+  { pattern: /\b(?:dashboard|portal)\b/i, category: "deliverable", title: "Admin / Analytics Dashboard" },
   { pattern: /\blanding\s+page\b/i, category: "deliverable", title: "Landing Page" },
   { pattern: /\b(?:mobile\s+app|ios\s+app|android\s+app|(?:ios|android)[^.!?\n]{0,30}\bapp)\b/i, category: "deliverable", title: "Mobile Application" },
   {
-    pattern: /\b(?:website|portfolio\s+site|shopify\s+store)\b/i,
+    pattern: /\b(?:website|portfolio\s+site|agency\s+site|barbershop\s+site|shopify\s+store)\b/i,
     category: "deliverable",
     title: "Website Build",
     guard: (rawText, match) => {
       const prefix = rawText.slice(Math.max(0, match.index - 65), match.index).toLowerCase();
-      if (/\b(?:versions?\s+of\s+(?:it|the\s+logo)|for\s+(?:the\s+)?(?:packagings?|social\s+media)|on\s+(?:my|the))\b/.test(prefix)) {
+      if (/\b(?:versions?\s+of\s+(?:it|the\s+logo)|for\s+(?:the\s+)?(?:packagings?|social\s+media)|on\s+(?:my|the)\b)|for\s+(?:our|the|a|my)\s+(?:[a-z0-9-]+\s+){0,3}$/.test(prefix)) {
         return /\b(?:build|make|create|design|develop|need)\s+(?:a|an|my|our)?\s*(?:[a-z]+\s+){0,2}website\b/i.test(rawText);
       }
       return true;
     },
   },
-  { pattern: /\bblog\b/i, category: "feature", title: "Blog / Articles" },
+  { pattern: /\b(?:blog|articles?)\b/i, category: "feature", title: "Blog / Articles" },
   { pattern: /\bseo(?:-friendly)?\b/i, category: "constraint", title: "SEO Optimization" },
   { pattern: /\bloyalty\s+(?:page|program|system)\b/i, category: "feature", title: "Loyalty Page / Program" },
   { pattern: /\badmin\s+panel\b/i, category: "deliverable", title: "Admin Panel" },
@@ -46,7 +46,7 @@ const FEATURE_PATTERNS: Array<{
   { pattern: /\bbrand\s+(?:identity|kit|guidelines)\b/i, category: "deliverable", title: "Brand Identity / Kit" },
   { pattern: /\blogo(?:\s+design)?\b/i, category: "deliverable", title: "Logo Design" },
   {
-    pattern: /\bpackaging(?:\s+design)?\b/i,
+    pattern: /\b(?:packaging(?:\s+design)?|(?:wine\s+bottle\s+)?label)\b/i,
     category: "deliverable",
     title: "Packaging Design",
     guard: (rawText, match) => {
@@ -54,13 +54,13 @@ const FEATURE_PATTERNS: Array<{
       return !/\bversions?\s+of\s+it\s+for\b|\bfor\s+(?:the\s+)?$/.test(prefix);
     },
   },
-  { pattern: /\b(?:poster|flyer|brochure|banner)s?\b/i, category: "deliverable", title: "Print / Marketing Collateral" },
+  { pattern: /\b(?:poster|flyer|brochure|banner|album\s+cover(?:\s+art)?)s?\b/i, category: "deliverable", title: "Print / Marketing Collateral" },
   { pattern: /\bpitch\s+deck\b/i, category: "deliverable", title: "Pitch Deck" },
   { pattern: /\b(?:illustrate|illustrations?)\b/i, category: "deliverable", title: "Custom Illustrations" },
   { pattern: /\b(?:asmr(?:\s+sounds?)?|sound\s+effects?|sfx|foley)\b/i, category: "feature", title: "ASMR / Sound Design" },
   { pattern: /\b(?:raw\s+)?clips\b/i, category: "responsibility", title: "Video Clips / Footage" },
   { pattern: /\b(?:brand\s+collab(?:oration)?|collaboration)\b/i, category: "constraint", title: "Brand Collaboration Scope" },
-  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+(?:video|shorts?)|tiktok\s+ads?|video\s+podcast|drone\s+tour\s+video|recap\s+video|highlight\s+film|video\s+edit)\b/i, category: "deliverable", title: "Video / Reel Production" },
+  { pattern: /\b(?:promo\s+video|video\s+reel|reel|reels|short-form\s+video|youtube\s+(?:video|shorts?)|tiktok(?:\s+ugc)?\s+ads?|ugc\s+ads?|meta\s+video\s+ads?|video\s+podcast|drone\s+tour\s+video|travel\s+vlog|launch\s+trailer|book\s+trailer|aftermovie|recap\s+video|intro\s+video|impact\s+video|loop\s+video|highlight\s+film|video\s+edit)\b/i, category: "deliverable", title: "Video / Reel Production" },
   { pattern: /\bthumbnails?\b/i, category: "deliverable", title: "Video Thumbnails" },
   { pattern: /\bcaptions?\b/i, category: "feature", title: "Animated Captions / Subtitles" },
   { pattern: /\bvoiceover\b/i, category: "feature", title: "Voiceover" },
@@ -74,8 +74,8 @@ const FEATURE_PATTERNS: Array<{
     },
   },
   { pattern: /\b(?:copywriting|ad\s+copy|sales\s+copy|landing\s+page\s+copy|about\s+page\s+copy)\b/i, category: "deliverable", title: "Copywriting" },
-  { pattern: /\b(?:(?:welcome|cold)\s+)?email\s+sequences?\b/i, category: "deliverable", title: "Email Sequence" },
-  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+(?:promo\s+)?posts?|instagram\s+posts?|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i, category: "deliverable", title: "Social Media Posts" },
+  { pattern: /\b(?:(?:welcome|cold|onboarding|winback)\s+)?(?:\d+-)?email(?:\s+\w+)?\s+sequences?\b/i, category: "deliverable", title: "Email Sequence" },
+  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+(?:\w+\s+)?posts?|instagram\s+posts?|carousel\s+posts?|story\s+templates?|social\s+media\s+kit)\b/i, category: "deliverable", title: "Social Media Posts" },
   { pattern: /\bnewsletter\b/i, category: "deliverable", title: "Email Newsletter" },
 ];
 
@@ -101,7 +101,7 @@ const UNSCOPED_ASSET_RULES: Array<{
   },
 ];
 const COLOR_DIRECTION_PATTERN =
-  /\b(?:(?:[a-z]+\s+)?colou?r\s+pal+et+e(?:\s+all\s+different\s+shades\s+of\s+[a-z]+)?|(?:all\s+different\s+)?(?:shades|tints|tones)\s+of\s+[a-z]+(?:\s+or\s+[a-z]+(?:\s+[a-z]+)?)?)\b/gi;
+  /\b(?:(?:[a-z]+\s+)?colou?r\s+pal+et+e(?:\s+all\s+different\s+shades\s+of\s+[a-z]+)?|(?:all\s+different\s+)?(?:shades|tints|tones)\s+of\s+[a-z]+(?:\s+or\s+[a-z]+(?:\s+[a-z]+)?)?|(?:earthy|warm|cool|pastel)\s+[a-z]+\s+shades?)\b/gi;
 const PLACEMENT_VARIANTS_PATTERN =
   /\b(?:for\s+(?:my|the)\s+main\s+page|different\s+versions(?:\s+of\s+it)?\s+for\s+[^.!?\n]+)\b/gi;
 
@@ -121,7 +121,7 @@ const HARDENED_AMBIGUITY_RULES: Array<{
     needToKnow: "What is the exact brand name spelling, initials/monogram letters, and tagline (if any)?",
   },
   {
-    pattern: /\b(?:not\s+the\s+usual|avoid\s+(?:the\s+)?(?:usual|typical|clich[eé])|no\s+clich[eé]s?|don'?t\s+use)\s+[^.!?\n]{3,65}/i,
+    pattern: /\b(?:not\s+the\s+usual|avoid\s+(?:the\s+)?(?:usual|typical|boring|generic|clich[eé]s?)|no\s+clich[eé]s?|don'?t\s+use)\s+[^.,;!?\n]{3,65}/i,
     category: "constraint",
     title: "Negative Direction Only (Missing Concept)",
     riskReason: "Client stated what symbols/tropes to avoid, without defining what visual concept or metaphor to use instead.",
@@ -173,8 +173,9 @@ export function runDeterministicAudit(
     const match = fp.pattern.exec(rawText);
     if (match && !seenTitles.has(fp.title) && (!fp.guard || fp.guard(rawText, match))) {
       seenTitles.add(fp.title);
-      const prefix = rawText.slice(Math.max(0, match.index - 28), match.index).toLowerCase();
-      const isHedgedPrefix = /\b(?:maybe|perhaps|probably|if\s+possible|might)\s+(?:a|an|the|some)?\s*$/.test(prefix);
+      const prefix = rawText.slice(Math.max(0, match.index - 65), match.index).toLowerCase();
+      const isHedgedPrefix =
+        /\b(?:maybe|perhaps|probably|if\s+possible|might)\b[^.!?\n]{0,60}$/.test(prefix);
       const unscopedRule = UNSCOPED_ASSET_RULES.find((r) => r.titleMatch.test(fp.title));
       const isUnclear = Boolean(unscopedRule) || isHedgedPrefix;
       candidates.push({

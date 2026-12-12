@@ -8,19 +8,19 @@ import type {
 export function detectDiscipline(rawText: string): CreativeDiscipline {
   const clean = rawText.replace(/<[^>]+>/g, " ");
   const hasWeb =
-    /\b(website|web\s*app|landing\s*page|portfolio\s+site|shopify\s+store|course\s+platform|saas|dashboard|portal|e-?commerce|online\s*order|webflow|framer|wordpress|next\.?js|mobile\s*app|(?:ios|android)[^.!?\n]{0,30}\bapp\b|ui\/ux)\b/i.test(
+    /\b(website|web\s*app|landing\s*page|portfolio\s+site|agency\s+site|barbershop\s+site|shopify\s+store|course\s+platform|saas|dashboard|portal|e-?commerce|online\s*order(?:ing)?|user\s+login|webflow|framer|wordpress|next\.?js|mobile\s*app|(?:ios|android)[^.!?\n]{0,30}\bapp\b|ui\/ux)\b/i.test(
       clean
     );
   const hasVideo =
-    /\b(video|reel|reels|tiktok(?:\s+ads?)?|youtube(?:\s+shorts?)?|shorts|footage|b-roll|voiceover|burned-in\s+captions?|srt\s+captions?|talking-head|promo\s+video|video\s+edit(?:ing)?|video\s+podcast|lottie|trailer|sfx|sound\s+effects?|highlight\s+film|lyric\s+video)\b/i.test(
+    /\b(video|reel|reels|tiktok(?:\s+ads?)?|youtube(?:\s+shorts?)?|shorts|footage|b-roll|voiceover|burned-in\s+captions?|srt\s+captions?|talking-head|promo\s+video|video\s+edit(?:ing)?|video\s+podcast|lottie|trailer|sfx|sound\s+effects?|highlight\s+film|lyric\s+video|aftermovie|loop\s+video|intro\s+animation)\b/i.test(
       clean
     );
   const hasBrand =
-    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|book\s+cover|mascot|merch|cover\s+art|carousel\s+posts?|story\s+templates?|social\s+media\s+kit|channel\s+banner|app\s+icon|ebook|lead\s+magnet|company\s+banner|profile\s+headers?|post\s+templates?|header\s+illustration|divider\s+graphics?)\b/i.test(
+    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|book\s+covers?|mascot|merch|cover\s+art|carousel\s+posts?|carousel\s+post\s+templates?|story\s+templates?|social\s+media\s+kit|channel\s+banner|app\s+icon|ebook|lead\s+magnet|company\s+banner|profile\s+headers?|post\s+templates?|header\s+illustration|divider\s+graphics?|wine\s+bottle\s+label|label\b|thumbnails?)\b/i.test(
       clean
     );
   const hasCopy =
-    /\b(copywriting|blog\s*posts?|articles?|linkedin\s*posts?|ad\s*copy|email\s*sequences?|welcome\s+email|product\s+descriptions?|case\s+stud(?:y|ies)|press\s+release|(?:video|ugc|youtube|documentary)\s+scripts?|vsl|ghostwrite|content\s*writing|about\s+page\s+copy|landing\s+page\s+copy|founder\s+story|whitepaper|microcopy|brand\s+voice|sms\s+blasts?|app\s+store[^.!?\n]{0,25}descriptions?|amazon\s+listing|a\+\s+content|show\s+notes)\b/i.test(
+    /\b(copywriting|blog\s*posts?|articles?|linkedin\s+(?:\w+\s+)?posts?|ad\s*copy|sales\s+copy|email\s*sequences?|(?:\d+-)?email(?:\s+\w+)?\s+sequences?|onboarding\s+sequence|email\s+templates?|cold\s+outreach|welcome\s+email|product\s+descriptions?|case\s+stud(?:y|ies)|press\s+release|(?:video|ugc|youtube|documentary|episode)\s+scripts?|vsl|ghostwrite|content\s*writing|about\s+page\s+copy|landing\s+page\s+copy|founder\s+story|whitepaper|microcopy|brand\s+voice|sms\s+blasts?|app\s+store[^.!?\n]{0,25}descriptions?|amazon\s+listing|a\+\s+content|show\s+notes|job\s+descriptions?|(?:instagram|ig|social)\s+post\s+captions?|saas\s+newsletter)\b/i.test(
       clean
     );
 
@@ -28,26 +28,26 @@ export function detectDiscipline(rawText: string): CreativeDiscipline {
   if (hasBrand && hasVideo && !hasWeb && !hasCopy && /\bpitch\s*deck\b/i.test(clean) && /\bpromo\s+video\b/i.test(clean)) {
     return "general";
   }
-  // Explicit copywriting/content requests
+  // Explicit copywriting/content requests (unless it's a web build mentioning blog/case studies)
   if (
     hasCopy &&
-    !/\b(webflow|podcast\s+website|website\s+with\s+(?:a\s+)?blog|migrate\b|landing\s+page\s+with\b|pitch\s*deck|header\s+illustration)\b/i.test(
+    !/\b(webflow|podcast\s+website|website\s+with\s+(?:a\s+)?blog|migrate\b|landing\s+page\s+with\b|pitch\s*deck|header\s+illustration|founder\s+story\s+video|zoom\s+clips|carousel\s+post\s+templates?)\b/i.test(
       clean
     )
   ) {
     return "copywriting";
   }
-  // Explicit branding/graphic assets (including app icon, ebook, YouTube banner/thumbnails, newsletter graphics)
+  // Explicit branding/graphic assets
   if (
     hasBrand &&
-    !/\b(edit\b|footage|b-roll|voiceover|video\s+reel|promo\s+video|next\.?js\s+website|shopify\s+store|(?:build|make|create|design|need)\s+(?:a|an|our|my)?\s*(?:[a-z]+\s+){0,2}website\b)\b/i.test(
+    !/\b(edit\b|footage|b-roll|voiceover|video\s+reel|promo\s+video|intro\s+animation|portfolio\s+site|next\.?js\s+website|shopify\s+store|(?:build|make|create|design|need)\s+(?:a|an|our|my)?\s*(?:[a-z]+\s+){0,2}website\b)\b/i.test(
       clean
     )
   ) {
     return "branding";
   }
   // Web & App
-  if (hasWeb && !/\b(promo\s+video|video\s+reel|lottie|saas\s+landing\s+page\s+copy|copywriting)\b/i.test(clean)) {
+  if (hasWeb && !/\b(promo\s+video|video\s+reel|lottie|trailer|loop\s+video|intro\s+animation|saas\s+landing\s+page\s+copy|copywriting|saas\s+newsletter)\b/i.test(clean)) {
     return "web";
   }
   if (hasVideo) {
@@ -72,6 +72,7 @@ interface DependencyRule {
     question: string;
     options: string[];
     priority: 1 | 2 | 3;
+    skipIf?: (raw: string) => boolean;
   }>;
 }
 
@@ -91,6 +92,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
           "C) Cash on delivery / pay at pickup only",
         ],
         priority: 1,
+        skipIf: (raw: string) => /\b(stripe|razorpay|paypal|apple\s+pay|whatsapp\s+checkout)\b/i.test(raw),
       },
       {
         category: "responsibility",
@@ -265,7 +267,7 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
       category: "responsibility",
       title: "Copywriting, Brand Kit & Assets Owner",
       coveredBy: (_items, raw) =>
-        /\b(we will provide|i will send|copywriting|our photos|we have copy|assets ready|brand guidelines)\b/i.test(raw),
+        /\b(we will provide|i will send|client\s+(?:provides|supplies|sends)|copywriting|our photos|we have copy|assets ready|brand guidelines)\b/i.test(raw),
       question: "Who provides the brand kit (logo, colors, fonts), written copy, and images?",
       options: [
         "A) Client provides final brand kit, copy, and assets before start",
@@ -612,6 +614,7 @@ export function expandDependenciesAndGaps(
   for (const rule of DEPENDENCY_RULES) {
     if (rule.trigger.test(rawText)) {
       for (const imp of rule.impliedItems) {
+        if (imp.skipIf?.(rawText)) continue;
         const alreadyMentioned = existingItems.some(
           (i) => i.status === "confirmed" && i.title.toLowerCase() === imp.title.toLowerCase()
         );
