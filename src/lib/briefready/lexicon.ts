@@ -21,6 +21,7 @@ export const VAGUENESS_LEXICON: LexiconEntry[] = [
   { term: "upbeat", kind: "vague", riskReason: "Subjective audio/pacing feel — no BPM, track genre, or cut cadence defined.", clarificationHint: "Share 1–2 reference audio tracks." },
   { term: "energetic", kind: "vague", riskReason: "Subjective pacing — unclear cut frequency or motion intensity.", clarificationHint: "Share a reference reel for pacing." },
   { term: "chill", kind: "vague", riskReason: "Subjective mood/audio tone — unclear tempo or visual style.", clarificationHint: "Share a reference track or reel." },
+  { term: "relaxing", kind: "vague", riskReason: "Subjective audio/pacing mood — unclear tempo, ASMR intensity, or ambient sound style.", clarificationHint: "Share 1–2 reference audio/ASMR clips." },
   { term: "authentic", kind: "vague", riskReason: "Subjective style — unclear if UGC smartphone look or polished studio.", clarificationHint: "Confirm UGC vs. studio production style." },
   { term: "high quality", kind: "vague", riskReason: "Unmeasurable quality bar — does not define resolution, fidelity, or acceptance criteria.", clarificationHint: "Define concrete resolution, format, or reference benchmarks." },
   { term: "world class", kind: "vague", riskReason: "Unmeasurable quality bar — subjective expectation without reference examples.", clarificationHint: "Share 2–3 benchmark examples." },

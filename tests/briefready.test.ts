@@ -96,7 +96,7 @@ import type { BriefItem } from "../src/lib/briefready/types";
   const audit = runDeterministicAudit(raw);
   const titles = audit.items.map((i) => i.title.toLowerCase());
 
-  assert.ok(titles.some((t) => t.includes("marketing agency")), "Should extract target domain");
+  assert.ok(titles.some((t) => t.includes("marketing agency")), "Should detect marketing agency context");
   assert.ok(titles.some((t) => t.includes("service showcase")), "Should extract service list");
   assert.ok(titles.some((t) => t.includes("dedicated page")), "Should extract dedicated page per service");
   assert.ok(titles.some((t) => t.includes("new age")), "Should flag 'new age'");
@@ -185,7 +185,9 @@ import type { BriefItem } from "../src/lib/briefready/types";
 
   assert.equal(audit.discipline, "video");
   assert.ok(titles.some((t) => t.includes("46 second")), "Should extract 46 second duration");
-  assert.ok(titles.some((t) => t.includes("sunscreen brand")), "Should extract sunscreen brand domain");
+  const brandItem = audit.items.find((i) => i.title.toLowerCase().includes("sunscreen brand"));
+  assert.ok(brandItem, "Should detect sunscreen brand");
+  assert.equal(brandItem!.status, "unclear", "Unnamed 'a sunscreen brand' must be Unclear until brand & guidelines are specified");
   assert.ok(titles.some((t) => t.includes("flowy")), "Should flag 'flowy'");
   assert.ok(titles.some((t) => t.includes("dewy")), "Should flag 'dewy'");
   assert.ok(titles.some((t) => t.includes("storyline")), "Should flag 'storyline'");

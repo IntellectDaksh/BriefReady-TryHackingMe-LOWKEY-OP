@@ -51,6 +51,22 @@ const DURATION_PATTERN = /\b\d+\s*(?:sec|secs|seconds?|min|mins|minutes?)\b/i;
 const SERVICES_LIST_PATTERN = /\b(?:services?\s+offered(?:\s+like)?|such\s+as|including)\s+([a-z0-9,\s/-]{4,90}?)(?=\s*(?:\.|!|\?|$|\betc\b))/i;
 const OWN_PAGE_PATTERN = /\b(?:all\s+these\s+features|each\s+(?:service|feature)|services?)\s+should\s+have\s+their\s+own\s+page\b|\bown\s+page\b/i;
 
+const UNSCOPED_ASSET_RULES: Array<{
+  titleMatch: RegExp;
+  riskReason: string;
+  needToKnow: string;
+}> = [
+  {
+    titleMatch: /^Video Clips \/ Footage$/i,
+    riskReason: "Source unspecified — unclear if client provides raw clips or creator must shoot/source stock.",
+    needToKnow: "Are raw clips already shot by the client, or must the editor film/source stock footage?",
+  },
+  {
+    titleMatch: /^Custom Illustrations$/i,
+    riskReason: "Style & quantity unspecified — unclear if 2D flat, hand-drawn, or animated, and how many.",
+    needToKnow: "Which illustration style (2D, hand-drawn, 3D) and how many custom illustrations are needed?",
+  },
+];
 const DATE_PATTERN =
   /\b(?:by\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+\w+|end\s+of\s+\w+|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})|\d+\s*(?:days?|weeks?|months?))\b/i;
 
@@ -81,30 +97,45 @@ export function runDeterministicAudit(
     const match = fp.pattern.exec(rawText);
     if (match && !seenTitles.has(fp.title)) {
       seenTitles.add(fp.title);
+      const unscopedRule = UNSCOPED_ASSET_RULES.find((r) => r.titleMatch.test(fp.title));
       candidates.push({
         id: `ext-${candidates.length + 1}`,
         category: fp.category,
-        status: "confirmed",
+        status: unscopedRule ? "unclear" : "confirmed",
         title: fp.title,
-        detail: `Explicitly requested in brief: "${match[0]}"`,
+        detail: unscopedRule ? unscopedRule.riskReason : `Explicitly requested in brief: "${match[0]}"`,
         exactQuote: match[0],
+        riskReason: unscopedRule?.riskReason,
+        needToKnow: unscopedRule?.needToKnow,
         source: "explicit",
-        checked: true,
+        checked: !unscopedRule,
       });
     }
   }
 
   const domainMatch = DOMAIN_PATTERN.exec(rawText);
   if (domainMatch) {
+    const rawDomainPhrase = domainMatch[0].trim();
+    const isUnnamedBrand = /\b(?:for|with)\s+(?:a|an)\s+/i.test(rawDomainPhrase);
     candidates.push({
       id: `ext-domain-${candidates.length + 1}`,
       category: "constraint",
-      status: "confirmed",
-      title: `Target Domain: ${domainMatch[1].trim()}`,
-      detail: `Business context stated: "${domainMatch[0].trim()}"`,
-      exactQuote: domainMatch[0].trim(),
+      status: isUnnamedBrand ? "unclear" : "confirmed",
+      title: isUnnamedBrand
+        ? `Clarify Brand / Client Identity (${domainMatch[1].trim()})`
+        : `Target Domain: ${domainMatch[1].trim()}`,
+      detail: isUnnamedBrand
+        ? `Unnamed brand/client ("${rawDomainPhrase}") — no brand name, URL, or style guidelines provided.`
+        : `Business context stated: "${rawDomainPhrase}"`,
+      exactQuote: rawDomainPhrase,
+      riskReason: isUnnamedBrand
+        ? `No specific brand name, website/social handle, or brand guidelines provided for "${domainMatch[1].trim()}".`
+        : undefined,
+      needToKnow: isUnnamedBrand
+        ? "Which exact brand is this? Share brand name, website/IG handle, brand guidelines (logo, colors, fonts), and visual references."
+        : undefined,
       source: "explicit",
-      checked: true,
+      checked: !isUnnamedBrand,
     });
   }
 
