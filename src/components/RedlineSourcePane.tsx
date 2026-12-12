@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { BriefItem } from "@/lib/briefready/types";
 
 interface Props {
@@ -43,7 +43,10 @@ function buildSegments(rawText: string, items: BriefItem[]): TextSegment[] {
 
 export function RedlineSourcePane({ rawText, items, activeItemId, onSelectItem }: Props) {
   const activeRef = useRef<HTMLButtonElement | null>(null);
-  const segments = buildSegments(rawText, items);
+  const [filter, setFilter] = useState<"all" | "confirmed" | "unclear">("all");
+  const filteredItems =
+    filter === "all" ? items : items.filter((i) => i.status === filter);
+  const segments = buildSegments(rawText, filteredItems);
 
   useEffect(() => {
     if (activeItemId && activeRef.current) {
@@ -55,17 +58,30 @@ export function RedlineSourcePane({ rawText, items, activeItemId, onSelectItem }
 
   return (
     <div className="workbench-surface rounded-xl flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[rgba(28,55,73,0.11)] bg-white/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[rgba(28,55,73,0.11)] bg-white/50">
         <h2 className="text-sm font-semibold text-[#091520]">Original Client Request</h2>
-        <div className="flex items-center gap-3 text-[11.5px] font-medium text-[#3d5163]">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
-            Confirmed
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#b7741a]" aria-hidden="true" />
-            Unclear
-          </span>
+        <div className="flex items-center gap-1.5 text-[11px] font-medium">
+          {(
+            [
+              { key: "all", label: "All" },
+              { key: "confirmed", label: "Confirmed", dot: "bg-[#0f9a6e]" },
+              { key: "unclear", label: "Unclear", dot: "bg-[#b7741a]" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setFilter(tab.key)}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border btn-ease cursor-pointer ${
+                filter === tab.key
+                  ? "bg-[#091520] text-white border-[#091520]"
+                  : "bg-white/70 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:bg-[#eef6fc]"
+              }`}
+            >
+              {"dot" in tab && <span className={`w-1.5 h-1.5 rounded-full ${tab.dot}`} aria-hidden="true" />}
+              {tab.label}
+            </button>
+          ))}
         </div>
       </div>
 

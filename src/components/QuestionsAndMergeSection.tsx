@@ -37,6 +37,7 @@ const PRIORITY_META: Record<1 | 2 | 3, { label: string; dotClass: string; textCl
 
 export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
   const [copiedQuestions, setCopiedQuestions] = useState(false);
+  const [copyChannel, setCopyChannel] = useState<"email" | "whatsapp" | "slack">("email");
   const [copiedIntake, setCopiedIntake] = useState(false);
   const [showAllQuestions, setShowAllQuestions] = useState(false);
   const [bottomTab, setBottomTab] = useState<"reply" | "change_order">("reply");
@@ -71,9 +72,19 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
   };
 
   const formatQuestionsText = () => {
-    const lines = ["Hi! Before we lock scope and timeline, could you confirm these quick points?\n"];
+    const intro =
+      copyChannel === "whatsapp"
+        ? "*Quick Scope Questions* — before we lock quote & timeline:\n"
+        : copyChannel === "slack"
+          ? "*Quick Scope Questions* before locking scope:\n"
+          : "Hi! Before we lock scope and timeline, could you confirm these quick points?\n";
+    const lines = [intro];
     audit.questions.forEach((q, idx) => {
-      lines.push(`${idx + 1}. ${q.topic}: ${q.question}`);
+      const heading =
+        copyChannel === "email"
+          ? `${idx + 1}. ${q.topic}: ${q.question}`
+          : `${idx + 1}. *${q.topic}:* ${q.question}`;
+      lines.push(heading);
       if (q.options.length > 0) {
         q.options.forEach((opt) => lines.push(`   ${opt}`));
       }
@@ -135,6 +146,20 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
             {copiedIntake ? <Check className="w-3.5 h-3.5 text-[#0f9a6e]" /> : <Link2 className="w-3.5 h-3.5" />}
             {copiedIntake ? "Intake Link Copied" : "Share Client Intake Link"}
           </button>
+          <div className="inline-flex rounded-lg p-0.5 bg-white/75 border border-[rgba(28,55,73,0.14)] text-[11px]">
+            {(["email", "whatsapp", "slack"] as const).map((ch) => (
+              <button
+                key={ch}
+                type="button"
+                onClick={() => setCopyChannel(ch)}
+                className={`px-2 py-1 rounded-md font-medium capitalize btn-ease cursor-pointer ${
+                  copyChannel === ch ? "bg-[#091520] text-white" : "text-[#3d5163] hover:text-[#091520]"
+                }`}
+              >
+                {ch === "whatsapp" ? "WhatsApp" : ch === "slack" ? "Slack" : "Email"}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={handleCopyQuestions}

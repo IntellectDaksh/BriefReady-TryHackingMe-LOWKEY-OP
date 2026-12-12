@@ -100,6 +100,8 @@ const isReducedMotion = () =>
 export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const cloudRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const glowRef = useRef<HTMLDivElement>(null);
+  const fgRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = rootRef.current;
@@ -152,6 +154,12 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
           my * 12 * c.depth
         ).toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
       });
+      if (glowRef.current) {
+        glowRef.current.style.transform = `translate3d(${(mx * 90).toFixed(1)}px,${(my * 60).toFixed(1)}px,0)`;
+      }
+      if (fgRef.current) {
+        fgRef.current.style.transform = `translate3d(${(mx * -26).toFixed(1)}px,${(my * -16).toFixed(1)}px,0)`;
+      }
       raf = requestAnimationFrame(frame);
     };
 
@@ -311,6 +319,36 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
           </svg>
         </div>
       ))}
+
+      {/* Interactive Cursor-Parallax Atmospheric Glow */}
+      <div
+        ref={glowRef}
+        className="fixed inset-0 will-change-transform transition-opacity duration-500"
+        style={{
+          background: isDark
+            ? "radial-gradient(520px 360px at 50% 35%, rgba(165, 180, 252, 0.12), rgba(251, 207, 125, 0.05) 45%, transparent 72%)"
+            : "radial-gradient(560px 380px at 50% 30%, rgba(124, 221, 255, 0.24), rgba(255, 244, 223, 0.16) 45%, transparent 72%)",
+        }}
+      />
+
+      {/* Subtle Foreground-Overlapping Edge Mist & Starlight Motes */}
+      <div
+        ref={fgRef}
+        className="fixed inset-0 z-10 pointer-events-none will-change-transform"
+      >
+        <div
+          className="absolute -bottom-16 -left-20 w-[42vw] h-48 rounded-full blur-3xl transition-colors duration-500"
+          style={{
+            background: isDark ? "rgba(99, 102, 241, 0.12)" : "rgba(255, 255, 255, 0.45)",
+          }}
+        />
+        <div
+          className="absolute -top-12 -right-16 w-[36vw] h-44 rounded-full blur-3xl transition-colors duration-500"
+          style={{
+            background: isDark ? "rgba(251, 207, 125, 0.09)" : "rgba(200, 241, 255, 0.45)",
+          }}
+        />
+      </div>
     </div>
   );
 }

@@ -306,7 +306,13 @@ export default function HomePage() {
                 rows={3}
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                placeholder="Paste a client email, WhatsApp message, or Slack request here..."
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    void runAudit(rawText);
+                  }
+                }}
+                placeholder="Paste a client email, WhatsApp message, or Slack request here... (Ctrl+Enter to review)"
                 className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.16)] px-3.5 py-2.5 text-sm text-[#091520] placeholder:text-[#6b7c8c] focus:border-[#4bc7f4] focus:outline-none"
               />
               <div className="flex sm:flex-col gap-2 shrink-0">
@@ -338,6 +344,13 @@ export default function HomePage() {
                 {error}
               </p>
             )}
+
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5a6b7a]">
+              <span>
+                {rawText.trim() ? rawText.trim().split(/\s+/).length : 0} words • {rawText.length} chars
+              </span>
+              <span>Tip: Press Ctrl+Enter to run audit</span>
+            </div>
 
             {threadInfo?.isThread && (
               <div className="mt-2.5 rounded-lg bg-[#eef6fc]/80 border border-[rgba(28,55,73,0.12)] px-3 py-2 text-xs flex flex-wrap items-center gap-2">
@@ -410,6 +423,20 @@ export default function HomePage() {
               <div id="questions-pane" className="scroll-mt-16 animate-panel-in">
                 <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
               </div>
+
+              <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#5a6b7a]">
+                <span>BriefReady • Deterministic Span-Verified Auditor • 55-Case Verified</span>
+                <a
+                  href="#top"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  className="font-semibold text-[#091520] hover:underline"
+                >
+                  Back to top ↑
+                </a>
+              </footer>
             </>
           )}
         </main>
