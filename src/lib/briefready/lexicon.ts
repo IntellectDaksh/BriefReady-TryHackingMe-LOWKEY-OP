@@ -100,6 +100,10 @@ export const VAGUENESS_LEXICON: LexiconEntry[] = [
   { term: "faster", kind: "vague", riskReason: "Unmeasurable improvement — no baseline metric or target load/checkout time given.", clarificationHint: "Define target metric or bottleneck to fix." },
   { term: "seo-friendly", kind: "vague", riskReason: "Undefined SEO scope — unclear if client supplies keywords/briefs or expects full keyword research & schema.", clarificationHint: "Confirm who supplies target keywords and on-page SEO checklist." },
   { term: "dramatic", kind: "vague", riskReason: "Subjective mood/pacing — unclear lighting, music swell, or cut intensity.", clarificationHint: "Share 1–2 reference videos for the dramatic tone." },
+  { term: "decent", kind: "vague", riskReason: "Subjective quality bar — no concrete visual, UX, or performance criteria defined.", clarificationHint: "Share 2–3 reference examples that meet your bar." },
+  { term: "usable", kind: "vague", riskReason: "Unmeasurable UX claim — no target user flows or accessibility bar specified.", clarificationHint: "Define top 2 user tasks and mobile/desktop support." },
+  { term: "proper", kind: "vague", riskReason: "Subjective completeness bar — does not define exact deliverables or acceptance criteria.", clarificationHint: "List exact deliverables and definition of done." },
+  { term: "legit", kind: "vague", riskReason: "Subjective trust/polish bar — unclear if this means custom branding, testimonials, or security.", clarificationHint: "Specify trust signals and visual references needed." },
   { term: "better", kind: "vague", riskReason: "Subjective improvement — no baseline or concrete flaw identified.", clarificationHint: "Specify what isn't working today and what 'better' looks like." },
   { term: "relative graphics", kind: "vague", riskReason: "Unscoped asset deliverable — unclear if client provides graphics or designer must illustrate custom art per page.", clarificationHint: "Confirm asset source: client-supplied, stock/icons, or bespoke illustrations." },
 

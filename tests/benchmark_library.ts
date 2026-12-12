@@ -831,6 +831,13 @@ export const BENCHMARK_CASES: BenchmarkCase[] = [
     prompt: "Build a 5-page Next.js website (Home, Pricing, About, Blog, Contact) deployed on Vercel with mobile-first responsive layout, Figma handoff, GA4 analytics, 2 revisions, client supplies copy/brand kit, launch by November 20 for $4,000.",
     mustConfirm: ["Website Build", "Blog / Articles", "Budget Constraint"],
   },
+  {
+    id: "G20-negative-quality-slang",
+    domain: "web",
+    prompt: "I need a website which is not shit",
+    mustConfirm: ["Website Build"],
+    mustFlag: ["Unmeasurable Negative Quality Bar", "Exact Page / Sitemap List", "Target Delivery Date"],
+  },
 ];
 
 let passed = 0;

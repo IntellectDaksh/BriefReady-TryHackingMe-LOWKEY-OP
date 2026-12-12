@@ -134,6 +134,13 @@ const HARDENED_AMBIGUITY_RULES: Array<{
     riskReason: "Client asks for a 'simple/1-page' build while requesting high-effort systems (WebGL/3D, marketplace, AI, or auth).",
     needToKnow: "Which features are truly v1 must-haves vs. Phase 2, and does budget/timeline match enterprise complexity?",
   },
+  {
+    pattern: /\b(?:which\s+is\s+)?(?:not\s+(?:shit|crap|trash|garbage|bad|ugly|boring|terrible|awful|broken|generic)|doesn'?t\s+suck|don'?t\s+suck)\b/i,
+    category: "constraint",
+    title: "Unmeasurable Negative Quality Bar",
+    riskReason: "Client rejected bad outcomes without defining concrete design, UX, or functional standards.",
+    needToKnow: "What does success look like? Share 2–3 reference examples you like, your target audience, and must-have features.",
+  },
 ];
 
 const DATE_PATTERN =
