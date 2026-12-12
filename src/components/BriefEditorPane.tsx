@@ -407,49 +407,61 @@ export function BriefEditorPane({
                     )}
 
                     {item.status !== "confirmed" && (
-                      <div
-                        onClick={(e) => e.stopPropagation()}
-                        className="mt-1.5 rounded-lg bg-[#f8fbff] border border-[rgba(28,55,73,0.12)] p-2 space-y-1.5"
-                      >
-                        {item.needToKnow && (
-                          <p className="text-xs text-[#091520]">
-                            <span className="font-semibold text-[#3d5163]">Need to know: </span>
-                            {item.needToKnow}
-                          </p>
-                        )}
-                        <div className="flex gap-1.5">
-                          <input
-                            type="text"
-                            aria-label={`Enter decision for ${item.title}`}
-                            value={inlineAnswers[item.id] || ""}
-                            onChange={(e) => {
-                              setInlineAnswers((prev) => ({ ...prev, [item.id]: e.target.value }));
-                              if (inlineErrors[item.id]) {
-                                setInlineErrors((prev) => {
-                                  const copy = { ...prev };
-                                  delete copy[item.id];
-                                  return copy;
-                                });
-                              }
-                            }}
-                            onKeyDown={(e) => e.key === "Enter" && lockInlineAnswer(item)}
-                            placeholder="Type concrete decision (verified before locking)..."
-                            className="flex-1 rounded-md bg-white border border-[rgba(28,55,73,0.16)] px-2.5 py-1 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => lockInlineAnswer(item)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f9a6e] text-white hover:bg-[#0c825c] btn-ease cursor-pointer shrink-0"
-                          >
-                            <Lock className="w-3 h-3" /> Lock
-                          </button>
+                      isSelected ? (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="mt-1.5 rounded-lg bg-[#f8fbff] border border-[rgba(28,55,73,0.12)] p-2 space-y-1.5"
+                        >
+                          {item.needToKnow && (
+                            <p className="text-xs text-[#091520]">
+                              <span className="font-semibold text-[#3d5163]">Need to know: </span>
+                              {item.needToKnow}
+                            </p>
+                          )}
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              aria-label={`Enter decision for ${item.title}`}
+                              value={inlineAnswers[item.id] || ""}
+                              onChange={(e) => {
+                                setInlineAnswers((prev) => ({ ...prev, [item.id]: e.target.value }));
+                                if (inlineErrors[item.id]) {
+                                  setInlineErrors((prev) => {
+                                    const copy = { ...prev };
+                                    delete copy[item.id];
+                                    return copy;
+                                  });
+                                }
+                              }}
+                              onKeyDown={(e) => e.key === "Enter" && lockInlineAnswer(item)}
+                              placeholder="Type concrete decision (verified before locking)..."
+                              className="flex-1 rounded-md bg-white border border-[rgba(28,55,73,0.16)] px-2.5 py-1 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => lockInlineAnswer(item)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f9a6e] text-white hover:bg-[#0c825c] btn-ease cursor-pointer shrink-0"
+                            >
+                              <Lock className="w-3 h-3" /> Lock
+                            </button>
+                          </div>
+                          {inlineErrors[item.id] && (
+                            <p role="alert" className="text-[11px] font-medium text-[#c92a35]">
+                              {inlineErrors[item.id]}
+                            </p>
+                          )}
                         </div>
-                        {inlineErrors[item.id] && (
-                          <p role="alert" className="text-[11px] font-medium text-[#c92a35]">
-                            {inlineErrors[item.id]}
+                      ) : (
+                        item.needToKnow && (
+                          <p className="mt-0.5 text-[11.5px] text-[#5a6b7a]">
+                            <span className="font-medium text-[#3d5163]">Need to know:</span>{" "}
+                            {item.needToKnow}{" "}
+                            <span className="text-[#4bc7f4] font-medium underline underline-offset-2">
+                              Click to answer
+                            </span>
                           </p>
-                        )}
-                      </div>
+                        )
+                      )
                     )}
 
                     {item.exactQuote && (

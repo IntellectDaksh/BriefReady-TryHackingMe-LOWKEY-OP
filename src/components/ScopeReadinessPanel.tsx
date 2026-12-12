@@ -1,11 +1,19 @@
 "use client";
 
-import type { AuditResult } from "@/lib/briefready/types";
+import type { AuditResult, RequirementCategory } from "@/lib/briefready/types";
 
 interface Props {
   audit: AuditResult;
   onSelectItem: (id: string) => void;
 }
+
+const CATEGORY_LABELS: Array<{ key: RequirementCategory; label: string }> = [
+  { key: "deliverable", label: "Deliverables" },
+  { key: "feature", label: "Features" },
+  { key: "date", label: "Timeline" },
+  { key: "constraint", label: "Constraints" },
+  { key: "responsibility", label: "Ownership" },
+];
 
 export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
   const total = Math.max(audit.items.length, 1);
@@ -23,54 +31,101 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
   const barColor =
     pct >= 85 ? "bg-[#0f9a6e]" : pct >= 50 ? "bg-[#b7741a]" : "bg-[#c92a35]";
 
-  const nextBlocker =
-    audit.items.find((i) => i.status === "missing") ||
-    audit.items.find((i) => i.status === "unclear");
+  const topBlockers = audit.items
+    .filter((i) => i.status !== "confirmed")
+    .slice(0, 4);
 
   return (
-    <div className="workbench-surface rounded-xl p-4 flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#091520]">Scope Readiness</span>
-        <span className="font-mono text-xs font-semibold tabular-nums text-[#091520]">
-          {pct}%
-        </span>
+    <div className="flex flex-col gap-4">
+      {/* Card 1: Readiness & Counts */}
+      <div className="workbench-surface rounded-xl p-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#091520]">Scope Readiness</span>
+          <span className="font-mono text-xs font-semibold tabular-nums text-[#091520]">
+            {pct}%
+          </span>
+        </div>
+
+        <div className="h-2 w-full rounded-full bg-[#eef3fa] overflow-hidden border border-[rgba(28,55,73,0.08)]">
+          <div
+            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+
+        <p className="text-xs font-medium text-[#3d5163]">{statusText}</p>
+
+        <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[rgba(28,55,73,0.1)] text-center tabular-nums">
+          <div className="rounded-lg bg-white/60 py-1.5 px-1">
+            <div className="text-sm font-bold text-[#0f9a6e]">{confirmed}</div>
+            <div className="text-[10.5px] text-[#5a6b7a]">Confirmed</div>
+          </div>
+          <div className="rounded-lg bg-white/60 py-1.5 px-1">
+            <div className="text-sm font-bold text-[#9a5b0c]">{audit.summary.unclearCount}</div>
+            <div className="text-[10.5px] text-[#5a6b7a]">Unclear</div>
+          </div>
+          <div className="rounded-lg bg-white/60 py-1.5 px-1">
+            <div className="text-sm font-bold text-[#c92a35]">{audit.summary.missingCount}</div>
+            <div className="text-[10.5px] text-[#5a6b7a]">Missing</div>
+          </div>
+        </div>
       </div>
 
-      <div className="h-2 w-full rounded-full bg-[#eef3fa] overflow-hidden border border-[rgba(28,55,73,0.08)]">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${barColor}`}
-          style={{ width: `${pct}%` }}
-        />
+      {/* Card 2: Coverage by Area + Top Blockers */}
+      <div className="workbench-surface rounded-xl p-4 flex flex-col gap-3">
+        <span className="text-xs font-semibold text-[#091520]">Coverage by Area</span>
+
+        <div className="space-y-2">
+          {CATEGORY_LABELS.map(({ key, label }) => {
+            const group = audit.items.filter((i) => i.category === key);
+            const done = group.filter((i) => i.status === "confirmed").length;
+            const catPct = group.length > 0 ? Math.round((done / group.length) * 100) : 0;
+            return (
+              <div key={key} className="text-[11.5px]">
+                <div className="flex justify-between text-[#3d5163] mb-0.5">
+                  <span>{label}</span>
+                  <span className="font-mono tabular-nums text-[10.5px]">
+                    {done}/{group.length}
+                  </span>
+                </div>
+                <div className="h-1.5 w-full rounded-full bg-[#eef3fa] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[#0f9a6e] transition-all duration-300"
+                    style={{ width: `${catPct}%` }}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {topBlockers.length > 0 && (
+          <div className="pt-2 border-t border-[rgba(28,55,73,0.1)]">
+            <span className="text-[11px] font-semibold text-[#3d5163] block mb-1.5">
+              Top Open Blockers (Click to resolve)
+            </span>
+            <div className="flex flex-col gap-1.5">
+              {topBlockers.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => onSelectItem(b.id)}
+                  className="text-left text-[11.5px] text-[#091520] bg-white/55 hover:bg-[#eef6fc] rounded-lg px-2.5 py-1.5 border border-[rgba(28,55,73,0.1)] btn-ease cursor-pointer flex items-center justify-between gap-2"
+                >
+                  <span className="truncate">{b.title}</span>
+                  <span
+                    className={`text-[10px] font-semibold shrink-0 ${
+                      b.status === "unclear" ? "text-[#9a5b0c]" : "text-[#c92a35]"
+                    }`}
+                  >
+                    {b.status === "unclear" ? "Unclear" : "Missing"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-
-      <p className="text-xs font-medium text-[#3d5163]">{statusText}</p>
-
-      <div className="grid grid-cols-3 gap-2 pt-1 border-t border-[rgba(28,55,73,0.1)] text-center tabular-nums">
-        <div className="rounded-lg bg-white/60 py-1.5 px-1">
-          <div className="text-sm font-bold text-[#0f9a6e]">{confirmed}</div>
-          <div className="text-[10.5px] text-[#5a6b7a]">Confirmed</div>
-        </div>
-        <div className="rounded-lg bg-white/60 py-1.5 px-1">
-          <div className="text-sm font-bold text-[#9a5b0c]">{audit.summary.unclearCount}</div>
-          <div className="text-[10.5px] text-[#5a6b7a]">Unclear</div>
-        </div>
-        <div className="rounded-lg bg-white/60 py-1.5 px-1">
-          <div className="text-sm font-bold text-[#c92a35]">{audit.summary.missingCount}</div>
-          <div className="text-[10.5px] text-[#5a6b7a]">Missing</div>
-        </div>
-      </div>
-
-      {nextBlocker && (
-        <button
-          type="button"
-          onClick={() => onSelectItem(nextBlocker.id)}
-          className="text-left text-[11.5px] text-[#3d5163] hover:text-[#091520] bg-white/55 rounded-lg px-2.5 py-1.5 border border-[rgba(28,55,73,0.1)] btn-ease cursor-pointer truncate"
-          title={nextBlocker.title}
-        >
-          <span className="font-semibold text-[#091520]">Next to resolve: </span>
-          {nextBlocker.title}
-        </button>
-      )}
     </div>
   );
 }
