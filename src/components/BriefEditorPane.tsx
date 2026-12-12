@@ -4,7 +4,9 @@ import { useState } from "react";
 import {
   Check,
   Copy,
+  FileDown,
   GitMerge,
+  Lock,
   Plus,
   Quote,
   Trash2,
@@ -13,17 +15,21 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
-import type {
-  AuditResult,
-  BriefItem,
-  ClientQuestion,
-  RequirementCategory,
-  RequirementStatus,
+import {
+  DISCIPLINE_LABELS,
+  type AuditResult,
+  type BriefItem,
+  type ClientQuestion,
+  type CreativeDiscipline,
+  type RequirementCategory,
+  type RequirementStatus,
 } from "@/lib/briefready/types";
 
 interface Props {
   audit: AuditResult;
   onChangeAudit: (next: AuditResult) => void;
+  onSyncRawText: (nextRawText: string) => void;
+  onSwitchDiscipline: (discipline: CreativeDiscipline) => void;
   activeItemId: string | null;
   onSelectItem: (id: string) => void;
 }
@@ -49,12 +55,20 @@ const STATUS_META: Record<
   },
 };
 
-export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectItem }: Props) {
+export function BriefEditorPane({
+  audit,
+  onChangeAudit,
+  onSyncRawText,
+  onSwitchDiscipline,
+  activeItemId,
+  onSelectItem,
+}: Props) {
   const [filter, setFilter] = useState<"all" | RequirementStatus>("all");
   const [copiedType, setCopiedType] = useState<"brief" | "questions" | null>(null);
   const [replyInput, setReplyInput] = useState("");
   const [mergeBanner, setMergeBanner] = useState<string | null>(null);
   const [newItemTitle, setNewItemTitle] = useState("");
+  const [inlineAnswers, setInlineAnswers] = useState<Record<string, string>>({});
 
   const recalcSummary = (items: BriefItem[]): AuditResult["summary"] => ({
     confirmedCount: items.filter((i) => i.status === "confirmed").length,
@@ -73,6 +87,56 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
     onChangeAudit({ ...audit, items: nextItems, summary: recalcSummary(nextItems) });
   };
 
+  /**
+   * Feeds the user's typed decision directly into:
+   * 1) The Original Client Request text (with exact [start, end] span highlight)
+   * 2) The main prompt input textarea (via onSyncRawText)
+   * 3) The checklist item (flips to Confirmed + removes linked question)
+   */
+  const lockInlineAnswer = (item: BriefItem) => {
+    const answer = (inlineAnswers[item.id] || "").trim();
+    if (!answer) return;
+
+    const addendumPrefix = `\n[Confirmed — ${item.title}]: `;
+    const nextRawText = `${audit.rawText.trimEnd()}${addendumPrefix}${answer}`;
+    const start = nextRawText.length - answer.length;
+    const end = nextRawText.length;
+
+    const nextItems = audit.items.map((it) =>
+      it.id === item.id
+        ? {
+            ...it,
+            status: "confirmed" as const,
+            detail: `Confirmed specification: ${answer}`,
+            exactQuote: answer,
+            span: [start, end] as [number, number],
+            riskReason: undefined,
+            needToKnow: undefined,
+            source: "user_filled" as const,
+            checked: true,
+          }
+        : it
+    );
+
+    const nextQuestions = audit.questions.filter((q) => q.linkedItemId !== item.id);
+
+    onSyncRawText(nextRawText);
+    onChangeAudit({
+      ...audit,
+      rawText: nextRawText,
+      items: nextItems,
+      questions: nextQuestions,
+      summary: recalcSummary(nextItems),
+    });
+
+    setInlineAnswers((prev) => {
+      const copy = { ...prev };
+      delete copy[item.id];
+      return copy;
+    });
+    onSelectItem(item.id);
+  };
+
   const addCustomItem = () => {
     const title = newItemTitle.trim();
     if (!title) return;
@@ -82,6 +146,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
       status: "missing",
       title,
       detail: "Added manually — To be confirmed with client.",
+      needToKnow: `Confirm exact details for "${title}".`,
       source: "explicit",
       checked: false,
     };
@@ -104,7 +169,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
     setMergeBanner(
       resolvedIds.length > 0
         ? `Merged reply: ${resolvedIds.length} item(s) confirmed with client quote.`
-        : "No open blockers matched automatically — toggle any item manually above."
+        : "No open blockers matched automatically — use the Lock input on any item above."
     );
     setReplyInput("");
   };
@@ -140,7 +205,8 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
           "\n";
 
     return [
-      "# BriefReady — Draft Scope & Deliverables Checklist",
+      `# BriefReady — Draft Brief & Scope of Work (${DISCIPLINE_LABELS[audit.discipline]})`,
+      `**Project Goal:** ${audit.projectGoal}`,
       `> Original Request: "${audit.rawText.trim()}"`,
       "",
       section("Confirmed Requirements", confirmed),
@@ -163,12 +229,66 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
 
   return (
     <div className="workbench-surface rounded-xl flex flex-col overflow-hidden">
-      {/* Toolbar: Segmented Filter + Copy Brief */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[rgba(28,55,73,0.11)] bg-white/50">
+      {/* BLOCK 1: Draft Brief Summary & Discipline Switcher */}
+      <div className="px-4 py-3.5 border-b border-[rgba(28,55,73,0.11)] bg-white/65">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-[#091520]">1. Draft Brief</h2>
+            <select
+              aria-label="Creative discipline"
+              value={audit.discipline}
+              onChange={(e) => onSwitchDiscipline(e.target.value as CreativeDiscipline)}
+              className="text-[11.5px] font-medium rounded-md border border-[rgba(28,55,73,0.15)] bg-[#eef6fc] px-2 py-0.5 text-[#091520]"
+            >
+              {(Object.keys(DISCIPLINE_LABELS) as CreativeDiscipline[]).map((key) => (
+                <option key={key} value={key}>
+                  {DISCIPLINE_LABELS[key]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              Export SOW PDF
+            </button>
+            <button
+              type="button"
+              onClick={() => handleCopy("brief")}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white hover:bg-[#13293d] btn-ease cursor-pointer"
+            >
+              {copiedType === "brief" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedType === "brief" ? "Copied Brief" : "Copy Brief"}
+            </button>
+          </div>
+        </div>
+
+        <label htmlFor="project-goal-input" className="sr-only">
+          Editable project goal summary
+        </label>
+        <input
+          id="project-goal-input"
+          type="text"
+          value={audit.projectGoal}
+          onChange={(e) => onChangeAudit({ ...audit, projectGoal: e.target.value })}
+          className="w-full text-xs text-[#091520] bg-white/80 border border-[rgba(28,55,73,0.12)] rounded-lg px-2.5 py-1.5 focus:border-[#4bc7f4] focus:outline-none"
+        />
+      </div>
+
+      {/* BLOCK 2: Deliverables & Scope Checklist */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[rgba(28,55,73,0.1)] bg-white/45">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-[#3d5163]">
+          2. Deliverables &amp; Decisions Checklist
+        </h3>
         <div
           role="tablist"
           aria-label="Filter brief items by status"
-          className="inline-flex items-center rounded-lg bg-[#eef3fa] p-0.5 border border-[rgba(28,55,73,0.1)] text-xs tabular-nums"
+          className="inline-flex flex-wrap items-center rounded-lg bg-[#eef3fa] p-0.5 border border-[rgba(28,55,73,0.1)] text-[11.5px] tabular-nums"
         >
           {(
             [
@@ -184,7 +304,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
               role="tab"
               aria-selected={filter === tab.key}
               onClick={() => setFilter(tab.key)}
-              className={`px-2.5 py-1 rounded-md font-medium btn-ease cursor-pointer ${
+              className={`px-2 py-1 rounded-md font-medium btn-ease cursor-pointer ${
                 filter === tab.key
                   ? "bg-white text-[#091520] shadow-xs"
                   : "text-[#3d5163] hover:text-[#091520]"
@@ -194,18 +314,8 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
             </button>
           ))}
         </div>
-
-        <button
-          type="button"
-          onClick={() => handleCopy("brief")}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white hover:bg-[#13293d] btn-ease cursor-pointer"
-        >
-          {copiedType === "brief" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-          {copiedType === "brief" ? "Copied Brief" : "Copy Brief"}
-        </button>
       </div>
 
-      {/* Checklist Rows (Flat hairline-divided rows, zero nested card clutter) */}
       <div className="divide-y divide-[rgba(28,55,73,0.1)] bg-white/60">
         {filteredItems.map((item) => {
           const meta = STATUS_META[item.status];
@@ -245,6 +355,12 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
                           <span className="text-[#3d5163] font-medium">Implied dependency</span>
                         </>
                       )}
+                      {item.source === "user_filled" && (
+                        <>
+                          <span className="text-[#8e9cab]">&middot;</span>
+                          <span className="text-[#0f9a6e] font-medium">Locked by you</span>
+                        </>
+                      )}
                       {item.source === "reply_diff" && (
                         <>
                           <span className="text-[#8e9cab]">&middot;</span>
@@ -268,11 +384,38 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
                       className="w-full text-xs text-[#3d5163] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
                     />
 
-                    {item.status !== "confirmed" && item.needToKnow && (
-                      <p className="mt-1 text-xs text-[#091520] bg-[#f8fbff] border border-[rgba(28,55,73,0.1)] rounded-md px-2 py-1">
-                        <span className="font-semibold text-[#3d5163]">Need to know: </span>
-                        {item.needToKnow}
-                      </p>
+                    {item.status !== "confirmed" && (
+                      <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="mt-1.5 rounded-lg bg-[#f8fbff] border border-[rgba(28,55,73,0.12)] p-2 space-y-1.5"
+                      >
+                        {item.needToKnow && (
+                          <p className="text-xs text-[#091520]">
+                            <span className="font-semibold text-[#3d5163]">Need to know: </span>
+                            {item.needToKnow}
+                          </p>
+                        )}
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            aria-label={`Enter decision for ${item.title}`}
+                            value={inlineAnswers[item.id] || ""}
+                            onChange={(e) =>
+                              setInlineAnswers((prev) => ({ ...prev, [item.id]: e.target.value }))
+                            }
+                            onKeyDown={(e) => e.key === "Enter" && lockInlineAnswer(item)}
+                            placeholder="Type exact decision (adds to Original Request & locks)..."
+                            className="flex-1 rounded-md bg-white border border-[rgba(28,55,73,0.16)] px-2.5 py-1 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => lockInlineAnswer(item)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0f9a6e] text-white hover:bg-[#0c825c] btn-ease cursor-pointer shrink-0"
+                          >
+                            <Lock className="w-3 h-3" /> Lock
+                          </button>
+                        </div>
+                      </div>
                     )}
 
                     {item.exactQuote && (
@@ -282,7 +425,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
                           e.stopPropagation();
                           onSelectItem(item.id);
                         }}
-                        className="mt-1 inline-flex items-center gap-1 text-[11px] font-mono text-[#3d5163] hover:text-[#091520] bg-[#f1f6fb] hover:bg-[#c8f1ff]/55 border border-[rgba(28,55,73,0.12)] rounded px-2 py-0.5 btn-ease cursor-pointer"
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-mono text-[#3d5163] hover:text-[#091520] bg-[#f1f6fb] hover:bg-[#c8f1ff]/55 border border-[rgba(28,55,73,0.12)] rounded px-2 py-0.5 btn-ease cursor-pointer"
                       >
                         <Quote className="w-3 h-3 text-[#4bc7f4]" />
                         &ldquo;{item.exactQuote}&rdquo;
@@ -342,11 +485,11 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
         </div>
       </div>
 
-      {/* Prioritized Client Questions */}
+      {/* BLOCK 3: Prioritized Client Questions */}
       <div className="border-t border-[rgba(28,55,73,0.12)] px-4 py-3.5 bg-white/50">
         <div className="flex items-center justify-between gap-2 mb-2.5">
           <div>
-            <h3 className="text-sm font-semibold text-[#091520]">Questions for Client</h3>
+            <h3 className="text-sm font-semibold text-[#091520]">3. Questions for Client</h3>
             <p className="text-[11.5px] text-[#5a6b7a]">
               Prioritized by scope risk. Edit inline and copy into WhatsApp or email.
             </p>
@@ -404,7 +547,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
             aria-label="Client follow-up reply"
             value={replyInput}
             onChange={(e) => setReplyInput(e.target.value)}
-            placeholder='e.g. "5 pages (Home, Menu, Order, About, Contact). We will send photos. Launch by Friday using Stripe."'
+            placeholder='e.g. "5 pages. Launch by Friday using Stripe." or "9:16 vertical, 45 seconds, raw clips ready."'
             className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.15)] px-3 py-2 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
           />
           <button

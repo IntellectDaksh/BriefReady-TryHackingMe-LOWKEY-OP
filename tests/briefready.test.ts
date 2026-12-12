@@ -106,4 +106,28 @@ import type { BriefItem } from "../src/lib/briefready/types";
   );
 }
 
+// 6. Multi-discipline detection & creative brief tests (Video, Branding, Copywriting)
+{
+  const videoAudit = runDeterministicAudit(
+    "Can you edit a punchy cinematic promo video for our fitness app? Around 30s with captions."
+  );
+  assert.equal(videoAudit.discipline, "video");
+  assert.ok(videoAudit.items.some((i) => i.title.includes("Aspect Ratio")));
+  assert.ok(videoAudit.items.some((i) => i.title.toLowerCase().includes("cinematic")));
+
+  const brandAudit = runDeterministicAudit(
+    "Looking for a bold minimalist logo and packaging design that pops on shelves, ASAP."
+  );
+  assert.equal(brandAudit.discipline, "branding");
+  assert.ok(brandAudit.items.some((i) => i.title.includes("File Formats")));
+  assert.ok(brandAudit.items.some((i) => i.title.toLowerCase().includes("bold")));
+
+  const copyAudit = runDeterministicAudit(
+    "We need engaging copywriting for our LinkedIn posts to sound high-converting."
+  );
+  assert.equal(copyAudit.discipline, "copywriting");
+  assert.ok(copyAudit.items.some((i) => i.title.includes("Piece Count")));
+  assert.ok(copyAudit.items.some((i) => i.title.toLowerCase().includes("high-converting")));
+}
+
 console.log("All BriefReady unit & integration tests passed!");

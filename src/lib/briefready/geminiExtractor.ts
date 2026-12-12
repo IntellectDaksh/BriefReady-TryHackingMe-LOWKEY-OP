@@ -1,10 +1,16 @@
 import { z } from "zod";
-import { expandDependenciesAndGaps } from "./dependencyGraph";
+import { detectDiscipline, expandDependenciesAndGaps } from "./dependencyGraph";
 import { runDeterministicAudit } from "./deterministicEngine";
 import { verifyAndEnforceItems } from "./spanVerifier";
-import type { AuditResult, BriefItem, ClientQuestion } from "./types";
+import type {
+  AuditResult,
+  BriefItem,
+  ClientQuestion,
+  CreativeDiscipline,
+} from "./types";
 
 const GeminiResponseSchema = z.object({
+  projectGoal: z.string().optional(),
   items: z.array(
     z.object({
       category: z.enum(["deliverable", "feature", "constraint", "date", "responsibility"]),
@@ -26,20 +32,24 @@ const GeminiResponseSchema = z.object({
   ),
 });
 
-export async function runHybridAudit(rawText: string): Promise<AuditResult> {
+export async function runHybridAudit(
+  rawText: string,
+  overrideDiscipline?: CreativeDiscipline
+): Promise<AuditResult> {
+  const discipline = overrideDiscipline ?? detectDiscipline(rawText);
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    return runDeterministicAudit(rawText);
+    return runDeterministicAudit(rawText, discipline);
   }
 
   try {
-    const prompt = `You are BriefReady, an adversarial project-brief auditor.
-Analyze the pasted client request below. NEVER invent unstated pages, deadlines, tech stacks, or deliverables.
+    const prompt = `You are BriefReady, an adversarial brief auditor for ANY creative discipline (Web/App, Branding/Graphic Design, Video/Motion, Copywriting/Content).
+Analyze the pasted client request below (detected discipline: ${discipline}). NEVER invent unstated deliverables, dimensions, deadlines, or specs.
 Rules:
 1. Extract explicit deliverables, features, constraints, dates, and responsibilities.
 2. Every 'confirmed' or 'unclear' item MUST include exactQuote copied character-for-character from the client request.
-3. Mark vague words ("modern", "simple", "quickly", "ASAP") or hedged phrases ("maybe", "probably", "if possible") as 'unclear' with a concise riskReason.
-4. Generate 3-6 prioritized client questions (priority 1 = highest scope risk) with short A/B/C options where helpful.
+3. Mark vague words ("modern", "new age", "punchy", "immersive", "quickly", "ASAP") or hedged phrases ("maybe", "etc") as 'unclear' with riskReason and needToKnow.
+4. Generate 3-6 prioritized client questions (priority 1 = highest scope risk) with short A/B/C options.
 
 Client Request:
 """
@@ -63,13 +73,13 @@ ${rawText}
     );
 
     if (!res.ok) {
-      return runDeterministicAudit(rawText);
+      return runDeterministicAudit(rawText, discipline);
     }
 
     const data = await res.json();
     const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!rawJson) {
-      return runDeterministicAudit(rawText);
+      return runDeterministicAudit(rawText, discipline);
     }
 
     const parsed = GeminiResponseSchema.parse(JSON.parse(rawJson));
@@ -86,9 +96,12 @@ ${rawText}
       checked: it.status === "confirmed",
     }));
 
-    // Enforce Zero-Hallucination Span Gate on AI output
     const verifiedItems = verifyAndEnforceItems(rawText, candidateItems);
-    const { extraItems, extraQuestions } = expandDependenciesAndGaps(rawText, verifiedItems);
+    const { extraItems, extraQuestions } = expandDependenciesAndGaps(
+      rawText,
+      verifiedItems,
+      discipline
+    );
     const allItems = [...verifiedItems, ...extraItems];
 
     const aiQuestions: ClientQuestion[] = parsed.questions.map((q, idx) => ({
@@ -102,10 +115,12 @@ ${rawText}
     const mergedQuestions = [...aiQuestions, ...extraQuestions]
       .filter((q, i, arr) => arr.findIndex((x) => x.topic.toLowerCase() === q.topic.toLowerCase()) === i)
       .sort((a, b) => a.priority - b.priority)
-      .slice(0, 7);
+      .slice(0, 8);
 
     return {
       rawText,
+      discipline,
+      projectGoal: parsed.projectGoal || rawText.split(/[\n.!?]/)[0]?.trim() || rawText,
       items: allItems,
       questions: mergedQuestions,
       engineMode: "gemini+verifier",
@@ -117,6 +132,6 @@ ${rawText}
       },
     };
   } catch {
-    return runDeterministicAudit(rawText);
+    return runDeterministicAudit(rawText, discipline);
   }
 }

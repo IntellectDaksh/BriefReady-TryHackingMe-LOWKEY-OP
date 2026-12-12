@@ -6,35 +6,47 @@ export interface LexiconEntry {
 }
 
 export const VAGUENESS_LEXICON: LexiconEntry[] = [
-  // Design, aesthetic & motion buzzwords
-  { term: "new age", kind: "vague", riskReason: "Undefined visual direction — could mean brutalist, glassmorphism, 3D WebGL, or dark neon.", clarificationHint: "Share 2–3 reference sites that match this style." },
+  // Universal creative, design, video & copy buzzwords
+  { term: "new age", kind: "vague", riskReason: "Undefined visual direction — could mean brutalist, glassmorphism, 3D WebGL, or dark neon.", clarificationHint: "Share 2–3 reference examples that match this style." },
   { term: "techy", kind: "vague", riskReason: "Subjective aesthetic — unclear color palette, typography, or visual motifs.", clarificationHint: "Confirm preferred color mode (dark/light) and 2 visual references." },
-  { term: "immersive", kind: "vague", riskReason: "High-risk scope multiplier — often implies WebGL/3D, Lottie, or scroll-jacking animations (3x dev time).", clarificationHint: "Confirm motion tier: subtle hover transitions vs. custom scroll/3D animations." },
+  { term: "immersive", kind: "vague", riskReason: "High-risk scope multiplier — often implies WebGL/3D, motion graphics, or custom sound/effects (3x effort).", clarificationHint: "Confirm motion/production tier: subtle polish vs. custom 3D/VFX." },
+  { term: "cinematic", kind: "vague", riskReason: "Undefined production bar — could mean simple color grading or heavy VFX, drone B-roll, and custom sound design.", clarificationHint: "Share 1–2 reference videos and confirm if B-roll/SFX are supplied." },
+  { term: "punchy", kind: "vague", riskReason: "Subjective pacing/tone — unclear cut speed, caption style, or copy length.", clarificationHint: "Share a reference reel/post and confirm target pacing or word count." },
+  { term: "viral", kind: "vague", riskReason: "Uncontrollable outcome metric — creative deliverables cannot guarantee algorithmic reach.", clarificationHint: "Define concrete deliverable specs (hook variations, length, format) instead of reach." },
+  { term: "catchy", kind: "vague", riskReason: "Subjective tone — unclear if client wants witty, formal, provocative, or minimalist.", clarificationHint: "Confirm brand voice (e.g., playful vs. authoritative) and 2 examples." },
+  { term: "high-converting", kind: "vague", riskReason: "Unmeasurable performance claim without existing baseline data or A/B testing scope.", clarificationHint: "Define primary CTA and whether conversion copy/testing is in scope." },
+  { term: "scroll-stopping", kind: "vague", riskReason: "Subjective creative expectation — does not specify hook style, motion, or format.", clarificationHint: "Share 2 reference ads/reels you want to emulate." },
+  { term: "bold", kind: "vague", riskReason: "Subjective visual/copy direction — unclear typography, color contrast, or messaging angle.", clarificationHint: "Share brand guidelines or 2 visual references." },
+  { term: "pop", kind: "vague", riskReason: "Subjective styling ('make it pop') — lacks concrete color, contrast, or hierarchy direction.", clarificationHint: "Specify exact brand colors or elements to emphasize." },
+  { term: "aesthetic", kind: "vague", riskReason: "Undefined visual mood — varies widely across industries.", clarificationHint: "Share a moodboard or 2–3 reference links." },
+  { term: "vibrant", kind: "vague", riskReason: "Undefined color palette — could clash with existing brand colors.", clarificationHint: "Confirm hex codes or whether a new palette is needed." },
+  { term: "corporate", kind: "vague", riskReason: "Broad tone/style — could mean conservative editorial or modern B2B SaaS.", clarificationHint: "Share 2 competitor or peer examples you like." },
   { term: "fun", kind: "vague", riskReason: "Subjective tone — unclear if this means playful illustrations, micro-interactions, or casual copy.", clarificationHint: "Confirm brand tone and whether custom illustrations/motion are expected." },
   { term: "interactive", kind: "vague", riskReason: "Undefined interactivity — could mean simple hover states or custom calculators/3D canvases.", clarificationHint: "Name the exact interactive elements needed." },
   { term: "futuristic", kind: "vague", riskReason: "Subjective aesthetic — no concrete visual references or asset budget defined.", clarificationHint: "Share 2–3 visual references." },
-  { term: "eye-catching", kind: "vague", riskReason: "Unmeasurable visual goal — does not define hero layout or asset type.", clarificationHint: "Confirm hero format (static photo, custom graphic, or video)." },
-  { term: "engaging", kind: "vague", riskReason: "Unmeasurable UX goal — no concrete interaction or conversion target.", clarificationHint: "Define primary user action (e.g., book call, submit form)." },
-  { term: "attractive", kind: "vague", riskReason: "Subjective aesthetic — no brand guidelines or references provided.", clarificationHint: "Share existing brand kit or reference sites." },
-  { term: "modern", kind: "vague", riskReason: "Subjective aesthetic — no reference sites or design system specified.", clarificationHint: "Share 2–3 reference websites you like." },
+  { term: "eye-catching", kind: "vague", riskReason: "Unmeasurable visual goal — does not define hero layout or asset type.", clarificationHint: "Confirm hero/cover format (photo, custom graphic, or video)." },
+  { term: "engaging", kind: "vague", riskReason: "Unmeasurable goal — no concrete call-to-action or retention target.", clarificationHint: "Define primary audience action (e.g., book call, click link, share)." },
+  { term: "attractive", kind: "vague", riskReason: "Subjective aesthetic — no brand guidelines or references provided.", clarificationHint: "Share existing brand kit or reference links." },
+  { term: "modern", kind: "vague", riskReason: "Subjective aesthetic — no reference work or design system specified.", clarificationHint: "Share 2–3 reference examples you like." },
   { term: "clean", kind: "vague", riskReason: "Subjective layout term — unclear density, typography, or whitespace.", clarificationHint: "Confirm preferred layout style or reference." },
-  { term: "simple", kind: "vague", riskReason: "Undefined complexity — 'simple' to a client may still require custom backend logic.", clarificationHint: "Confirm exact pages and user actions required." },
-  { term: "sleek", kind: "vague", riskReason: "Subjective styling — implies custom animations or polish without scope bounds.", clarificationHint: "Confirm whether animations/custom graphics are needed." },
-  { term: "minimal", kind: "vague", riskReason: "Subjective aesthetic — does not specify section or page count.", clarificationHint: "Confirm exact page/section list." },
+  { term: "simple", kind: "vague", riskReason: "Undefined complexity — 'simple' to a client may still require custom production.", clarificationHint: "Confirm exact deliverables and constraints." },
+  { term: "sleek", kind: "vague", riskReason: "Subjective styling — implies custom polish/motion without scope bounds.", clarificationHint: "Confirm whether animations or custom assets are needed." },
+  { term: "minimal", kind: "vague", riskReason: "Subjective aesthetic — does not specify section, slide, or asset count.", clarificationHint: "Confirm exact deliverable count." },
+  { term: "minimalist", kind: "vague", riskReason: "Subjective aesthetic — does not specify exact deliverable count or brand rules.", clarificationHint: "Confirm brand colors, typography, and deliverable list." },
   { term: "professional", kind: "vague", riskReason: "Subjective quality bar — no brand guidelines or copywriting owner stated.", clarificationHint: "Confirm if brand assets/logo already exist." },
-  { term: "premium", kind: "vague", riskReason: "Implies high-craft custom UI/motion without budget or timeline bounds.", clarificationHint: "Confirm budget tier and motion expectations." },
-  { term: "user-friendly", kind: "vague", riskReason: "Unmeasurable UX goal — no target user flows or accessibility bar defined.", clarificationHint: "Define top 2 user tasks and mobile support." },
+  { term: "premium", kind: "vague", riskReason: "Implies high-craft custom work without budget or timeline bounds.", clarificationHint: "Confirm budget tier and production expectations." },
+  { term: "user-friendly", kind: "vague", riskReason: "Unmeasurable UX goal — no target flows or accessibility bar defined.", clarificationHint: "Define top 2 user tasks and mobile support." },
   { term: "user friendly", kind: "vague", riskReason: "Unmeasurable UX goal — no target user flows, navigation structure, or mobile requirements defined.", clarificationHint: "Define top 2 user tasks and mobile responsiveness." },
   { term: "responsive", kind: "vague", riskReason: "Unclear device breakpoints (mobile-first vs. desktop-only vs. tablet).", clarificationHint: "Confirm mobile + desktop support." },
-  { term: "fast", kind: "vague", riskReason: "Ambiguous — could mean delivery speed or page-load performance SLA.", clarificationHint: "Clarify if this refers to launch date or site speed." },
+  { term: "fast", kind: "vague", riskReason: "Ambiguous — could mean delivery speed or runtime performance.", clarificationHint: "Clarify if this refers to launch date or technical performance." },
   { term: "good", kind: "vague", riskReason: "Unmeasurable quality expectation.", clarificationHint: "Define concrete acceptance criteria." },
   { term: "relative graphics", kind: "vague", riskReason: "Unscoped asset deliverable — unclear if client provides graphics or designer must illustrate custom art per page.", clarificationHint: "Confirm asset source: client-supplied, stock/icons, or bespoke illustrations." },
 
   // Temporal vagueness
-  { term: "quickly", kind: "temporal", riskReason: "No calendar date — 'quickly' could mean 48 hours or 3 weeks.", clarificationHint: "Lock a target launch date." },
-  { term: "as soon as possible", kind: "temporal", riskReason: "Open-ended urgency without a hard deadline or milestone schedule.", clarificationHint: "Lock a target launch date." },
+  { term: "quickly", kind: "temporal", riskReason: "No calendar date — 'quickly' could mean 48 hours or 3 weeks.", clarificationHint: "Lock a target delivery/launch date." },
+  { term: "as soon as possible", kind: "temporal", riskReason: "Open-ended urgency without a hard deadline or milestone schedule.", clarificationHint: "Lock a target delivery/launch date." },
   { term: "asap", kind: "temporal", riskReason: "Unbounded deadline — high risk of rush-delivery conflict.", clarificationHint: "Lock a specific calendar deadline." },
-  { term: "soon", kind: "temporal", riskReason: "No specific date or week committed.", clarificationHint: "Confirm target launch week or date." },
+  { term: "soon", kind: "temporal", riskReason: "No specific date or week committed.", clarificationHint: "Confirm target delivery week or date." },
   { term: "urgently", kind: "temporal", riskReason: "Signals rush work without defining cut-off date or rush scope.", clarificationHint: "Confirm hard deadline and v1 must-haves." },
   { term: "this week", kind: "temporal", riskReason: "Ambiguous day/timezone and whether review cycles are included.", clarificationHint: "Confirm exact handoff day and review window." },
 
@@ -43,11 +55,11 @@ export const VAGUENESS_LEXICON: LexiconEntry[] = [
   { term: "probably", kind: "hedge", riskReason: "Tentative requirement — cannot be quoted as fixed scope.", clarificationHint: "Confirm yes/no for v1 scope." },
   { term: "perhaps", kind: "hedge", riskReason: "Uncertain requirement — needs explicit inclusion decision.", clarificationHint: "Confirm if needed for launch." },
   { term: "if possible", kind: "hedge", riskReason: "Conditional ask — unclear if budget/timeline allows it.", clarificationHint: "Decide if required in v1 or optional." },
-  { term: "something like", kind: "hedge", riskReason: "Approximate reference — exact feature behavior is undefined.", clarificationHint: "Specify exact behavior expected." },
-  { term: "kind of", kind: "hedge", riskReason: "Imprecise framing — hides exact functional expectations.", clarificationHint: "Clarify exact deliverable." },
-  { term: "sort of", kind: "hedge", riskReason: "Imprecise framing — hides exact functional expectations.", clarificationHint: "Clarify exact deliverable." },
-  { term: "etc", kind: "hedge", riskReason: "Open-ended list — creates unlimited implied pages/deliverables.", clarificationHint: "List every required service/page explicitly—nothing open-ended." },
-  { term: "stuff like that", kind: "hedge", riskReason: "Open-ended scope — high risk of mid-project scope creep.", clarificationHint: "Enumerate exact features needed." },
+  { term: "something like", kind: "hedge", riskReason: "Approximate reference — exact deliverable behavior is undefined.", clarificationHint: "Specify exact deliverable expected." },
+  { term: "kind of", kind: "hedge", riskReason: "Imprecise framing — hides exact functional/creative expectations.", clarificationHint: "Clarify exact deliverable." },
+  { term: "sort of", kind: "hedge", riskReason: "Imprecise framing — hides exact functional/creative expectations.", clarificationHint: "Clarify exact deliverable." },
+  { term: "etc", kind: "hedge", riskReason: "Open-ended list — creates unlimited implied deliverables.", clarificationHint: "List every required item explicitly—nothing open-ended." },
+  { term: "stuff like that", kind: "hedge", riskReason: "Open-ended scope — high risk of mid-project scope creep.", clarificationHint: "Enumerate exact deliverables needed." },
 ];
 
 export interface LexiconMatch {
@@ -60,7 +72,6 @@ export function scanLexicon(rawText: string): LexiconMatch[] {
   const matches: LexiconMatch[] = [];
   const usedRanges: Array<[number, number]> = [];
 
-  // Longest terms first so "as soon as possible" or "relative graphics" wins over shorter terms
   const sorted = [...VAGUENESS_LEXICON].sort((a, b) => b.term.length - a.term.length);
 
   for (const entry of sorted) {

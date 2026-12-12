@@ -3,14 +3,15 @@ import { z } from "zod";
 import { runHybridAudit } from "@/lib/briefready/geminiExtractor";
 
 const AuditRequestSchema = z.object({
-  rawText: z.string().trim().min(3, "Please paste a project request (at least 3 characters).").max(12000),
+  rawText: z.string().trim().min(3, "Please paste a project request (at least 3 characters).").max(20000),
+  discipline: z.enum(["web", "branding", "video", "copywriting", "general"]).optional(),
 });
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { rawText } = AuditRequestSchema.parse(body);
-    const result = await runHybridAudit(rawText);
+    const { rawText, discipline } = AuditRequestSchema.parse(body);
+    const result = await runHybridAudit(rawText, discipline);
     return NextResponse.json(result);
   } catch (err) {
     if (err instanceof z.ZodError) {

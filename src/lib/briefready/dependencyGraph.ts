@@ -1,4 +1,41 @@
-import type { BriefItem, ClientQuestion, RequirementCategory } from "./types";
+import type {
+  BriefItem,
+  ClientQuestion,
+  CreativeDiscipline,
+  RequirementCategory,
+} from "./types";
+
+export function detectDiscipline(rawText: string): CreativeDiscipline {
+  if (
+    /\b(video|reel|reels|tiktok|youtube|shorts|footage|b-roll|voiceover|captions?|promo\s+video|video\s+edit(?:ing)?)\b/i.test(
+      rawText
+    )
+  ) {
+    return "video";
+  }
+  if (
+    /\b(logo|brand(?:ing)?|brand\s*kit|brand\s*identity|packaging|poster|flyer|brochure|pitch\s*deck|thumbnail|mascot)\b/i.test(
+      rawText
+    )
+  ) {
+    return "branding";
+  }
+  if (
+    /\b(copywriting|blog\s*posts?|articles?|newsletter|linkedin\s*posts?|ad\s*copy|email\s*sequence|script|content\s*writing)\b/i.test(
+      rawText
+    )
+  ) {
+    return "copywriting";
+  }
+  if (
+    /\b(website|web\s*app|landing\s*page|saas|dashboard|portal|e-?commerce|online\s*order|webflow|framer|wordpress|shopify|next\.?js|mobile\s*app|ui\/ux)\b/i.test(
+      rawText
+    )
+  ) {
+    return "web";
+  }
+  return "general";
+}
 
 interface DependencyRule {
   trigger: RegExp;
@@ -24,7 +61,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
         detail: "To be confirmed — online ordering implies payment processing or manual order handoff.",
         question: "For online ordering, how should customers pay and place orders?",
         options: [
-          "A) Simple order form / WhatsApp checkout (no payment gateway, faster v1)",
+          "A) Simple order form / WhatsApp checkout (no payment gateway)",
           "B) Full Stripe / Razorpay checkout with automated receipts",
           "C) Cash on delivery / pay at pickup only",
         ],
@@ -44,17 +81,17 @@ const DEPENDENCY_RULES: DependencyRule[] = [
     ],
   },
   {
-    trigger: /\b(graphic(?:s)?|illustration(?:s)?|visual(?:s)?|3d|lottie|immersive|fun|new\s+age|techy)\b/i,
+    trigger: /\b(graphic(?:s)?|illustration(?:s)?|visual(?:s)?|3d|lottie|immersive|fun|new\s+age|techy|aesthetic)\b/i,
     triggerLabel: "Custom Visuals & Motion",
     impliedItems: [
       {
         category: "responsibility",
         title: "Custom Graphics & Illustration Source",
         detail: "To be confirmed — bespoke illustrations/3D graphics vs. curated stock/icon assets.",
-        question: "Who creates or supplies the custom graphics for each page?",
+        question: "Who creates or supplies the custom graphics/visuals?",
         options: [
           "A) Client provides existing brand graphics / illustrations",
-          "B) Designer uses curated stock/icon library (included in base scope)",
+          "B) Designer uses curated stock/icon library (base scope)",
           "C) Designer creates bespoke illustrations / 3D assets (scoped separately)",
         ],
         priority: 1,
@@ -62,11 +99,11 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       {
         category: "constraint",
         title: "Motion & Animation Complexity Tier",
-        detail: "To be confirmed — subtle CSS transitions vs. scroll-triggered/WebGL animations.",
-        question: "What level of animation/interactivity do you expect?",
+        detail: "To be confirmed — subtle transitions vs. custom scroll/3D/motion graphics.",
+        question: "What level of animation/motion do you expect?",
         options: [
-          "A) Clean hover & page transitions (fast load, standard scope)",
-          "B) Custom scroll animations / Lottie / WebGL (adds dev & QA time)",
+          "A) Clean hover & standard transitions",
+          "B) Custom scroll animations / Lottie / 3D motion",
         ],
         priority: 2,
       },
@@ -74,7 +111,7 @@ const DEPENDENCY_RULES: DependencyRule[] = [
   },
   {
     trigger: /\b(own\s+page|separate\s+page|services?\s+offered|multiple\s+pages)\b/i,
-    triggerLabel: "Multi-Page Service Architecture",
+    triggerLabel: "Multi-Page Architecture",
     impliedItems: [
       {
         category: "deliverable",
@@ -123,26 +160,9 @@ const DEPENDENCY_RULES: DependencyRule[] = [
       },
     ],
   },
-  {
-    trigger: /\b(blog|cms|news|articles?|editable|update\s+content)\b/i,
-    triggerLabel: "Content Management",
-    impliedItems: [
-      {
-        category: "constraint",
-        title: "CMS / Self-Editing Requirement",
-        detail: "To be confirmed — whether client needs an admin CMS to edit pages/posts.",
-        question: "Do you need to edit text/posts yourself after launch?",
-        options: [
-          "A) Static pages (developer updates when needed)",
-          "B) Headless CMS / admin editor included",
-        ],
-        priority: 2,
-      },
-    ],
-  },
 ];
 
-interface CoreDimensionCheck {
+interface DimensionCheck {
   id: string;
   category: RequirementCategory;
   title: string;
@@ -152,84 +172,194 @@ interface CoreDimensionCheck {
   priority: 1 | 2 | 3;
 }
 
-const CORE_DIMENSIONS: CoreDimensionCheck[] = [
+const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
+  web: [
+    {
+      id: "web-pages",
+      category: "deliverable",
+      title: "Exact Page / Sitemap List",
+      coveredBy: (_items, raw) =>
+        /\b\d+\s*(pages?|screens?|sections?|views?)\b/i.test(raw) && !/\betc\b/i.test(raw),
+      question: "What is the exact, final list of pages/screens needed in v1?",
+      options: ["A) Single landing page", "B) Fixed multi-page list (name every page, no 'etc.')"],
+      priority: 1,
+    },
+    {
+      id: "web-content",
+      category: "responsibility",
+      title: "Copywriting, Brand Kit & Assets Owner",
+      coveredBy: (_items, raw) =>
+        /\b(we will provide|i will send|copywriting|our photos|we have copy|assets ready|brand guidelines)\b/i.test(raw),
+      question: "Who provides the brand kit (logo, colors, fonts), written copy, and images?",
+      options: [
+        "A) Client provides final brand kit, copy, and assets before start",
+        "B) Builder uses placeholder copy for v1",
+      ],
+      priority: 1,
+    },
+    {
+      id: "web-platform",
+      category: "constraint",
+      title: "Deliverable Format & Platform (Figma vs. Live Site)",
+      coveredBy: (_items, raw) =>
+        /\b(figma|webflow|framer|wordpress|shopify|next\.?js|react|html|live site|deployed)\b/i.test(raw),
+      question: "Is the final deliverable Figma designs only, or a live built website?",
+      options: ["A) Figma design files only", "B) Design + live deployed website (specify platform)"],
+      priority: 1,
+    },
+  ],
+  branding: [
+    {
+      id: "brand-formats",
+      category: "deliverable",
+      title: "Required File Formats & Print Specs",
+      coveredBy: (_items, raw) => /\b(svg|png|ai|eps|pdf|cmyk|figma|print-ready|source\s+files)\b/i.test(raw),
+      question: "Which final file formats and color modes are needed?",
+      options: [
+        "A) Digital pack (SVG, PNG, Figma)",
+        "B) Print + Digital pack (AI/EPS, CMYK PDF, SVG, PNG)",
+      ],
+      priority: 1,
+    },
+    {
+      id: "brand-dimensions",
+      category: "constraint",
+      title: "Exact Dimensions, Variants & Aspect Ratios",
+      coveredBy: (_items, raw) => /\b(\d+\s*x\s*\d+|a4|a3|square|1080|4:5|16:9|9:16|portrait|landscape)\b/i.test(raw),
+      question: "What exact sizes, aspect ratios, or logo lockups (icon, wordmark, dark/light) are required?",
+      options: ["A) Standard social + web sizes", "B) Specific print/packaging dielines (client supplies)"],
+      priority: 1,
+    },
+    {
+      id: "brand-existing",
+      category: "responsibility",
+      title: "Existing Brand Assets vs. From Scratch",
+      coveredBy: (_items, raw) => /\b(existing\s+logo|brand\s+guidelines|from\s+scratch|we\s+have\s+colors)\b/i.test(raw),
+      question: "Are we working from an existing logo/palette, or creating the brand identity from scratch?",
+      options: ["A) Existing brand kit provided", "B) Creating new visual identity from scratch"],
+      priority: 1,
+    },
+  ],
+  video: [
+    {
+      id: "vid-duration",
+      category: "constraint",
+      title: "Target Runtime / Duration & Deliverable Count",
+      coveredBy: (_items, raw) => /\b(\d+\s*(?:sec|secs|seconds|min|mins|minutes)|30s|60s)\b/i.test(raw),
+      question: "How many final videos are needed and what is the exact target duration?",
+      options: ["A) 1 short-form video (15–60 sec)", "B) Multiple deliverables (specify count & length)"],
+      priority: 1,
+    },
+    {
+      id: "vid-ratio",
+      category: "constraint",
+      title: "Aspect Ratio & Platform Format",
+      coveredBy: (_items, raw) => /\b(9:16|16:9|1:1|4:5|vertical|horizontal|4k|1080p)\b/i.test(raw),
+      question: "Which aspect ratio(s) and resolution do you need exported?",
+      options: [
+        "A) 9:16 Vertical only (Reels / TikTok / Shorts)",
+        "B) 16:9 Horizontal only (YouTube / Web)",
+        "C) Both 9:16 + 16:9 cuts",
+      ],
+      priority: 1,
+    },
+    {
+      id: "vid-assets",
+      category: "responsibility",
+      title: "Raw Footage, Script & Music/SFX Owner",
+      coveredBy: (_items, raw) => /\b(raw\s+footage|we\s+have\s+clips|script\s+ready|stock\s+footage)\b/i.test(raw),
+      question: "Who provides the raw footage, script/voiceover, and licensed music?",
+      options: [
+        "A) Client supplies all raw clips & script; editor adds music/captions",
+        "B) Editor sources stock footage & writes script",
+      ],
+      priority: 1,
+    },
+  ],
+  copywriting: [
+    {
+      id: "copy-volume",
+      category: "deliverable",
+      title: "Exact Piece Count & Word Count",
+      coveredBy: (_items, raw) => /\b\d+\s*(?:words?|posts?|articles?|emails?|pages?|scripts?)\b/i.test(raw),
+      question: "How many pieces are needed and what is the target word count per piece?",
+      options: ["A) Short-form (100–300 words each)", "B) Long-form (800–1,500+ words each)"],
+      priority: 1,
+    },
+    {
+      id: "copy-audience",
+      category: "constraint",
+      title: "Target Audience, Tone & SEO Keywords",
+      coveredBy: (_items, raw) => /\b(tone\s+of\s+voice|target\s+audience|keywords?|b2b|b2c)\b/i.test(raw),
+      question: "Who is the target reader, what tone of voice should be used, and are SEO keywords provided?",
+      options: ["A) Client supplies brief + keywords", "B) Writer proposes tone & keyword plan"],
+      priority: 1,
+    },
+    {
+      id: "copy-research",
+      category: "responsibility",
+      title: "Source Material & Subject-Matter Interviews",
+      coveredBy: (_items, raw) => /\b(we\s+will\s+send\s+notes|sme|interview|product\s+docs)\b/i.test(raw),
+      question: "Will you provide product notes/references, or is independent research/interviewing required?",
+      options: ["A) Client provides notes & links", "B) Writer conducts independent research"],
+      priority: 2,
+    },
+  ],
+  general: [
+    {
+      id: "gen-deliverables",
+      category: "deliverable",
+      title: "Exact Deliverable List & Quantities",
+      coveredBy: (_items, raw) => /\b\d+\s+\w+/.test(raw) && !/\betc\b/i.test(raw),
+      question: "What is the exact, finite list of deliverables and quantities for v1?",
+      options: ["A) Single deliverable", "B) Fixed multi-item list (please enumerate all items)"],
+      priority: 1,
+    },
+    {
+      id: "gen-assets",
+      category: "responsibility",
+      title: "Client-Supplied Inputs & Assets Owner",
+      coveredBy: (_items, raw) => /\b(we\s+will\s+provide|i\s+will\s+send|assets\s+ready)\b/i.test(raw),
+      question: "Which materials/inputs will you provide before work begins?",
+      options: ["A) Client provides all source material", "B) Creator sources/drafts from scratch"],
+      priority: 1,
+    },
+  ],
+};
+
+const UNIVERSAL_DIMENSIONS: DimensionCheck[] = [
   {
-    id: "core-pages",
-    category: "deliverable",
-    title: "Exact Page / Sitemap List",
-    coveredBy: (_items, raw) =>
-      /\b\d+\s*(pages?|screens?|sections?|views?)\b/i.test(raw) && !/\betc\b/i.test(raw),
-    question: "What is the exact, final list of pages needed in v1 (e.g., Home, About, Contact, plus named service pages)?",
-    options: [
-      "A) Single landing page (1–5 sections)",
-      "B) Core pages + fixed list of service pages (please list all—no 'etc.')",
-    ],
-    priority: 1,
-  },
-  {
-    id: "core-content",
-    category: "responsibility",
-    title: "Copywriting, Brand Kit & Assets Owner",
-    coveredBy: (_items, raw) =>
-      /\b(we will provide|i will send|copywriting|our photos|we have copy|assets ready|brand guidelines)\b/i.test(raw),
-    question: "Who provides the brand kit (logo, colors, fonts), written copy, and images?",
-    options: [
-      "A) Client provides final brand kit, copy, and assets before design starts",
-      "B) Designer/builder creates with placeholder copy for v1",
-      "C) Copywriting & brand design needed as add-on",
-    ],
-    priority: 1,
-  },
-  {
-    id: "core-deadline",
+    id: "univ-deadline",
     category: "date",
-    title: "Target Launch Date / Milestone Schedule",
+    title: "Target Delivery Date / Milestone Schedule",
     coveredBy: (items) => items.some((i) => i.status === "confirmed" && i.category === "date"),
-    question: "What is your target launch date and review turnaround?",
-    options: [
-      "A) Flexible — within 2–3 weeks",
-      "B) Specific hard date (please share calendar date)",
-    ],
+    question: "What is your target final delivery date and first-draft review date?",
+    options: ["A) Flexible — within 1–2 weeks", "B) Specific hard date (please share calendar date)"],
     priority: 1,
   },
   {
-    id: "core-platform",
+    id: "univ-done",
     category: "constraint",
-    title: "Deliverable Format & Platform (Figma vs. Live Site)",
-    coveredBy: (_items, raw) =>
-      /\b(figma|webflow|framer|wordpress|shopify|next\.?js|react|html|live site|deployed)\b/i.test(raw),
-    question: "What is the expected final handoff (Figma design only, or live built website on Webflow/Next.js/etc.)?",
-    options: [
-      "A) Figma design files only",
-      "B) Design + live deployed website (specify platform/hosting)",
-    ],
-    priority: 1,
-  },
-  {
-    id: "core-done",
-    category: "constraint",
-    title: "Definition of Done, Devices & Revision Limits",
-    coveredBy: (_items, raw) =>
-      /\b(definition of done|acceptance|revisions?|breakpoints?|mobile and desktop)\b/i.test(raw),
-    question: "What defines 'done' at handoff (mobile + desktop breakpoints, revision rounds, hosting)?",
-    options: [
-      "A) Desktop + mobile responsive + 2 revision rounds + live deploy",
-      "B) Custom acceptance criteria (please specify)",
-    ],
+    title: "Revision Rounds & Definition of Done",
+    coveredBy: (_items, raw) => /\b(definition\s+of\s+done|acceptance|revisions?|rounds?\s+of\s+edits)\b/i.test(raw),
+    question: "How many revision rounds are included and what marks the project as 'done'?",
+    options: ["A) Final files delivered + 2 revision rounds", "B) Custom sign-off criteria (please specify)"],
     priority: 2,
   },
 ];
 
 export function expandDependenciesAndGaps(
   rawText: string,
-  existingItems: BriefItem[]
+  existingItems: BriefItem[],
+  discipline: CreativeDiscipline
 ): { extraItems: BriefItem[]; extraQuestions: ClientQuestion[] } {
   const extraItems: BriefItem[] = [];
   const extraQuestions: ClientQuestion[] = [];
   let qCounter = 1;
 
-  // 1. Check core brief & design dimensions
-  for (const dim of CORE_DIMENSIONS) {
+  const checks = [...DIMENSIONS_BY_DISCIPLINE[discipline], ...UNIVERSAL_DIMENSIONS];
+
+  for (const dim of checks) {
     if (!dim.coveredBy(existingItems, rawText)) {
       const itemId = `gap-${dim.id}`;
       extraItems.push({
@@ -253,7 +383,6 @@ export function expandDependenciesAndGaps(
     }
   }
 
-  // 2. Expand implied technical & design dependencies from detected features
   for (const rule of DEPENDENCY_RULES) {
     if (rule.trigger.test(rawText)) {
       for (const imp of rule.impliedItems) {

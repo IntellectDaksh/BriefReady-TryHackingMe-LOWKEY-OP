@@ -1,32 +1,40 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, RotateCcw } from "lucide-react";
+import { ArrowRight, FileText, Image as ImageIcon, RotateCcw, Upload } from "lucide-react";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 import { LogoMark } from "@/components/LogoMark";
+import { PrintableSow } from "@/components/PrintableSow";
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
-import type { AuditResult } from "@/lib/briefready/types";
+import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
+import type { AuditResult, CreativeDiscipline } from "@/lib/briefready/types";
 
 const SAMPLE_PRESETS = [
   {
-    label: "Bakery Website",
-    text: "Hi, we need a modern bakery website quickly with online ordering, maybe a loyalty page too. Please make it clean and user-friendly.",
+    label: "Marketing Website",
+    text: "Hi, I need a website which has a very new age techy graphic which is basically for a marketing agency so a user should be able to see the different services offered like print tv radio magazine digital ott etc. all these features should have their own page with their relative graphics. Make it user friendly and fun and immersive for the user.",
   },
   {
-    label: "SaaS MVP Dashboard",
-    text: "Looking to build a simple SaaS dashboard for our logistics team ASAP. Needs user login, booking calendar, and maybe email notifications. Budget is $3,500.",
+    label: "Brand Logo & Packaging",
+    text: "Hey! Looking for a bold minimalist logo and packaging design for our cold-brew coffee brand. Needs to pop on shelves, maybe a few social media templates too. Need it ASAP.",
   },
   {
-    label: "Agency Redesign",
-    text: "Can you redesign our landing page and blog by May 15? We want a premium look, fast performance, etc. We will send brand guidelines next week.",
+    label: "Promo Video / Reel",
+    text: "Can you edit a punchy cinematic promo video for our fitness app launch? Should have energetic captions and feel viral, around 30 seconds or so, by next week if possible.",
+  },
+  {
+    label: "Copywriting / Content",
+    text: "We need engaging copywriting for our SaaS landing page and some LinkedIn posts to sound professional and high-converting. Budget is $1,200.",
   },
 ];
 
-const STORAGE_KEY = "briefready_last_audit_v1";
+const STORAGE_KEY = "briefready_last_audit_v2";
 
 export default function HomePage() {
   const [rawText, setRawText] = useState(SAMPLE_PRESETS[0].text);
+  const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
+  const [extractStatus, setExtractStatus] = useState<string | null>(null);
   const [audit, setAudit] = useState<AuditResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,10 +67,10 @@ export default function HomePage() {
     }
   }, [audit]);
 
-  const runAudit = async (inputText: string) => {
+  const runAudit = async (inputText: string, discipline?: CreativeDiscipline) => {
     const trimmed = inputText.trim();
     if (trimmed.length < 3) {
-      setError("Paste a project request (at least 3 characters) to review.");
+      setError("Paste a project request or upload a PDF/screenshot (at least 3 characters).");
       return;
     }
     setLoading(true);
@@ -73,7 +81,7 @@ export default function HomePage() {
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rawText: trimmed }),
+        body: JSON.stringify({ rawText: trimmed, discipline }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -88,142 +96,214 @@ export default function HomePage() {
     }
   };
 
+  const handleFileUpload = async (file: File | undefined) => {
+    if (!file) return;
+    setError(null);
+    setExtractStatus("Reading file...");
+    try {
+      const text = await extractTextFromFile(file, setExtractStatus);
+      setRawText(text);
+      setExtractStatus(null);
+      setInputMode("text");
+      await runAudit(text);
+    } catch (err) {
+      setExtractStatus(null);
+      setError(err instanceof Error ? err.message : "Could not extract text from file.");
+    }
+  };
+
   return (
-    <div className="relative min-h-screen flex flex-col">
-      <SkyBackdrop />
+    <>
+      <div className="no-print relative min-h-screen flex flex-col">
+        <SkyBackdrop />
 
-      {/* Restrained Sticky Header */}
-      <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/80 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <LogoMark size={24} />
-            <span className="font-display font-bold text-base tracking-tight text-[#091520]">
-              BriefReady
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 text-xs text-[#3d5163]">
-            <span className="w-2 h-2 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
-            <span>
-              {audit?.engineMode === "gemini+verifier"
-                ? "Gemini + Verbatim Verifier"
-                : "Deterministic Verifier Active"}
-            </span>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5 flex-1">
-        {/* Input Workbench */}
-        <section className="workbench-surface rounded-xl p-4 sm:p-5">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-3">
-            <div>
-              <h1 className="text-xl font-bold text-[#091520]">
-                Turn a vague client message into an evidence-grounded brief
-              </h1>
-              <p className="text-xs sm:text-sm text-[#3d5163] mt-0.5 max-w-[70ch]">
-                Confirmed requirements cite the client&apos;s exact words. Unclear wording and missing
-                decisions stay marked <span className="font-semibold text-[#c92a35]">To be confirmed</span>.
-              </p>
+        <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/80 backdrop-blur-md">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-13 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <LogoMark size={24} />
+              <span className="font-display font-bold text-base tracking-tight text-[#091520]">
+                BriefReady
+              </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-[#5a6b7a] mr-1">Samples:</span>
-              {SAMPLE_PRESETS.map((preset) => (
+            <div className="flex items-center gap-2 text-xs text-[#3d5163]">
+              <span className="w-2 h-2 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
+              <span>
+                {audit?.engineMode === "gemini+verifier"
+                  ? "Gemini + Verbatim Verifier"
+                  : "Deterministic Verifier Active"}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5 flex-1">
+          {/* Input Workbench */}
+          <section className="workbench-surface rounded-xl p-4 sm:p-5">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-3">
+              <div>
+                <h1 className="text-xl font-bold text-[#091520]">
+                  Turn any vague creative request into an evidence-grounded brief
+                </h1>
+                <p className="text-xs sm:text-sm text-[#3d5163] mt-0.5 max-w-[72ch]">
+                  Works for Web, Design, Video, and Copywriting. Confirmed facts cite exact words; unclear
+                  wording and missing decisions stay flagged as{" "}
+                  <span className="font-semibold text-[#c92a35]">To be confirmed</span>.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-[#5a6b7a] mr-1">Samples:</span>
+                {SAMPLE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setInputMode("text");
+                      setRawText(preset.text);
+                      void runAudit(preset.text);
+                    }}
+                    className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#eef6fc] hover:bg-[#c8f1ff] text-[#091520] border border-[rgba(28,55,73,0.12)] btn-ease cursor-pointer"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Input Method Switcher: Text / PDF / Screenshot OCR */}
+            <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+              {(
+                [
+                  { id: "text", label: "Text / Chat", icon: FileText },
+                  { id: "pdf", label: "Upload PDF", icon: Upload },
+                  { id: "ocr", label: "Screenshot OCR", icon: ImageIcon },
+                ] as const
+              ).map((mode) => {
+                const Icon = mode.icon;
+                return (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() => setInputMode(mode.id)}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
+                      inputMode === mode.id
+                        ? "bg-[#091520] text-white border-[#091520]"
+                        : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {mode.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {inputMode !== "text" && (
+              <div className="mb-2.5 rounded-lg border border-dashed border-[#4bc7f4] bg-[#eef6fc]/70 p-4 text-center">
+                <label className="cursor-pointer block">
+                  <span className="text-xs font-semibold text-[#091520] block mb-1">
+                    {inputMode === "pdf"
+                      ? "Choose a client brief PDF (text extracted locally in browser)"
+                      : "Choose a chat/email screenshot (PNG, JPG, WEBP — OCR runs locally)"}
+                  </span>
+                  <input
+                    type="file"
+                    accept={inputMode === "pdf" ? ".pdf,application/pdf,.txt,.md" : "image/*"}
+                    onChange={(e) => void handleFileUpload(e.target.files?.[0])}
+                    className="text-xs text-[#3d5163] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#091520] file:text-white hover:file:bg-[#13293d] cursor-pointer"
+                  />
+                </label>
+                {extractStatus && (
+                  <p aria-live="polite" className="mt-2 text-xs font-medium text-[#091520]">
+                    {extractStatus}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <div className="flex flex-col sm:flex-row gap-2.5">
+              <label htmlFor="client-request-input" className="sr-only">
+                Client project request
+              </label>
+              <textarea
+                id="client-request-input"
+                rows={3}
+                value={rawText}
+                onChange={(e) => setRawText(e.target.value)}
+                placeholder="Paste a client email, WhatsApp message, or Slack request here..."
+                className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.16)] px-3.5 py-2.5 text-sm text-[#091520] placeholder:text-[#6b7c8c] focus:border-[#4bc7f4] focus:outline-none"
+              />
+              <div className="flex sm:flex-col gap-2 shrink-0">
                 <button
-                  key={preset.label}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void runAudit(rawText)}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#091520] text-white hover:bg-[#13293d] disabled:opacity-60 btn-ease cursor-pointer"
+                >
+                  {loading ? "Reviewing..." : "Review Brief"}
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
                   type="button"
                   onClick={() => {
-                    setRawText(preset.text);
-                    void runAudit(preset.text);
+                    setRawText("");
+                    setAudit(null);
+                    setError(null);
+                    localStorage.removeItem(STORAGE_KEY);
                   }}
-                  className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#eef6fc] hover:bg-[#c8f1ff] text-[#091520] border border-[rgba(28,55,73,0.12)] btn-ease cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[rgba(28,55,73,0.15)] text-[#3d5163] hover:bg-slate-50 btn-ease cursor-pointer"
                 >
-                  {preset.label}
+                  <RotateCcw className="w-3.5 h-3.5" /> Clear
                 </button>
-              ))}
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <label htmlFor="client-request-input" className="sr-only">
-              Client project request
-            </label>
-            <textarea
-              id="client-request-input"
-              rows={3}
-              value={rawText}
-              onChange={(e) => setRawText(e.target.value)}
-              placeholder="Paste a client email, WhatsApp message, or Slack request here..."
-              className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.16)] px-3.5 py-2.5 text-sm text-[#091520] placeholder:text-[#6b7c8c] focus:border-[#4bc7f4] focus:outline-none"
-            />
-            <div className="flex sm:flex-col gap-2 shrink-0">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void runAudit(rawText)}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#091520] text-white hover:bg-[#13293d] disabled:opacity-60 btn-ease cursor-pointer"
-              >
-                {loading ? "Reviewing..." : "Review Brief"}
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRawText("");
-                  setAudit(null);
-                  setError(null);
-                  localStorage.removeItem(STORAGE_KEY);
-                }}
-                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[rgba(28,55,73,0.15)] text-[#3d5163] hover:bg-slate-50 btn-ease cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Clear
-              </button>
-            </div>
-          </div>
+            {error && (
+              <p role="alert" className="mt-2 text-xs font-medium text-[#c92a35]">
+                {error}
+              </p>
+            )}
+          </section>
 
-          {error && (
-            <p role="alert" className="mt-2 text-xs font-medium text-[#c92a35]">
-              {error}
-            </p>
+          {!audit && !loading && (
+            <section className="workbench-surface rounded-xl p-8 text-center">
+              <h2 className="text-base font-semibold text-[#091520] mb-1">
+                Paste a client request, upload a PDF/screenshot, or pick a sample
+              </h2>
+              <p className="text-xs text-[#3d5163] max-w-md mx-auto">
+                BriefReady supports Web, Branding, Video, and Copywriting briefs—highlighting exact quotes,
+                flagging vague terms, surfacing missing decisions, and exporting a complete SOW PDF.
+              </p>
+            </section>
           )}
-        </section>
 
-        {/* Empty State (Teaches the interface when cleared) */}
-        {!audit && !loading && (
-          <section className="workbench-surface rounded-xl p-8 text-center">
-            <h2 className="text-base font-semibold text-[#091520] mb-1">
-              Paste a client request above or pick a sample
-            </h2>
-            <p className="text-xs text-[#3d5163] max-w-md mx-auto">
-              BriefReady will highlight exact quotes, flag vague words like &ldquo;modern&rdquo; or
-              &ldquo;quickly&rdquo;, surface implied dependencies, and draft client questions you can copy.
-            </p>
-          </section>
-        )}
+          {audit && (
+            <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+              <div className="lg:col-span-5 lg:sticky lg:top-16">
+                <RedlineSourcePane
+                  rawText={audit.rawText}
+                  items={audit.items}
+                  activeItemId={activeItemId}
+                  onSelectItem={setActiveItemId}
+                />
+              </div>
+              <div className="lg:col-span-7">
+                <BriefEditorPane
+                  audit={audit}
+                  onChangeAudit={setAudit}
+                  onSyncRawText={setRawText}
+                  onSwitchDiscipline={(d) => void runAudit(rawText, d)}
+                  activeItemId={activeItemId}
+                  onSelectItem={setActiveItemId}
+                />
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
 
-        {/* Split-Pane Redline Workbench */}
-        {audit && (
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div className="lg:col-span-5 lg:sticky lg:top-16">
-              <RedlineSourcePane
-                rawText={audit.rawText}
-                items={audit.items}
-                activeItemId={activeItemId}
-                onSelectItem={setActiveItemId}
-              />
-            </div>
-            <div className="lg:col-span-7">
-              <BriefEditorPane
-                audit={audit}
-                onChangeAudit={setAudit}
-                activeItemId={activeItemId}
-                onSelectItem={setActiveItemId}
-              />
-            </div>
-          </section>
-        )}
-      </main>
-    </div>
+      {audit && <PrintableSow audit={audit} />}
+    </>
   );
 }

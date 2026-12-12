@@ -1,9 +1,16 @@
-import { expandDependenciesAndGaps } from "./dependencyGraph";
+import { detectDiscipline, expandDependenciesAndGaps } from "./dependencyGraph";
 import { scanLexicon } from "./lexicon";
 import { verifyAndEnforceItems } from "./spanVerifier";
-import type { AuditResult, BriefItem, ClientQuestion, RequirementCategory } from "./types";
+import type {
+  AuditResult,
+  BriefItem,
+  ClientQuestion,
+  CreativeDiscipline,
+  RequirementCategory,
+} from "./types";
 
 const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; title: string }> = [
+  // Web & Product
   { pattern: /\bonline\s+order(?:ing)?\b/i, category: "feature", title: "Online Ordering" },
   { pattern: /\bcontact\s+form\b/i, category: "feature", title: "Contact Form" },
   { pattern: /\bbooking(?:\s+(?:system|form|page|flow|calendar))?\b/i, category: "feature", title: "Booking / Scheduling" },
@@ -18,6 +25,22 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
   { pattern: /\bloyalty\s+(?:page|program|system)\b/i, category: "feature", title: "Loyalty Page / Program" },
   { pattern: /\badmin\s+panel\b/i, category: "deliverable", title: "Admin Panel" },
   { pattern: /\bemail\s+notifications?\b/i, category: "feature", title: "Email Notifications" },
+
+  // Branding, Graphic Design, Video & Copywriting
+  { pattern: /\bbrand\s+(?:identity|kit|guidelines)\b/i, category: "deliverable", title: "Brand Identity / Kit" },
+  { pattern: /\blogo(?:\s+design)?\b/i, category: "deliverable", title: "Logo Design" },
+  { pattern: /\bpackaging(?:\s+design)?\b/i, category: "deliverable", title: "Packaging Design" },
+  { pattern: /\b(?:poster|flyer|brochure|banner)s?\b/i, category: "deliverable", title: "Print / Marketing Collateral" },
+  { pattern: /\bpitch\s+deck\b/i, category: "deliverable", title: "Pitch Deck" },
+  { pattern: /\billustrations?\b/i, category: "deliverable", title: "Custom Illustrations" },
+  { pattern: /\b(?:promo\s+video|reel|reels|short-form\s+video|youtube\s+video)\b/i, category: "deliverable", title: "Video / Reel Production" },
+  { pattern: /\bthumbnails?\b/i, category: "deliverable", title: "Video Thumbnails" },
+  { pattern: /\bcaptions?\b/i, category: "feature", title: "Animated Captions / Subtitles" },
+  { pattern: /\bvoiceover\b/i, category: "feature", title: "Voiceover" },
+  { pattern: /\bscript(?:ing)?\b/i, category: "deliverable", title: "Video / Ad Script" },
+  { pattern: /\b(?:copywriting|ad\s+copy|sales\s+copy)\b/i, category: "deliverable", title: "Copywriting" },
+  { pattern: /\b(?:social\s+media\s+posts?|linkedin\s+posts?|instagram\s+posts?)\b/i, category: "deliverable", title: "Social Media Posts" },
+  { pattern: /\bnewsletter\b/i, category: "deliverable", title: "Email Newsletter" },
 ];
 
 const DOMAIN_PATTERN = /\bfor\s+(?:a|an|our|the)\s+([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and|,|\.|$))/i;
@@ -29,10 +52,26 @@ const DATE_PATTERN =
 
 const BUDGET_PATTERN = /(?:[$₹€£]\s?\d[\d,]*(?:k)?|\bbudget\s+(?:is|of)\s+[^.;\n]+)/i;
 
-export function runDeterministicAudit(rawText: string): AuditResult {
+function buildProjectGoal(rawText: string, verifiedItems: BriefItem[]): string {
+  const confirmedDeliverables = verifiedItems
+    .filter((i) => i.status === "confirmed" && i.category === "deliverable")
+    .map((i) => i.title);
+  const firstSentence = rawText.split(/[\n.!?]/)[0]?.trim() || rawText.trim();
+  if (confirmedDeliverables.length > 0) {
+    return `${confirmedDeliverables.join(" + ")} — extracted from client request: "${
+      firstSentence.length > 120 ? firstSentence.slice(0, 117) + "..." : firstSentence
+    }"`;
+  }
+  return firstSentence.length > 140 ? firstSentence.slice(0, 137) + "..." : firstSentence;
+}
+
+export function runDeterministicAudit(
+  rawText: string,
+  overrideDiscipline?: CreativeDiscipline
+): AuditResult {
+  const discipline = overrideDiscipline ?? detectDiscipline(rawText);
   const candidates: BriefItem[] = [];
 
-  // 1. Extract explicit features & deliverables with verbatim phrase quotes
   const seenTitles = new Set<string>();
   for (const fp of FEATURE_PATTERNS) {
     const match = fp.pattern.exec(rawText);
@@ -51,7 +90,6 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     }
   }
 
-  // 2. Extract business/domain context (e.g. "for a marketing agency")
   const domainMatch = DOMAIN_PATTERN.exec(rawText);
   if (domainMatch) {
     candidates.push({
@@ -66,7 +104,6 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 3. Extract enumerated services / deliverables list (e.g. "services offered like print tv radio magazine digital ott")
   const servicesMatch = SERVICES_LIST_PATTERN.exec(rawText);
   if (servicesMatch) {
     candidates.push({
@@ -81,7 +118,6 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 4. Extract dedicated sub-page requirement (e.g. "should have their own page")
   const ownPageMatch = OWN_PAGE_PATTERN.exec(rawText);
   if (ownPageMatch) {
     candidates.push({
@@ -96,7 +132,6 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 5. Extract explicit concrete dates
   const dateMatch = DATE_PATTERN.exec(rawText);
   if (dateMatch) {
     candidates.push({
@@ -111,7 +146,6 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 6. Extract explicit budget
   const budgetMatch = BUDGET_PATTERN.exec(rawText);
   if (budgetMatch) {
     candidates.push({
@@ -126,7 +160,6 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 7. Add standalone unclear items for vague/temporal/hedging lexicon hits
   const lexiconHits = scanLexicon(rawText);
   for (const hit of lexiconHits) {
     const alreadyCovered = candidates.some((c) => {
@@ -149,14 +182,14 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     }
   }
 
-  // 8. Run Zero-Hallucination Span Gate
   const verifiedItems = verifyAndEnforceItems(rawText, candidates);
-
-  // 9. Expand core missing dimensions & implied hidden dependencies
-  const { extraItems, extraQuestions } = expandDependenciesAndGaps(rawText, verifiedItems);
+  const { extraItems, extraQuestions } = expandDependenciesAndGaps(
+    rawText,
+    verifiedItems,
+    discipline
+  );
   const allItems = [...verifiedItems, ...extraItems];
 
-  // 10. Build questions for Unclear items + Merge with Gap/Dependency questions
   const questions: ClientQuestion[] = [];
   for (const item of verifiedItems) {
     if (item.status === "unclear") {
@@ -172,7 +205,7 @@ export function runDeterministicAudit(rawText: string): AuditResult {
           : `Could you clarify what "${item.exactQuote}" means for v1?`,
         options:
           hit?.entry.kind === "hedge" && hit.entry.term !== "etc"
-            ? ["A) Include in v1 scope", "B) Defer to Phase 2 after launch"]
+            ? ["A) Include in v1 scope", "B) Defer to Phase 2"]
             : [],
         linkedItemId: item.id,
       });
@@ -185,6 +218,8 @@ export function runDeterministicAudit(rawText: string): AuditResult {
 
   return {
     rawText,
+    discipline,
+    projectGoal: buildProjectGoal(rawText, verifiedItems),
     items: allItems,
     questions: combinedQuestions,
     engineMode: "deterministic-engine",
