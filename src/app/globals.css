@@ -26,9 +26,10 @@
 
 @layer base {
   body {
-    background: radial-gradient(1050px 600px at 84% -6%, rgba(250, 204, 21, 0.52), transparent 60%),
-      radial-gradient(960px 560px at 14% 8%, rgba(251, 191, 36, 0.36), transparent 62%),
-      linear-gradient(180deg, #fff0a8 0%, #ffe0a3 40%, #fdd8c8 75%, #ebecfa 100%);
+    background: radial-gradient(900px 540px at 86% 6%, rgba(251, 146, 60, 0.34), transparent 58%),
+      radial-gradient(760px 460px at 78% 12%, rgba(253, 224, 71, 0.28), transparent 52%),
+      radial-gradient(1000px 580px at 14% 78%, rgba(253, 164, 175, 0.32), transparent 62%),
+      linear-gradient(180deg, #dbeafe 0%, #ede9fe 34%, #fde2d4 72%, #fed7aa 100%);
     background-attachment: fixed;
     background-repeat: no-repeat;
     color: #091520;
