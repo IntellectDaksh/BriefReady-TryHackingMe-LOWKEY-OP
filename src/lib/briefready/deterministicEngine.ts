@@ -178,7 +178,43 @@ export function runDeterministicAudit(
     });
   }
 
+  // Clause-level fallback extractor for requirements not in FEATURE_PATTERNS
   const lexiconHits = scanLexicon(rawText);
+  const clauses = rawText
+    .split(/[\n.!?;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 12);
+
+  for (const clause of clauses) {
+    const reqMatch = /\b(?:must\s+include|needs?\s+to\s+have|should\s+(?:have|include)|with\s+a)\s+([^,.;\n]{4,45})/i.exec(
+      clause
+    );
+    if (reqMatch) {
+      const phrase = reqMatch[1].trim();
+      const hasVagueWord = lexiconHits.some((h) =>
+        phrase.toLowerCase().includes(h.exactQuote.toLowerCase())
+      );
+      const alreadyCaptured = candidates.some(
+        (c) =>
+          c.exactQuote &&
+          (phrase.toLowerCase().includes(c.exactQuote.toLowerCase()) ||
+            c.exactQuote.toLowerCase().includes(phrase.toLowerCase()))
+      );
+      if (!hasVagueWord && !alreadyCaptured) {
+        candidates.push({
+          id: `cls-${candidates.length + 1}`,
+          category: "feature",
+          status: "confirmed",
+          title: `Requirement: ${phrase.slice(0, 42)}`,
+          detail: `Stated in brief: "${reqMatch[0].trim()}"`,
+          exactQuote: reqMatch[0].trim(),
+          source: "explicit",
+          checked: true,
+        });
+      }
+    }
+  }
+
   for (const hit of lexiconHits) {
     const alreadyCovered = candidates.some((c) => {
       if (!c.exactQuote) return false;

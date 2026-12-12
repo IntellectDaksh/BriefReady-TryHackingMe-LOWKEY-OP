@@ -258,6 +258,31 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
       options: ["A) Figma design files only", "B) Design + live deployed website (specify platform)"],
       priority: 1,
     },
+    {
+      id: "web-devices",
+      category: "constraint",
+      title: "Device Breakpoints & Accessibility Bar",
+      coveredBy: (_items, raw) =>
+        /\b(mobile-first|desktop\s+and\s+mobile|wcag|accessibility|breakpoints?)\b/i.test(raw),
+      question: "Which screen sizes and accessibility standards must be supported?",
+      options: [
+        "A) Desktop + Mobile responsive (standard)",
+        "B) Desktop + Tablet + Mobile + WCAG AA accessibility",
+      ],
+      priority: 2,
+    },
+    {
+      id: "web-hosting",
+      category: "responsibility",
+      title: "Hosting, Domain, SSL & Analytics Setup",
+      coveredBy: (_items, raw) => /\b(vercel|netlify|domain|ssl|analytics|ga4|hosting)\b/i.test(raw),
+      question: "Who handles domain connection, hosting setup, and analytics (GA4)?",
+      options: [
+        "A) Client provides domain/hosting credentials; builder deploys",
+        "B) Code/design handoff only (client deploys)",
+      ],
+      priority: 2,
+    },
   ],
   branding: [
     {
@@ -289,6 +314,30 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
       question: "Are we working from an existing logo/palette, or creating the brand identity from scratch?",
       options: ["A) Existing brand kit provided", "B) Creating new visual identity from scratch"],
       priority: 1,
+    },
+    {
+      id: "brand-print",
+      category: "responsibility",
+      title: "Print Specs, Bleed Margins & Vendor Coordination",
+      coveredBy: (_items, raw) => /\b(dieline|bleed|printer|print\s+vendor|cmyk)\b/i.test(raw),
+      question: "If printing/packaging is involved, who supplies printer dielines and coordinates with the printer?",
+      options: [
+        "A) Client supplies printer dielines & handles printing",
+        "B) Digital-only assets (no print production)",
+      ],
+      priority: 2,
+    },
+    {
+      id: "brand-licensing",
+      category: "constraint",
+      title: "Font Licensing & Commercial Stock Asset Costs",
+      coveredBy: (_items, raw) => /\b(font\s+licens|google\s+fonts|commercial\s+rights|stock\s+licens)\b/i.test(raw),
+      question: "Are paid font/stock licenses billed separately or should only free/open-source fonts be used?",
+      options: [
+        "A) Free commercial-use fonts only (Google Fonts)",
+        "B) Paid font/stock licenses approved separately by client",
+      ],
+      priority: 3,
     },
   ],
   video: [
@@ -326,6 +375,30 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
       ],
       priority: 1,
     },
+    {
+      id: "vid-captions",
+      category: "constraint",
+      title: "Captions, Color Grading & Motion Graphics Style",
+      coveredBy: (_items, raw) => /\b(burned-in|srt|color\s+grad|lut|motion\s+graphics)\b/i.test(raw),
+      question: "Do you need burned-in animated captions, separate .SRT file, or custom color grading?",
+      options: [
+        "A) Burned-in styled captions + standard color grade",
+        "B) Clean video + separate .SRT subtitle file",
+      ],
+      priority: 2,
+    },
+    {
+      id: "vid-rights",
+      category: "constraint",
+      title: "Project File Handoff & Music Licensing Scope",
+      coveredBy: (_items, raw) => /\b(project\s+files|premiere|after\s+effects|davinci|paid\s+ads|commercial\s+license)\b/i.test(raw),
+      question: "Do you need editable project files (Premiere/AE) and paid-ad music licensing?",
+      options: [
+        "A) Final MP4 export only (organic social license)",
+        "B) Final MP4 + editable project files + commercial ad license",
+      ],
+      priority: 2,
+    },
   ],
   copywriting: [
     {
@@ -355,6 +428,30 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
       options: ["A) Client provides notes & links", "B) Writer conducts independent research"],
       priority: 2,
     },
+    {
+      id: "copy-cta",
+      category: "constraint",
+      title: "Primary CTA, SEO Metadata & Formatting",
+      coveredBy: (_items, raw) => /\b(meta\s+title|meta\s+description|cta|call\s+to\s+action|h1|h2)\b/i.test(raw),
+      question: "Should deliverables include SEO meta tags, headings, and CTA variants?",
+      options: [
+        "A) Copy body only (Google Doc)",
+        "B) Full copy + SEO meta tags + 2 headline/CTA variants",
+      ],
+      priority: 2,
+    },
+    {
+      id: "copy-publish",
+      category: "responsibility",
+      title: "Fact-Checking, Legal Review & CMS Upload",
+      coveredBy: (_items, raw) => /\b(cms\s+upload|publish|legal\s+review|compliance)\b/i.test(raw),
+      question: "Who handles final fact-checking/compliance approval and publishing to your CMS/social?",
+      options: [
+        "A) Client reviews & publishes final doc",
+        "B) Writer uploads & formats directly in CMS",
+      ],
+      priority: 3,
+    },
   ],
   general: [
     {
@@ -375,6 +472,18 @@ const DIMENSIONS_BY_DISCIPLINE: Record<CreativeDiscipline, DimensionCheck[]> = {
       options: ["A) Client provides all source material", "B) Creator sources/drafts from scratch"],
       priority: 1,
     },
+    {
+      id: "gen-formats",
+      category: "deliverable",
+      title: "Final File Formats & Usage Rights",
+      coveredBy: (_items, raw) => /\b(pdf|png|svg|mp4|docx|figma|commercial\s+rights|source\s+files)\b/i.test(raw),
+      question: "Which exact file formats and commercial usage rights are required on delivery?",
+      options: [
+        "A) Standard final export files only",
+        "B) Final exports + editable source files",
+      ],
+      priority: 2,
+    },
   ],
 };
 
@@ -386,6 +495,20 @@ const UNIVERSAL_DIMENSIONS: DimensionCheck[] = [
     coveredBy: (items) => items.some((i) => i.status === "confirmed" && i.category === "date"),
     question: "What is your target final delivery date and first-draft review date?",
     options: ["A) Flexible — within 1–2 weeks", "B) Specific hard date (please share calendar date)"],
+    priority: 1,
+  },
+  {
+    id: "univ-budget",
+    category: "constraint",
+    title: "Budget Range & Payment Milestones",
+    coveredBy: (items, raw) =>
+      items.some((i) => i.status === "confirmed" && i.title.toLowerCase().includes("budget")) ||
+      /[$₹€£]\s?\d+/.test(raw),
+    question: "What is your target budget range and preferred payment structure (e.g., 50% upfront / 50% on delivery)?",
+    options: [
+      "A) Fixed project quote (please share budget range)",
+      "B) Hourly / milestone-based billing",
+    ],
     priority: 1,
   },
   {
