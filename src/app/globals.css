@@ -26,9 +26,9 @@
 
 @layer base {
   body {
-    background: radial-gradient(1100px 560px at 16% -8%, rgba(124, 221, 255, 0.34), transparent 62%),
-      radial-gradient(880px 500px at 86% 2%, rgba(200, 241, 255, 0.52), transparent 58%),
-      #f7f9ff;
+    background: radial-gradient(1000px 580px at 84% -6%, rgba(255, 183, 120, 0.45), transparent 60%),
+      radial-gradient(960px 540px at 14% 6%, rgba(253, 186, 162, 0.36), transparent 62%),
+      linear-gradient(180deg, #fff1df 0%, #fde6dc 42%, #e9eefb 100%);
     background-attachment: fixed;
     background-repeat: no-repeat;
     color: #091520;

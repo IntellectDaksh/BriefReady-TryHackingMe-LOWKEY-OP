@@ -196,6 +196,28 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
           } else if (!isDarkRef.current) {
             const px = (mx + 0.5) * cw;
             const py = (my + 0.5) * ch;
+            // Cursor-following falling sunset rays
+            const sunX = cw * 0.84 + mx * 110;
+            const sunY = -40 + my * 40;
+            const rayOffsets = [-0.48, -0.26, -0.06, 0.16, 0.36];
+            for (let i = 0; i < rayOffsets.length; i++) {
+              const spread = rayOffsets[i] + mx * 0.22;
+              const targetX = sunX + spread * cw * 0.72;
+              const width = 90 + (i % 2) * 55;
+              const grad = ctx.createLinearGradient(sunX, 0, targetX, ch);
+              grad.addColorStop(0, "rgba(255, 214, 150, 0.26)");
+              grad.addColorStop(0.55, "rgba(255, 183, 130, 0.10)");
+              grad.addColorStop(1, "rgba(255, 183, 130, 0)");
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.moveTo(sunX - 18, sunY);
+              ctx.lineTo(sunX + 18, sunY);
+              ctx.lineTo(targetX + width, ch);
+              ctx.lineTo(targetX - width, ch);
+              ctx.closePath();
+              ctx.fill();
+            }
+
             for (const m of DAY_MOTES) {
               const bx = (((m.x / 100) * cw + t * m.speedX) % (cw + 40)) - 20;
               const by = ((((m.y / 100) * ch + t * m.speedY) % (ch + 40)) + ch + 40) % (ch + 40) - 20;
@@ -243,8 +265,8 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
   }, []);
 
   const cloudFill = isDark ? "url(#nightCloudBody)" : "url(#dayCloudBody)";
-  const accentWarm = isDark ? "#35496e" : "#fff4df";
-  const accentSoft = isDark ? "#253654" : "#e9f2f8";
+  const accentWarm = isDark ? "#35496e" : "#ffe6cc";
+  const accentSoft = isDark ? "#253654" : "#f7dedb";
 
   return (
     <div
@@ -255,9 +277,9 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       <svg width="0" height="0" style={{ position: "absolute" }}>
         <defs>
           <radialGradient id="dayCloudBody" cx=".55" cy=".3" r=".75">
-            <stop offset="0" stopColor="#fff8ec" />
-            <stop offset=".45" stopColor="#f3f1ee" />
-            <stop offset="1" stopColor="#9fb7cc" />
+            <stop offset="0" stopColor="#fff7eb" />
+            <stop offset=".48" stopColor="#fde3d3" />
+            <stop offset="1" stopColor="#c7bad6" />
           </radialGradient>
           <radialGradient id="nightCloudBody" cx=".55" cy=".25" r=".78">
             <stop offset="0" stopColor="#435a85" />
@@ -287,14 +309,14 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
           >
             <defs>
               <linearGradient id="sunBeamGrad" x1="85%" y1="0%" x2="25%" y2="85%">
-                <stop offset="0%" stopColor="#fff7d6" stopOpacity="0.52" />
-                <stop offset="55%" stopColor="#c8f1ff" stopOpacity="0.16" />
-                <stop offset="100%" stopColor="#f7f9ff" stopOpacity="0" />
+                <stop offset="0%" stopColor="#ffd79a" stopOpacity="0.48" />
+                <stop offset="55%" stopColor="#fdbba2" stopOpacity="0.18" />
+                <stop offset="100%" stopColor="#fff1df" stopOpacity="0" />
               </linearGradient>
             </defs>
             <polygon points="1480,-40 1640,-40 960,920 620,920" fill="url(#sunBeamGrad)" />
             <polygon points="1240,-40 1390,-40 480,920 260,920" fill="url(#sunBeamGrad)" opacity="0.65" />
-            <circle cx="1440" cy="70" r="140" fill="#fff4d1" opacity="0.55" />
+            <circle cx="1440" cy="70" r="145" fill="#ffd9a0" opacity="0.58" />
           </svg>
 
           {[
@@ -432,7 +454,7 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
         style={{
           background: isDark
             ? "radial-gradient(circle, rgba(251, 207, 125, 0.16), rgba(165, 180, 252, 0.08) 55%, transparent 75%)"
-            : "radial-gradient(circle, rgba(255, 240, 200, 0.55), rgba(124, 221, 255, 0.25) 55%, transparent 75%)",
+            : "radial-gradient(circle, rgba(255, 196, 120, 0.58), rgba(253, 164, 175, 0.25) 55%, transparent 75%)",
         }}
       />
 
