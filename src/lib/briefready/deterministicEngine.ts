@@ -20,6 +20,10 @@ const FEATURE_PATTERNS: Array<{ pattern: RegExp; category: RequirementCategory; 
   { pattern: /\bemail\s+notifications?\b/i, category: "feature", title: "Email Notifications" },
 ];
 
+const DOMAIN_PATTERN = /\bfor\s+(?:a|an|our|the)\s+([a-z0-9][a-z0-9\s-]{2,35}?)(?=\s+(?:so|that|with|which|to|and|,|\.|$))/i;
+const SERVICES_LIST_PATTERN = /\b(?:services?\s+offered(?:\s+like)?|such\s+as|including)\s+([a-z0-9,\s/-]{4,90}?)(?=\s*(?:\.|!|\?|$|\betc\b))/i;
+const OWN_PAGE_PATTERN = /\b(?:all\s+these\s+features|each\s+(?:service|feature)|services?)\s+should\s+have\s+their\s+own\s+page\b|\bown\s+page\b/i;
+
 const DATE_PATTERN =
   /\b(?:by\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+\w+|end\s+of\s+\w+|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})|\d+\s*(?:days?|weeks?|months?))\b/i;
 
@@ -27,10 +31,6 @@ const BUDGET_PATTERN = /(?:[$₹€£]\s?\d[\d,]*(?:k)?|\bbudget\s+(?:is|of)\s+[
 
 export function runDeterministicAudit(rawText: string): AuditResult {
   const candidates: BriefItem[] = [];
-  const clauses = rawText
-    .split(/[\n.!?;]+/)
-    .map((s) => s.trim())
-    .filter(Boolean);
 
   // 1. Extract explicit features & deliverables with verbatim phrase quotes
   const seenTitles = new Set<string>();
@@ -51,7 +51,52 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     }
   }
 
-  // 2. Extract explicit concrete dates
+  // 2. Extract business/domain context (e.g. "for a marketing agency")
+  const domainMatch = DOMAIN_PATTERN.exec(rawText);
+  if (domainMatch) {
+    candidates.push({
+      id: `ext-domain-${candidates.length + 1}`,
+      category: "constraint",
+      status: "confirmed",
+      title: `Target Domain: ${domainMatch[1].trim()}`,
+      detail: `Business context stated: "${domainMatch[0].trim()}"`,
+      exactQuote: domainMatch[0].trim(),
+      source: "explicit",
+      checked: true,
+    });
+  }
+
+  // 3. Extract enumerated services / deliverables list (e.g. "services offered like print tv radio magazine digital ott")
+  const servicesMatch = SERVICES_LIST_PATTERN.exec(rawText);
+  if (servicesMatch) {
+    candidates.push({
+      id: `ext-services-${candidates.length + 1}`,
+      category: "feature",
+      status: "confirmed",
+      title: "Service Showcase List",
+      detail: `Named services/items: "${servicesMatch[1].trim()}"`,
+      exactQuote: servicesMatch[0].trim(),
+      source: "explicit",
+      checked: true,
+    });
+  }
+
+  // 4. Extract dedicated sub-page requirement (e.g. "should have their own page")
+  const ownPageMatch = OWN_PAGE_PATTERN.exec(rawText);
+  if (ownPageMatch) {
+    candidates.push({
+      id: `ext-ownpage-${candidates.length + 1}`,
+      category: "deliverable",
+      status: "confirmed",
+      title: "Dedicated Page Per Service / Feature",
+      detail: `Individual sub-pages requested: "${ownPageMatch[0].trim()}"`,
+      exactQuote: ownPageMatch[0].trim(),
+      source: "explicit",
+      checked: true,
+    });
+  }
+
+  // 5. Extract explicit concrete dates
   const dateMatch = DATE_PATTERN.exec(rawText);
   if (dateMatch) {
     candidates.push({
@@ -66,7 +111,7 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 3. Extract explicit budget
+  // 6. Extract explicit budget
   const budgetMatch = BUDGET_PATTERN.exec(rawText);
   if (budgetMatch) {
     candidates.push({
@@ -81,7 +126,7 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     });
   }
 
-  // 4. Add standalone unclear items for vague/temporal lexicon hits not already captured
+  // 7. Add standalone unclear items for vague/temporal/hedging lexicon hits
   const lexiconHits = scanLexicon(rawText);
   for (const hit of lexiconHits) {
     const alreadyCovered = candidates.some((c) => {
@@ -103,14 +148,14 @@ export function runDeterministicAudit(rawText: string): AuditResult {
     }
   }
 
-  // 5. Run Zero-Hallucination Span Gate
+  // 8. Run Zero-Hallucination Span Gate
   const verifiedItems = verifyAndEnforceItems(rawText, candidates);
 
-  // 6. Expand core missing dimensions & implied hidden dependencies
+  // 9. Expand core missing dimensions & implied hidden dependencies
   const { extraItems, extraQuestions } = expandDependenciesAndGaps(rawText, verifiedItems);
   const allItems = [...verifiedItems, ...extraItems];
 
-  // 7. Build questions for Unclear items + Merge with Gap/Dependency questions
+  // 10. Build questions for Unclear items + Merge with Gap/Dependency questions
   const questions: ClientQuestion[] = [];
   for (const item of verifiedItems) {
     if (item.status === "unclear") {
@@ -119,13 +164,13 @@ export function runDeterministicAudit(rawText: string): AuditResult {
       );
       questions.push({
         id: `q-unc-${questions.length + 1}`,
-        priority: hit?.entry.kind === "temporal" ? 1 : 2,
+        priority: hit?.entry.kind === "temporal" || hit?.entry.term === "etc" ? 1 : 2,
         topic: item.title,
         question: hit
           ? `You mentioned "${hit.exactQuote}" — ${hit.entry.clarificationHint}`
           : `Could you clarify what "${item.exactQuote}" means for v1?`,
         options:
-          hit?.entry.kind === "hedge"
+          hit?.entry.kind === "hedge" && hit.entry.term !== "etc"
             ? ["A) Include in v1 scope", "B) Defer to Phase 2 after launch"]
             : [],
         linkedItemId: item.id,
@@ -135,7 +180,7 @@ export function runDeterministicAudit(rawText: string): AuditResult {
 
   const combinedQuestions = [...questions, ...extraQuestions]
     .sort((a, b) => a.priority - b.priority)
-    .slice(0, 7);
+    .slice(0, 8);
 
   return {
     rawText,

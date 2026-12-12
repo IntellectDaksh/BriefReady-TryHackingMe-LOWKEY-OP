@@ -84,4 +84,22 @@ import type { BriefItem } from "../src/lib/briefready/types";
   assert.ok(updated.summary.confirmedCount > audit.summary.confirmedCount);
 }
 
+// 5. Real-world designer/marketing-agency brief regression test
+{
+  const raw =
+    "Hi, I need a website which has a very new age techy graphic which is basically for a marketing agency so a user should be able to see the different services offered like print tv radio magazine digital ott etc. all these features should have their own page with their relative graphics. Make it user friendly and fun and immersive for the user";
+  const audit = runDeterministicAudit(raw);
+  const titles = audit.items.map((i) => i.title.toLowerCase());
+
+  assert.ok(titles.some((t) => t.includes("marketing agency")), "Should extract target domain");
+  assert.ok(titles.some((t) => t.includes("service showcase")), "Should extract service list");
+  assert.ok(titles.some((t) => t.includes("dedicated page")), "Should extract dedicated page per service");
+  assert.ok(titles.some((t) => t.includes("new age")), "Should flag 'new age'");
+  assert.ok(titles.some((t) => t.includes("techy")), "Should flag 'techy'");
+  assert.ok(titles.some((t) => t.includes("immersive")), "Should flag 'immersive'");
+  assert.ok(titles.some((t) => t.includes("user friendly")), "Should flag 'user friendly'");
+  assert.ok(titles.some((t) => t.includes("custom graphics")), "Should surface custom graphics dependency");
+  assert.ok(titles.some((t) => t.includes("shared template")), "Should surface template vs bespoke page layout dependency");
+}
+
 console.log("All BriefReady unit & integration tests passed!");

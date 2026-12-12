@@ -220,7 +220,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
                 isSelected ? "bg-[#eef6fc]" : "hover:bg-white/80"
               }`}
             >
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">
                 <div className="flex items-start gap-2.5 flex-1 min-w-0">
                   <input
                     type="checkbox"
@@ -284,7 +284,7 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0">
+                <div className="flex items-center justify-end gap-1.5 shrink-0 pl-6 sm:pl-0">
                   <select
                     aria-label={`Status for ${item.title}`}
                     value={item.status}

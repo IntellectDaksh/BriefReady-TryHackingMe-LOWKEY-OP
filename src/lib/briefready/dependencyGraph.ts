@@ -44,6 +44,52 @@ const DEPENDENCY_RULES: DependencyRule[] = [
     ],
   },
   {
+    trigger: /\b(graphic(?:s)?|illustration(?:s)?|visual(?:s)?|3d|lottie|immersive|fun|new\s+age|techy)\b/i,
+    triggerLabel: "Custom Visuals & Motion",
+    impliedItems: [
+      {
+        category: "responsibility",
+        title: "Custom Graphics & Illustration Source",
+        detail: "To be confirmed — bespoke illustrations/3D graphics vs. curated stock/icon assets.",
+        question: "Who creates or supplies the custom graphics for each page?",
+        options: [
+          "A) Client provides existing brand graphics / illustrations",
+          "B) Designer uses curated stock/icon library (included in base scope)",
+          "C) Designer creates bespoke illustrations / 3D assets (scoped separately)",
+        ],
+        priority: 1,
+      },
+      {
+        category: "constraint",
+        title: "Motion & Animation Complexity Tier",
+        detail: "To be confirmed — subtle CSS transitions vs. scroll-triggered/WebGL animations.",
+        question: "What level of animation/interactivity do you expect?",
+        options: [
+          "A) Clean hover & page transitions (fast load, standard scope)",
+          "B) Custom scroll animations / Lottie / WebGL (adds dev & QA time)",
+        ],
+        priority: 2,
+      },
+    ],
+  },
+  {
+    trigger: /\b(own\s+page|separate\s+page|services?\s+offered|multiple\s+pages)\b/i,
+    triggerLabel: "Multi-Page Service Architecture",
+    impliedItems: [
+      {
+        category: "deliverable",
+        title: "Shared Template vs. Bespoke Page Layouts",
+        detail: "To be confirmed — whether each service page shares 1 reusable layout or needs unique custom layouts.",
+        question: "Should all service pages share one reusable layout template, or does each need a unique custom design?",
+        options: [
+          "A) 1 shared layout template populated with each service's copy & graphic",
+          "B) Unique custom layout per service page (multiplies design & dev effort)",
+        ],
+        priority: 1,
+      },
+    ],
+  },
+  {
     trigger: /\b(login|auth|sign\s*in|account|dashboard|portal|member|profile)\b/i,
     triggerLabel: "User Accounts / Portal",
     impliedItems: [
@@ -110,54 +156,65 @@ const CORE_DIMENSIONS: CoreDimensionCheck[] = [
   {
     id: "core-pages",
     category: "deliverable",
-    title: "Exact Page / Screen Count",
-    coveredBy: (items, raw) =>
-      /\b\d+\s*(pages?|screens?|sections?|views?)\b/i.test(raw) ||
-      items.some((i) => i.status === "confirmed" && i.category === "deliverable" && /\b(page|screen|home|about|contact|menu)\b/i.test(i.detail)),
-    question: "How many pages or screens are needed in v1?",
+    title: "Exact Page / Sitemap List",
+    coveredBy: (_items, raw) =>
+      /\b\d+\s*(pages?|screens?|sections?|views?)\b/i.test(raw) && !/\betc\b/i.test(raw),
+    question: "What is the exact, final list of pages needed in v1 (e.g., Home, About, Contact, plus named service pages)?",
     options: [
       "A) Single landing page (1–5 sections)",
-      "B) Standard 4–5 page site (Home, About, Services, Contact, etc.)",
-      "C) Custom list (please name exact pages)",
+      "B) Core pages + fixed list of service pages (please list all—no 'etc.')",
     ],
     priority: 1,
   },
   {
     id: "core-content",
     category: "responsibility",
-    title: "Copywriting, Photos & Brand Assets Owner",
+    title: "Copywriting, Brand Kit & Assets Owner",
     coveredBy: (_items, raw) =>
       /\b(we will provide|i will send|copywriting|our photos|we have copy|assets ready|brand guidelines)\b/i.test(raw),
-    question: "Who will provide the text copy, images, and logo?",
+    question: "Who provides the brand kit (logo, colors, fonts), written copy, and images?",
     options: [
-      "A) Client provides all final text, logo, and photos",
-      "B) Builder uses placeholder/stock content for v1",
-      "C) Copywriting/design sourcing needed as add-on",
+      "A) Client provides final brand kit, copy, and assets before design starts",
+      "B) Designer/builder creates with placeholder copy for v1",
+      "C) Copywriting & brand design needed as add-on",
     ],
     priority: 1,
   },
   {
     id: "core-deadline",
     category: "date",
-    title: "Target Launch Date / Deadline",
+    title: "Target Launch Date / Milestone Schedule",
     coveredBy: (items) => items.some((i) => i.status === "confirmed" && i.category === "date"),
-    question: "What is your target launch date?",
+    question: "What is your target launch date and review turnaround?",
     options: [
       "A) Flexible — within 2–3 weeks",
-      "B) Specific hard date (please share date)",
+      "B) Specific hard date (please share calendar date)",
+    ],
+    priority: 1,
+  },
+  {
+    id: "core-platform",
+    category: "constraint",
+    title: "Deliverable Format & Platform (Figma vs. Live Site)",
+    coveredBy: (_items, raw) =>
+      /\b(figma|webflow|framer|wordpress|shopify|next\.?js|react|html|live site|deployed)\b/i.test(raw),
+    question: "What is the expected final handoff (Figma design only, or live built website on Webflow/Next.js/etc.)?",
+    options: [
+      "A) Figma design files only",
+      "B) Design + live deployed website (specify platform/hosting)",
     ],
     priority: 1,
   },
   {
     id: "core-done",
     category: "constraint",
-    title: "Definition of Done & Hosting Handoff",
+    title: "Definition of Done, Devices & Revision Limits",
     coveredBy: (_items, raw) =>
-      /\b(definition of done|acceptance|deploy to|vercel|netlify|host on|domain)\b/i.test(raw),
-    question: "What defines 'done' at handoff (hosting, domain, revisions)?",
+      /\b(definition of done|acceptance|revisions?|breakpoints?|mobile and desktop)\b/i.test(raw),
+    question: "What defines 'done' at handoff (mobile + desktop breakpoints, revision rounds, hosting)?",
     options: [
-      "A) Deployed live on your domain + 2 revision rounds",
-      "B) Code/design handoff only (you handle hosting)",
+      "A) Desktop + mobile responsive + 2 revision rounds + live deploy",
+      "B) Custom acceptance criteria (please specify)",
     ],
     priority: 2,
   },
@@ -171,7 +228,7 @@ export function expandDependenciesAndGaps(
   const extraQuestions: ClientQuestion[] = [];
   let qCounter = 1;
 
-  // 1. Check 4 core brief dimensions
+  // 1. Check core brief & design dimensions
   for (const dim of CORE_DIMENSIONS) {
     if (!dim.coveredBy(existingItems, rawText)) {
       const itemId = `gap-${dim.id}`;
@@ -195,7 +252,7 @@ export function expandDependenciesAndGaps(
     }
   }
 
-  // 2. Expand implied technical dependencies from detected features
+  // 2. Expand implied technical & design dependencies from detected features
   for (const rule of DEPENDENCY_RULES) {
     if (rule.trigger.test(rawText)) {
       for (const imp of rule.impliedItems) {

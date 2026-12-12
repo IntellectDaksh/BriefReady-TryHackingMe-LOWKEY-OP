@@ -21,8 +21,16 @@ const RESOLUTION_RULES: Array<{
     replySignal: /\b(monday|tuesday|wednesday|thursday|friday|\d{1,2}[/-]\d{1,2}|next\s+week|\d+\s*(?:days?|weeks?)|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2})\b/i,
   },
   {
-    itemMatch: /done|hosting|domain/i,
-    replySignal: /\b(vercel|netlify|domain|our\s*hosting|revisions?|handoff)\b/i,
+    itemMatch: /done|hosting|domain|platform|figma/i,
+    replySignal: /\b(vercel|netlify|domain|our\s*hosting|revisions?|handoff|figma|webflow|framer|wordpress|next\.?js)\b/i,
+  },
+  {
+    itemMatch: /graphics|illustration|motion|animation/i,
+    replySignal: /\b(stock|custom|bespoke|subtle|lottie|webgl|we(?:'ll| will)\s*provide|icon\s*pack)\b/i,
+  },
+  {
+    itemMatch: /template|layout/i,
+    replySignal: /\b(shared\s*template|reusable|unique\s*layout|custom\s*layout|one\s*template)\b/i,
   },
   {
     itemMatch: /loyalty/i,
