@@ -142,6 +142,7 @@ export function runDeterministicAudit(rawText: string): AuditResult {
         detail: hit.entry.riskReason,
         exactQuote: hit.exactQuote,
         riskReason: hit.entry.riskReason,
+        needToKnow: hit.entry.clarificationHint,
         source: "explicit",
         checked: false,
       });

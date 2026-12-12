@@ -100,6 +100,10 @@ import type { BriefItem } from "../src/lib/briefready/types";
   assert.ok(titles.some((t) => t.includes("user friendly")), "Should flag 'user friendly'");
   assert.ok(titles.some((t) => t.includes("custom graphics")), "Should surface custom graphics dependency");
   assert.ok(titles.some((t) => t.includes("shared template")), "Should surface template vs bespoke page layout dependency");
+  assert.ok(
+    audit.items.filter((i) => i.status !== "confirmed").every((i) => Boolean(i.needToKnow)),
+    "Every Unclear and To be confirmed item must tell the user what they need to know"
+  );
 }
 
 console.log("All BriefReady unit & integration tests passed!");

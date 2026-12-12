@@ -13,6 +13,7 @@ const GeminiResponseSchema = z.object({
       detail: z.string().min(2),
       exactQuote: z.string().optional(),
       riskReason: z.string().optional(),
+      needToKnow: z.string().optional(),
     })
   ),
   questions: z.array(
@@ -80,6 +81,7 @@ ${rawText}
       detail: it.detail,
       exactQuote: it.exactQuote,
       riskReason: it.riskReason,
+      needToKnow: it.needToKnow,
       source: "explicit",
       checked: it.status === "confirmed",
     }));

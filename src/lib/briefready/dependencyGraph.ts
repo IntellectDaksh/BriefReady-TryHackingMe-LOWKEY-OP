@@ -238,6 +238,7 @@ export function expandDependenciesAndGaps(
         status: "missing",
         title: dim.title,
         detail: "To be confirmed — not settled in the original request.",
+        needToKnow: dim.question,
         source: "explicit",
         checked: false,
       });
@@ -267,6 +268,7 @@ export function expandDependenciesAndGaps(
             status: "missing",
             title: `${imp.title} (Implied by ${rule.triggerLabel})`,
             detail: imp.detail,
+            needToKnow: imp.question,
             source: "dependency_graph",
             checked: false,
           });

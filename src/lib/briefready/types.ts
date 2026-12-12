@@ -16,6 +16,7 @@ export interface BriefItem {
   exactQuote?: string;
   span?: [number, number];
   riskReason?: string;
+  needToKnow?: string;
   source: "explicit" | "dependency_graph" | "reply_diff";
   checked: boolean;
 }

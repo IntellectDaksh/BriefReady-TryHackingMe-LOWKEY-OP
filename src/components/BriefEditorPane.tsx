@@ -133,8 +133,8 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
             .map(
               (i) =>
                 `- [${i.checked ? "x" : " "}] **${i.title}** (${i.category}): ${i.detail}${
-                  i.exactQuote ? ` — Quote: "${i.exactQuote}"` : ""
-                }`
+                  i.needToKnow && i.status !== "confirmed" ? ` | Need to know: ${i.needToKnow}` : ""
+                }${i.exactQuote ? ` — Quote: "${i.exactQuote}"` : ""}`
             )
             .join("\n") +
           "\n";
@@ -267,6 +267,13 @@ export function BriefEditorPane({ audit, onChangeAudit, activeItemId, onSelectIt
                       onChange={(e) => updateItem(item.id, { detail: e.target.value })}
                       className="w-full text-xs text-[#3d5163] bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none py-0.5"
                     />
+
+                    {item.status !== "confirmed" && item.needToKnow && (
+                      <p className="mt-1 text-xs text-[#091520] bg-[#f8fbff] border border-[rgba(28,55,73,0.1)] rounded-md px-2 py-1">
+                        <span className="font-semibold text-[#3d5163]">Need to know: </span>
+                        {item.needToKnow}
+                      </p>
+                    )}
 
                     {item.exactQuote && (
                       <button
