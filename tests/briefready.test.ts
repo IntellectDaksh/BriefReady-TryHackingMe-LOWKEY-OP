@@ -3,6 +3,7 @@ import { runDeterministicAudit } from "../src/lib/briefready/deterministicEngine
 import { scanLexicon } from "../src/lib/briefready/lexicon";
 import { mergeClientReply } from "../src/lib/briefready/replyDiff";
 import {
+  applyInlineBracketLock,
   locateExactSpan,
   validateInlineAnswer,
   verifyAndEnforceItems,
@@ -146,6 +147,7 @@ import type { BriefItem } from "../src/lib/briefready/types";
     checked: false,
   };
   assert.equal(validateInlineAnswer(styleItem, "make it sleek and modern").ok, false);
+  assert.equal(validateInlineAnswer(styleItem, "ghgh").ok, false, "Should reject keyboard mash");
   assert.equal(validateInlineAnswer(styleItem, "ok").ok, false);
   assert.equal(validateInlineAnswer(styleItem, "Dark mode like linear.app with #4bc7f4 accent").ok, true);
 
@@ -160,6 +162,18 @@ import type { BriefItem } from "../src/lib/briefready/types";
   };
   assert.equal(validateInlineAnswer(dateItem, "whenever ready").ok, false);
   assert.equal(validateInlineAnswer(dateItem, "May 20").ok, true);
+
+  // 8. Inline bracket insertion updates rawText in-place and shifts downstream spans
+  const baseAudit = runDeterministicAudit("Build a new age website with online ordering.");
+  const newAgeItem = baseAudit.items.find((i) => i.exactQuote === "new age")!;
+  const locked = applyInlineBracketLock(baseAudit, newAgeItem, "dark glass UI like linear.app");
+  assert.ok(locked.rawText.includes("new age [dark glass UI like linear.app] website"));
+  const orderingItem = locked.items.find((i) => i.title === "Online Ordering")!;
+  assert.equal(
+    locked.rawText.slice(orderingItem.span![0], orderingItem.span![1]),
+    "online ordering",
+    "Downstream spans must shift cleanly after inline bracket insertion"
+  );
 }
 
 console.log("All BriefReady unit & integration tests passed!");

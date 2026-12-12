@@ -1,5 +1,5 @@
 import { scanLexicon } from "./lexicon";
-import type { BriefItem } from "./types";
+import type { AuditResult, BriefItem } from "./types";
 
 /**
  * Locates a quote verbatim inside rawText (exact -> case-insensitive -> normalized whitespace).
@@ -130,6 +130,18 @@ export function validateInlineAnswer(
     };
   }
 
+  // Reject obvious keyboard mash / repeated characters (e.g. "aaaa", "ghgh")
+  const alphaOnly = answer.replace(/[^a-z]/gi, "");
+  if (
+    /^(.)\1{2,}$/i.test(alphaOnly) ||
+    (alphaOnly.length >= 4 && !/[aeiouy]/i.test(alphaOnly) && !/\d/.test(answer))
+  ) {
+    return {
+      ok: false,
+      reason: "Enter a readable specification (e.g., '5 pages', 'May 20', or 'Figma + Webflow').",
+    };
+  }
+
   const hits = scanLexicon(answer);
   if (hits.length > 0) {
     const first = hits[0];
@@ -152,4 +164,76 @@ export function validateInlineAnswer(
   }
 
   return { ok: true };
+}
+
+/**
+ * Inserts the verified answer inline in brackets right beside the original span
+ * (e.g. `new age [dark glass UI]`), shifting all downstream spans cleanly.
+ * For missing items without a source span, appends `[Title: answer]`.
+ */
+export function applyInlineBracketLock(
+  audit: AuditResult,
+  targetItem: BriefItem,
+  answer: string
+): AuditResult {
+  let nextRawText = audit.rawText;
+  let newSpan: [number, number];
+  let insertAt = audit.rawText.length;
+  let delta = 0;
+
+  if (targetItem.span) {
+    const [, end] = targetItem.span;
+    const insertion = ` [${answer}]`;
+    insertAt = end;
+    delta = insertion.length;
+    nextRawText = audit.rawText.slice(0, end) + insertion + audit.rawText.slice(end);
+    // Highlight the bracketed answer itself
+    newSpan = [end + 2, end + 2 + answer.length];
+  } else {
+    const prefix = nextRawText.trimEnd().length > 0 ? `\n[${targetItem.title}: ` : `[${targetItem.title}: `;
+    const base = nextRawText.trimEnd();
+    nextRawText = `${base}${prefix}${answer}]`;
+    const ansStart = base.length + prefix.length;
+    newSpan = [ansStart, ansStart + answer.length];
+  }
+
+  const nextItems: BriefItem[] = audit.items.map((it) => {
+    if (it.id === targetItem.id) {
+      return {
+        ...it,
+        status: "confirmed",
+        detail: answer,
+        exactQuote: answer,
+        span: newSpan,
+        riskReason: undefined,
+        needToKnow: undefined,
+        source: "user_filled",
+        checked: true,
+      };
+    }
+
+    if (targetItem.span && it.span && it.span[0] >= insertAt) {
+      return {
+        ...it,
+        span: [it.span[0] + delta, it.span[1] + delta],
+      };
+    }
+
+    return it;
+  });
+
+  const nextQuestions = audit.questions.filter((q) => q.linkedItemId !== targetItem.id);
+
+  return {
+    ...audit,
+    rawText: nextRawText,
+    items: nextItems,
+    questions: nextQuestions,
+    summary: {
+      confirmedCount: nextItems.filter((i) => i.status === "confirmed").length,
+      unclearCount: nextItems.filter((i) => i.status === "unclear").length,
+      missingCount: nextItems.filter((i) => i.status === "missing").length,
+      impliedDependencyCount: nextItems.filter((i) => i.source === "dependency_graph").length,
+    },
+  };
 }

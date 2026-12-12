@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
-import { validateInlineAnswer } from "@/lib/briefready/spanVerifier";
+import { applyInlineBracketLock, validateInlineAnswer } from "@/lib/briefready/spanVerifier";
 import {
   DISCIPLINE_LABELS,
   type AuditResult,
@@ -131,37 +131,9 @@ export function BriefEditorPane({
       return copy;
     });
 
-    const addendumPrefix = `\n[Confirmed — ${item.title}]: `;
-    const nextRawText = `${audit.rawText.trimEnd()}${addendumPrefix}${answer}`;
-    const start = nextRawText.length - answer.length;
-    const end = nextRawText.length;
-
-    const nextItems = audit.items.map((it) =>
-      it.id === item.id
-        ? {
-            ...it,
-            status: "confirmed" as const,
-            detail: `Confirmed specification: ${answer}`,
-            exactQuote: answer,
-            span: [start, end] as [number, number],
-            riskReason: undefined,
-            needToKnow: undefined,
-            source: "user_filled" as const,
-            checked: true,
-          }
-        : it
-    );
-
-    const nextQuestions = audit.questions.filter((q) => q.linkedItemId !== item.id);
-
-    onSyncRawText(nextRawText);
-    onChangeAudit({
-      ...audit,
-      rawText: nextRawText,
-      items: nextItems,
-      questions: nextQuestions,
-      summary: recalcSummary(nextItems),
-    });
+    const nextAudit = applyInlineBracketLock(audit, item, answer);
+    onSyncRawText(nextAudit.rawText);
+    onChangeAudit(nextAudit);
 
     setInlineAnswers((prev) => {
       const copy = { ...prev };
