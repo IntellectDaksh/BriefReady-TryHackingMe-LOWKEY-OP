@@ -298,14 +298,14 @@ export function BriefEditorPane({
                     </span>
                   )}
                 </div>
-                <input
-                  type="text"
+                <textarea
+                  rows={2}
                   aria-label={field.label}
                   value={currentVal}
                   onChange={(e) =>
                     setBriefFieldOverrides((prev) => ({ ...prev, [field.key]: e.target.value }))
                   }
-                  className={`w-full text-xs bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none ${
+                  className={`w-full resize-none text-xs leading-snug bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none ${
                     isUnresolved ? "text-[#c92a35] font-medium" : "text-[#091520]"
                   }`}
                 />

@@ -190,25 +190,14 @@ html.dark .border-\[\#0f9a6e\]\/25,
 html.dark .border-\[\#0f9a6e\] { border-color: rgba(52, 211, 153, 0.35) !important; }
 
 html.dark .bg-white,
-html.dark .bg-white\/85,
-html.dark .bg-white\/80,
-html.dark .bg-white\/65,
-html.dark .bg-white\/60,
-html.dark .bg-white\/55,
-html.dark .bg-white\/50,
-html.dark .bg-white\/45,
-html.dark .bg-white\/40 {
-  background-color: rgba(15, 23, 42, 0.68) !important;
+html.dark [class*="bg-white/"] {
+  background-color: rgba(15, 23, 42, 0.72) !important;
 }
 
-html.dark .bg-\[\#eef6fc\],
-html.dark .bg-\[\#eef6fc\]\/90,
-html.dark .bg-\[\#eef6fc\]\/70,
-html.dark .bg-\[\#eef3fa\],
-html.dark .bg-\[\#f8fbff\],
-html.dark .bg-\[\#f1f6fb\],
-html.dark .bg-\[\#f7f9ff\]\/75,
-html.dark .bg-\[\#f7f9ff\]\/70 {
+html.dark [class*="bg-[#eef"],
+html.dark [class*="bg-[#f1f"],
+html.dark [class*="bg-[#f7f"],
+html.dark [class*="bg-[#f8f"] {
   background-color: rgba(30, 41, 59, 0.78) !important;
 }
 
