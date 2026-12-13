@@ -140,12 +140,25 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       t = r() * 1000,
       visible = true;
 
+    const syncCanvasSize = () => {
+      const c = canvasRef.current;
+      if (!c) return;
+      if (c.width !== window.innerWidth) c.width = window.innerWidth;
+      if (c.height !== window.innerHeight) c.height = window.innerHeight;
+    };
+    syncCanvasSize();
+    window.addEventListener("resize", syncCanvasSize, { passive: true });
+
     const frame = (now: number) => {
+      if (last && now - last < 32) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
       last = now;
       t += dt;
-      mx += (tx - mx) * 0.05;
-      my += (ty - my) * 0.05;
+      mx += (tx - mx) * 0.08;
+      my += (ty - my) * 0.08;
       const W = host.clientWidth || window.innerWidth;
 
       CLOUDS.forEach((c, i) => {
@@ -162,10 +175,10 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
         else if (left + s.x + cw < 0) s.x += W + cw;
         const y = 6 * c.depth * Math.sin(t * s.p[2] + s.ph[2]);
         const sc = 1 + 0.025 * Math.sin(t * s.p[3] + s.ph[3]);
-        el.style.transform = `translate3d(${(s.x + mx * 22 * c.depth).toFixed(2)}px,${(
+        el.style.transform = `translate3d(${(s.x + mx * 22 * c.depth).toFixed(1)}px,${(
           y +
           my * 12 * c.depth
-        ).toFixed(2)}px,0) scale(${sc.toFixed(4)})`;
+        ).toFixed(1)}px,0) scale(${sc.toFixed(3)})`;
       });
       if (glowRef.current) {
         glowRef.current.style.transform = `translate3d(${(mx * 90).toFixed(1)}px,${(my * 60).toFixed(1)}px,0)`;
@@ -177,22 +190,24 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       if (canvas) {
         const ctx = canvas.getContext("2d");
         if (ctx) {
-          const cw = (canvas.width = window.innerWidth);
-          const ch = (canvas.height = window.innerHeight);
+          const cw = canvas.width;
+          const ch = canvas.height;
           ctx.clearRect(0, 0, cw, ch);
           if (isDarkRef.current && finePointer) {
             const px = (mx + 0.5) * cw;
             const py = (my + 0.5) * ch;
-            const near = STARS.map((s) => ({ x: (s.x / 100) * cw, y: (s.y / 100) * ch }))
-              .filter((p) => Math.hypot(p.x - px, p.y - py) < 130);
             ctx.strokeStyle = "rgba(251, 207, 125, 0.22)";
             ctx.lineWidth = 0.85;
-            for (let i = 0; i < near.length; i++) {
-              ctx.beginPath();
-              ctx.moveTo(px, py);
-              ctx.lineTo(near[i].x, near[i].y);
-              ctx.stroke();
+            ctx.beginPath();
+            for (let i = 0; i < STARS.length; i++) {
+              const sx = (STARS[i].x / 100) * cw;
+              const sy = (STARS[i].y / 100) * ch;
+              if (Math.hypot(sx - px, sy - py) < 130) {
+                ctx.moveTo(px, py);
+                ctx.lineTo(sx, sy);
+              }
             }
+            ctx.stroke();
           } else if (!isDarkRef.current) {
             const px = (mx + 0.5) * cw;
             const py = (my + 0.5) * ch;
@@ -283,6 +298,7 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       cancelAnimationFrame(raf);
       io.disconnect();
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("resize", syncCanvasSize);
       document.removeEventListener("visibilitychange", run);
     };
   }, []);
@@ -310,17 +326,17 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
             <stop offset="1" stopColor="#121d33" />
           </radialGradient>
           <filter id="paint" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="7" />
+            <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="7" />
             <feDisplacementMap in="SourceGraphic" scale="70" />
-            <feGaussianBlur stdDeviation="3" />
+            <feGaussianBlur stdDeviation="2.5" />
           </filter>
           <filter id="paintSoft" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="3" seed="3" />
+            <feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="3" />
             <feDisplacementMap in="SourceGraphic" scale="45" />
-            <feGaussianBlur stdDeviation="6" />
+            <feGaussianBlur stdDeviation="4.5" />
           </filter>
           <filter id="grassTexture" x="-10%" y="-20%" width="120%" height="140%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.06 0.18" numOctaves="3" seed="11" />
+            <feTurbulence type="fractalNoise" baseFrequency="0.06 0.18" numOctaves="2" seed="11" />
             <feDisplacementMap in="SourceGraphic" scale="16" />
           </filter>
           <linearGradient id="sunlitHillBack" x1="0%" y1="0%" x2="100%" y2="100%">

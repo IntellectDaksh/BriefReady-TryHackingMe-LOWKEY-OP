@@ -295,7 +295,7 @@ export default function HomePage() {
         <SkyBackdrop isDark={isDark} />
 
         <header
-          className={`sticky top-0 z-20 border-b backdrop-blur-xl transition-colors ${
+          className={`sticky top-0 z-20 border-b backdrop-blur-md transition-colors ${
             isDark
               ? "border-white/10 bg-[#070d16]/75"
               : "border-[rgba(28,55,73,0.12)] bg-white/75"
