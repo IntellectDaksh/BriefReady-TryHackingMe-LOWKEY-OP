@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { estimateEffort } from "@/lib/briefready/effortEstimator";
+import { buildQuoteAndMilestones } from "@/lib/briefready/scopeShield";
 import type { AuditResult, RequirementCategory } from "@/lib/briefready/types";
 
 interface Props {
@@ -38,6 +40,8 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
     .filter((i) => i.status !== "confirmed")
     .slice(0, 4);
   const effort = estimateEffort(audit);
+  const [hourlyRate, setHourlyRate] = useState(50);
+  const quote = buildQuoteAndMilestones(effort.totalMultiplier, 12, hourlyRate);
 
   return (
     <div className="flex flex-col gap-4">
@@ -187,6 +191,35 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
             ))}
           </div>
         )}
+
+        {/* Milestone & Quote Range Builder */}
+        <div className="pt-2 border-t border-[rgba(28,55,73,0.1)] space-y-1.5 text-[11.5px]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-semibold text-[#091520]">Quote &amp; Milestones</span>
+            <label className="inline-flex items-center gap-1 text-[11px] text-[#3d5163]">
+              Rate $/hr:
+              <input
+                type="number"
+                min={10}
+                max={500}
+                value={hourlyRate}
+                onChange={(e) => setHourlyRate(Math.max(10, Number(e.target.value) || 50))}
+                className="w-12 rounded px-1.5 py-0.5 bg-white/80 border border-[rgba(28,55,73,0.16)] font-mono text-[11px] text-[#091520]"
+              />
+            </label>
+          </div>
+          <div className="font-mono text-[11px] text-[#0f9a6e] font-semibold">
+            {quote.minHours}–{quote.maxHours} hrs • ${quote.minCost.toLocaleString()}–${quote.maxCost.toLocaleString()}
+          </div>
+          <div className="grid grid-cols-3 gap-1 text-[10px] text-[#5a6b7a]">
+            {quote.milestones.map((m) => (
+              <div key={m.label} className="rounded bg-white/55 px-1.5 py-1 border border-[rgba(28,55,73,0.08)]">
+                <div className="font-semibold text-[#091520]">{m.pct}%</div>
+                <div className="truncate">{m.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ import type { AuditResult, ClientQuestion } from "@/lib/briefready/types";
 interface Props {
   audit: AuditResult;
   onChangeAudit: (next: AuditResult) => void;
+  onSelectItem?: (id: string) => void;
 }
 
 const PRIORITY_META: Record<1 | 2 | 3, { label: string; dotClass: string; textClass: string }> = {
@@ -35,7 +36,7 @@ const PRIORITY_META: Record<1 | 2 | 3, { label: string; dotClass: string; textCl
   },
 };
 
-export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
+export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }: Props) {
   const [copiedQuestions, setCopiedQuestions] = useState(false);
   const [copyChannel, setCopyChannel] = useState<"email" | "whatsapp" | "slack">("email");
   const [copiedIntake, setCopiedIntake] = useState(false);
@@ -193,7 +194,8 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit }: Props) {
         {visibleQuestions.map((q, idx) => (
           <div
             key={q.id}
-            className="rounded-lg bg-white/85 border border-[rgba(28,55,73,0.12)] p-3 text-xs flex flex-col justify-between gap-2"
+            onClick={() => q.linkedItemId && onSelectItem?.(q.linkedItemId)}
+            className="rounded-lg bg-white/85 border border-[rgba(28,55,73,0.12)] p-3 text-xs flex flex-col justify-between gap-2 hover:border-[#4bc7f4] transition-colors cursor-pointer"
           >
             <div>
               <div className="flex items-start justify-between gap-2 mb-1.5">

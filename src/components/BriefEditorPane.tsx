@@ -14,6 +14,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
+import { buildAcceptanceCriteria, buildOutOfScopeShield } from "@/lib/briefready/scopeShield";
 import { applyInlineBracketLock, validateInlineAnswer } from "@/lib/briefready/spanVerifier";
 import {
   DISCIPLINE_LABELS,
@@ -253,13 +254,26 @@ export function BriefEditorPane({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setShowSowPreview((v) => !v)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 border border-[rgba(28,55,73,0.16)] text-[#3d5163] hover:text-[#091520] btn-ease cursor-pointer"
-            >
-              {showSowPreview ? "Hide SOW Preview" : "Preview SOW"}
-            </button>
+            <div className="inline-flex rounded-lg p-0.5 bg-white/75 border border-[rgba(28,55,73,0.16)] text-[11px]">
+              <button
+                type="button"
+                onClick={() => setShowSowPreview(false)}
+                className={`px-2.5 py-1 rounded-md font-medium btn-ease cursor-pointer ${
+                  !showSowPreview ? "bg-[#091520] text-white" : "text-[#3d5163]"
+                }`}
+              >
+                Audit Editor
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSowPreview(true)}
+                className={`px-2.5 py-1 rounded-md font-medium btn-ease cursor-pointer ${
+                  showSowPreview ? "bg-[#091520] text-white" : "text-[#3d5163]"
+                }`}
+              >
+                Live SOW View
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => downloadSowPdf(audit)}
@@ -311,25 +325,68 @@ export function BriefEditorPane({
           })}
         </div>
 
-        {showSowPreview && (
-          <div className="mt-3 rounded-lg bg-white/85 border border-[rgba(28,55,73,0.14)] p-3 text-xs space-y-2 animate-panel-in">
-            <div className="flex items-center justify-between border-b border-[rgba(28,55,73,0.08)] pb-1.5">
-              <span className="font-semibold text-[#091520]">SOW Executive Preview</span>
-              <span className="font-mono text-[10.5px] text-[#5a6b7a]">
-                {DISCIPLINE_LABELS[audit.discipline]}
-              </span>
+        {showSowPreview && (() => {
+          const criteria = buildAcceptanceCriteria(audit.items);
+          const shield = buildOutOfScopeShield(audit);
+          return (
+            <div className="mt-3 rounded-lg bg-white/90 border border-[rgba(28,55,73,0.16)] p-4 text-xs space-y-3 animate-panel-in">
+              <div className="flex items-center justify-between border-b border-[rgba(28,55,73,0.1)] pb-2">
+                <div>
+                  <div className="font-display font-bold text-sm text-[#091520]">STATEMENT OF WORK (LIVE PREVIEW)</div>
+                  <div className="text-[11px] text-[#5a6b7a]">{DISCIPLINE_LABELS[audit.discipline]}</div>
+                </div>
+                <span className="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#0f9a6e]/12 text-[#0f9a6e] font-semibold">
+                  {audit.summary.confirmedCount} Locked
+                </span>
+              </div>
+              <div>
+                <div className="font-mono text-[10px] uppercase text-[#5a6b7a] mb-0.5">1. Objective</div>
+                <p className="text-[#091520]">{audit.projectGoal}</p>
+              </div>
+              {criteria.length > 0 && (
+                <div>
+                  <div className="font-mono text-[10px] uppercase text-[#5a6b7a] mb-1">2. Confirmed Deliverables &amp; Acceptance Criteria</div>
+                  <ul className="space-y-1 text-[#091520]">
+                    {criteria.map((c, idx) => (
+                      <li key={idx} className="rounded bg-[#0f9a6e]/8 px-2.5 py-1.5 border border-[#0f9a6e]/20">
+                        <span className="font-semibold">{c.deliverableTitle}:</span> {c.criterion}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div>
+                <div className="font-mono text-[10px] uppercase text-[#5a6b7a] mb-1">3. Out-of-Scope Shield</div>
+                <ul className="space-y-1 text-[#3d5163] text-[11.5px]">
+                  {shield.map((s, idx) => (
+                    <li key={idx}>• {s}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
-            <p className="text-[#3d5163]">{audit.projectGoal}</p>
-            <div className="text-[11px] text-[#0f9a6e] font-medium">
-              Locked Deliverables:{" "}
-              {audit.items
-                .filter((i) => i.status === "confirmed" && i.category === "deliverable")
-                .map((i) => i.title)
-                .join(", ") || "Pending confirmation"}
-            </div>
-          </div>
-        )}
+          );
+        })()}
       </div>
+
+      {/* Unresolved Quick-Filter Banner */}
+      {audit.summary.unclearCount + audit.summary.missingCount > 0 && (
+        <div className="px-4 py-2 bg-[#b7741a]/10 border-b border-[#b7741a]/20 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-[#9a5b0c] font-medium">
+            {audit.summary.unclearCount + audit.summary.missingCount} open blocker(s) left before safe quote
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setFilter("unclear");
+              const nextOpen = audit.items.find((i) => i.status !== "confirmed");
+              if (nextOpen) onSelectItem(nextOpen.id);
+            }}
+            className="font-semibold text-[#091520] underline underline-offset-2 cursor-pointer"
+          >
+            Jump to next blocker →
+          </button>
+        </div>
+      )}
 
       {/* BLOCK 2: Deliverables & Scope Checklist */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[rgba(28,55,73,0.1)] bg-white/45">

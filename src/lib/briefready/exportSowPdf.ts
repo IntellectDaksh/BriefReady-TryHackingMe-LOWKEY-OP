@@ -1,6 +1,7 @@
 "use client";
 
 import { jsPDF } from "jspdf";
+import { buildAcceptanceCriteria, buildOutOfScopeShield } from "./scopeShield";
 import { DISCIPLINE_LABELS, type AuditResult } from "./types";
 
 export function downloadSowPdf(audit: AuditResult): void {
@@ -146,32 +147,40 @@ export function downloadSowPdf(audit: AuditResult): void {
     });
   }
 
-  // 4. Scope Boundaries, Assumptions & Out-of-Scope
-  addSectionTitle("4", "Scope Boundaries, Assumptions & Exclusions");
-  addText(
-    "• Fixed Scope Clause: Only the deliverables and specifications explicitly confirmed in Sections 2 and 3 are included in this Statement of Work. Additional requests require a written Change Order.",
-    { size: 9, color: [51, 65, 85], indent: 4, gapAfter: 3 }
-  );
-  addText(
-    "• Client Inputs: All brand assets, copy, or source materials must be provided by the Client prior to production kickoff; timeline begins once all required inputs are received.",
-    { size: 9, color: [51, 65, 85], indent: 4, gapAfter: 4 }
-  );
-  if (openItems.length > 0) {
-    addText("Kickoff Dependencies (To Be Confirmed Prior to Final Quote):", {
+  // 4. Acceptance Criteria & Out-of-Scope Shield
+  const criteria = buildAcceptanceCriteria(audit.items);
+  const shield = buildOutOfScopeShield(audit);
+  addSectionTitle("4", "Acceptance Criteria & Out-of-Scope Shield");
+  if (criteria.length > 0) {
+    addText("Definition of Done (Confirmed Deliverables):", {
       size: 9.2,
       bold: true,
       color: [15, 23, 42],
       gapAfter: 2,
     });
-    openItems.slice(0, 8).forEach((item) => {
-      addText(`• ${item.title} — ${item.needToKnow ?? item.detail}`, {
+    criteria.slice(0, 6).forEach((c) => {
+      addText(`• ${c.deliverableTitle}: ${c.criterion}`, {
         size: 8.8,
-        color: [71, 85, 105],
-        indent: 10,
+        color: [30, 41, 59],
+        indent: 8,
         gapAfter: 2,
       });
     });
   }
+  addText("Out-of-Scope / Excluded Until Written Change Order:", {
+    size: 9.2,
+    bold: true,
+    color: [15, 23, 42],
+    gapAfter: 2,
+  });
+  shield.forEach((clause) => {
+    addText(`• ${clause}`, {
+      size: 8.8,
+      color: [71, 85, 105],
+      indent: 8,
+      gapAfter: 2,
+    });
+  });
 
   // 5. Approval & Sign-Off
   addSectionTitle("5", "Authorization & Sign-Off");

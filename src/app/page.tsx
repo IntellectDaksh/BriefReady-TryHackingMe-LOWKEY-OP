@@ -9,15 +9,19 @@ import {
   FileText,
   Film,
   Globe,
+  HelpCircle,
   Image as ImageIcon,
   Link2,
   Moon,
   Palette,
   PenTool,
+  Plus,
+  Redo2,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Sun,
+  Undo2,
   Upload,
 } from "lucide-react";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
@@ -33,6 +37,7 @@ import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
 import { buildIntakeUrl } from "@/lib/briefready/intakeCodec";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
 import { parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
+import { cleanVoiceOrHinglish } from "@/lib/briefready/transcriptCleaner";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
 
 const DISCIPLINE_ICON: Record<CreativeDiscipline, typeof Globe> = {
@@ -66,6 +71,13 @@ const SAMPLE_PRESETS = [
   },
 ];
 
+interface ClientSession {
+  id: string;
+  label: string;
+  rawText: string;
+  audit: AuditResult | null;
+}
+
 const THEME_KEY = "briefready_theme";
 
 export default function HomePage() {
@@ -75,6 +87,19 @@ export default function HomePage() {
   const [audit, setAudit] = useState<AuditResult | null>(() =>
     runDeterministicAudit(SAMPLE_PRESETS[0].text)
   );
+  const [sessions, setSessions] = useState<ClientSession[]>(() => [
+    {
+      id: "sess-1",
+      label: "Client 1",
+      rawText: SAMPLE_PRESETS[0].text,
+      audit: runDeterministicAudit(SAMPLE_PRESETS[0].text),
+    },
+  ]);
+  const [activeSessionId, setActiveSessionId] = useState("sess-1");
+  const [undoStack, setUndoStack] = useState<AuditResult[]>([]);
+  const [redoStack, setRedoStack] = useState<AuditResult[]>([]);
+  const [cleanupNotes, setCleanupNotes] = useState<string[]>([]);
+  const [showTour, setShowTour] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
@@ -146,6 +171,73 @@ export default function HomePage() {
     }
   };
 
+  const updateAuditWithHistory = (next: AuditResult | null) => {
+    if (audit && next) {
+      setUndoStack((prev) => [...prev.slice(-14), audit]);
+      setRedoStack([]);
+    }
+    setAudit(next);
+    setSessions((prev) =>
+      prev.map((s) =>
+        s.id === activeSessionId
+          ? {
+              ...s,
+              rawText: next?.rawText ?? rawText,
+              audit: next,
+              label:
+                next?.projectGoal.split("—")[0]?.trim().slice(0, 18) || s.label,
+            }
+          : s
+      )
+    );
+  };
+
+  const handleUndo = () => {
+    if (undoStack.length === 0 || !audit) return;
+    const prev = undoStack[undoStack.length - 1];
+    setUndoStack((s) => s.slice(0, -1));
+    setRedoStack((r) => [...r, audit]);
+    setAudit(prev);
+    setRawText(prev.rawText);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0 || !audit) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((r) => r.slice(0, -1));
+    setUndoStack((u) => [...u, audit]);
+    setAudit(next);
+    setRawText(next.rawText);
+  };
+
+  const switchSession = (id: string) => {
+    const target = sessions.find((s) => s.id === id);
+    if (!target) return;
+    setActiveSessionId(id);
+    setRawText(target.rawText);
+    setAudit(target.audit);
+    setUndoStack([]);
+    setRedoStack([]);
+    setActiveItemId(null);
+  };
+
+  const addSession = () => {
+    if (sessions.length >= 5) return;
+    const id = `sess-${Date.now()}`;
+    const nextSess: ClientSession = {
+      id,
+      label: `Client ${sessions.length + 1}`,
+      rawText: "",
+      audit: null,
+    };
+    setSessions((prev) => [...prev, nextSess]);
+    setActiveSessionId(id);
+    setRawText("");
+    setAudit(null);
+    setUndoStack([]);
+    setRedoStack([]);
+  };
+
   const runAudit = async (inputText: string, discipline?: CreativeDiscipline) => {
     const trimmed = inputText.trim();
     if (trimmed.length < 3) {
@@ -156,9 +248,11 @@ export default function HomePage() {
     setError(null);
     setActiveItemId(null);
 
-    const parsedThread = parseMessageThread(trimmed);
+    const { cleaned, notes } = cleanVoiceOrHinglish(trimmed);
+    setCleanupNotes(notes);
+    const parsedThread = parseMessageThread(cleaned);
     setThreadInfo(parsedThread.isThread ? parsedThread : null);
-    const auditInput = parsedThread.isThread ? parsedThread.effectiveText : trimmed;
+    const auditInput = parsedThread.isThread ? parsedThread.effectiveText : cleaned;
 
     try {
       const res = await fetch("/api/audit", {
@@ -170,7 +264,7 @@ export default function HomePage() {
       if (!res.ok) {
         setError(data.error || "Audit failed.");
       } else {
-        setAudit(data as AuditResult);
+        updateAuditWithHistory(data as AuditResult);
       }
     } catch {
       setError("Network error while auditing request.");
@@ -249,6 +343,35 @@ export default function HomePage() {
                   </span>
                 );
               })()}
+              <div className="hidden sm:flex items-center gap-1">
+                <button
+                  type="button"
+                  disabled={undoStack.length === 0}
+                  onClick={handleUndo}
+                  title="Undo last brief edit"
+                  className="p-1.5 rounded-lg bg-white/65 border border-[rgba(28,55,73,0.12)] disabled:opacity-40 cursor-pointer"
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={redoStack.length === 0}
+                  onClick={handleRedo}
+                  title="Redo brief edit"
+                  className="p-1.5 rounded-lg bg-white/65 border border-[rgba(28,55,73,0.12)] disabled:opacity-40 cursor-pointer"
+                >
+                  <Redo2 className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTour((v) => !v)}
+                  title="How BriefReady works"
+                  aria-label="Guided onboarding tour"
+                  className="p-1.5 rounded-lg bg-white/65 border border-[rgba(28,55,73,0.12)] cursor-pointer"
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                </button>
+              </div>
               <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/60 border border-[rgba(28,55,73,0.12)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
                 <span className="text-[11.5px]">
@@ -294,6 +417,50 @@ export default function HomePage() {
         </header>
 
         <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-16 flex flex-col gap-5 flex-1">
+          {showTour && (
+            <section className="workbench-surface rounded-xl p-4 text-xs grid grid-cols-1 md:grid-cols-3 gap-3 animate-panel-in">
+              <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
+                <div className="font-semibold text-[#091520] mb-0.5">1. Paste Chat / Thread / OCR</div>
+                <p className="text-[#3d5163]">Paste messy WhatsApp/email threads or drop a PDF/screenshot. Voice fillers &amp; Hinglish normalize automatically.</p>
+              </div>
+              <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
+                <div className="font-semibold text-[#091520] mb-0.5">2. Lock Yellow Risks</div>
+                <p className="text-[#3d5163]">Green = confirmed quotes. Yellow/Red = vague or missing. Lock inline answers directly into the brief.</p>
+              </div>
+              <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
+                <div className="font-semibold text-[#091520] mb-0.5">3. Send Intake or Export SOW</div>
+                <p className="text-[#3d5163]">Share a read-only /intake link with clients or export a clean SOW PDF with Acceptance Criteria &amp; Milestones.</p>
+              </div>
+            </section>
+          )}
+
+          {/* Multi-Client Project Switcher */}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            {sessions.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => switchSession(s.id)}
+                className={`px-3 py-1 rounded-lg border font-medium btn-ease cursor-pointer ${
+                  s.id === activeSessionId
+                    ? "bg-[#091520] text-white border-[#091520]"
+                    : "workbench-surface text-[#3d5163] hover:text-[#091520]"
+                }`}
+              >
+                {s.label}
+              </button>
+            ))}
+            {sessions.length < 5 && (
+              <button
+                type="button"
+                onClick={addSession}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg workbench-surface text-[#3d5163] hover:text-[#091520] font-medium cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" /> New Inquiry
+              </button>
+            )}
+          </div>
+
           {/* Input Workbench with Drag-and-Drop Overlay */}
           <section
             onDragOver={(e) => {
@@ -450,6 +617,11 @@ export default function HomePage() {
               <span>
                 {rawText.trim() ? rawText.trim().split(/\s+/).length : 0} words • {rawText.length} chars
               </span>
+              {cleanupNotes.length > 0 && (
+                <span className="text-[#0f9a6e]">
+                  Normalized: {cleanupNotes.join(", ")}
+                </span>
+              )}
               <span>Tip: Press Ctrl+Enter to run audit</span>
             </div>
 
@@ -516,7 +688,7 @@ export default function HomePage() {
                 <div id="brief-pane" className="lg:col-span-7 scroll-mt-16 animate-panel-in">
                   <BriefEditorPane
                     audit={audit}
-                    onChangeAudit={setAudit}
+                    onChangeAudit={updateAuditWithHistory}
                     onSyncRawText={setRawText}
                     onSwitchDiscipline={(d) => void runAudit(rawText, d)}
                     activeItemId={activeItemId}
@@ -526,7 +698,11 @@ export default function HomePage() {
               </section>
 
               <div id="questions-pane" className="scroll-mt-16 animate-panel-in">
-                <QuestionsAndMergeSection audit={audit} onChangeAudit={setAudit} />
+                <QuestionsAndMergeSection
+                  audit={audit}
+                  onChangeAudit={updateAuditWithHistory}
+                  onSelectItem={setActiveItemId}
+                />
               </div>
 
               <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#3d5163]">
