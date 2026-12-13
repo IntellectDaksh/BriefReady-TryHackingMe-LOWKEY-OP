@@ -294,31 +294,37 @@ export default function HomePage() {
       <div className="no-print relative min-h-screen flex flex-col">
         <SkyBackdrop isDark={isDark} />
 
-        <header className="sticky top-0 z-20 border-b border-white/15 bg-white/10 backdrop-blur-md">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
+        <header
+          className={`sticky top-0 z-20 border-b backdrop-blur-xl transition-colors ${
+            isDark
+              ? "border-white/10 bg-[#070d16]/75"
+              : "border-[rgba(28,55,73,0.12)] bg-white/75"
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 shrink-0">
               <LogoMark size={25} />
-              <div className="flex items-baseline gap-2">
+              <div className="flex items-baseline gap-2 whitespace-nowrap">
                 <span className="font-display font-bold text-base tracking-tight text-[#091520]">
                   BriefReady
                 </span>
-                <span className="hidden md:inline text-xs text-[#5a6b7a]">
+                <span className="hidden xl:inline text-xs text-[#4a5d6e]">
                   Scope-Lock Redliner
                 </span>
               </div>
             </div>
 
             {audit && (
-              <nav aria-label="Workspace sections" className="hidden lg:flex items-center gap-1 text-xs font-medium">
+              <nav aria-label="Workspace sections" className="hidden lg:flex items-center gap-1 text-xs font-medium shrink-0">
                 {[
-                  { href: "#source-pane", label: "Original Request" },
-                  { href: "#brief-pane", label: "Draft Brief & Checklist" },
+                  { href: "#source-pane", label: "Source" },
+                  { href: "#brief-pane", label: "Draft Brief" },
                   { href: "#questions-pane", label: `Questions (${audit.questions.length})` },
                 ].map((link) => (
                   <a
                     key={link.href}
                     href={link.href}
-                    className="px-2.5 py-1 rounded-md text-[#3d5163] hover:text-[#091520] hover:bg-[#eef6fc] btn-ease"
+                    className="whitespace-nowrap px-2.5 py-1.5 rounded-md text-[#1c3749] hover:text-[#091520] hover:bg-black/5 btn-ease"
                   >
                     {link.label}
                   </a>
@@ -326,14 +332,14 @@ export default function HomePage() {
               </nav>
             )}
 
-            <div className="flex items-center gap-2.5 text-xs text-[#3d5163]">
+            <div className="flex items-center gap-2 text-xs text-[#1c3749] shrink-0">
               {audit && (() => {
                 const readinessPct = Math.round(
                   (audit.summary.confirmedCount / Math.max(1, audit.items.length)) * 100
                 );
                 return (
                   <span
-                    className={`hidden md:inline-flex items-center gap-1 font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                    className={`hidden md:inline-flex items-center whitespace-nowrap font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                       readinessPct >= 85
                         ? "text-[#0f9a6e] bg-[#0f9a6e]/10 border-[#0f9a6e]/25"
                         : "text-[#9a5b0c] bg-[#b7741a]/12 border-[#b7741a]/25"
@@ -343,13 +349,13 @@ export default function HomePage() {
                   </span>
                 );
               })()}
-              <div className="hidden sm:flex items-center gap-1">
+              <div className="hidden sm:flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   disabled={undoStack.length === 0}
                   onClick={handleUndo}
                   title="Undo last brief edit"
-                  className="p-1.5 rounded-lg bg-white/65 border border-[rgba(28,55,73,0.12)] disabled:opacity-40 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.14)] disabled:opacity-40 cursor-pointer"
                 >
                   <Undo2 className="w-3.5 h-3.5" />
                 </button>
@@ -358,7 +364,7 @@ export default function HomePage() {
                   disabled={redoStack.length === 0}
                   onClick={handleRedo}
                   title="Redo brief edit"
-                  className="p-1.5 rounded-lg bg-white/65 border border-[rgba(28,55,73,0.12)] disabled:opacity-40 cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.14)] disabled:opacity-40 cursor-pointer"
                 >
                   <Redo2 className="w-3.5 h-3.5" />
                 </button>
@@ -367,12 +373,12 @@ export default function HomePage() {
                   onClick={() => setShowTour((v) => !v)}
                   title="How BriefReady works"
                   aria-label="Guided onboarding tour"
-                  className="p-1.5 rounded-lg bg-white/65 border border-[rgba(28,55,73,0.12)] cursor-pointer"
+                  className="p-1.5 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.14)] cursor-pointer"
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/60 border border-[rgba(28,55,73,0.12)]">
+              <div className="hidden xl:flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/80 border border-[rgba(28,55,73,0.14)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
                 <span className="text-[11.5px]">
                   {audit?.engineMode === "gemini+verifier" ? "Gemini + Verifier" : "Verifier Active"}
@@ -381,7 +387,7 @@ export default function HomePage() {
               <div
                 role="group"
                 aria-label="Color theme"
-                className="inline-flex items-center rounded-lg p-0.5 border border-[rgba(28,55,73,0.16)] bg-white/75"
+                className="inline-flex items-center shrink-0 whitespace-nowrap rounded-lg p-0.5 border border-[rgba(28,55,73,0.16)] bg-white/80"
               >
                 <button
                   type="button"
