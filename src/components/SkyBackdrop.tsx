@@ -243,6 +243,14 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
                 ? `rgba(254, 240, 138, ${dist < 140 ? 0.68 : 0.42})`
                 : `rgba(255, 255, 255, ${dist < 140 ? 0.78 : 0.5})`;
               ctx.fill();
+              if (finePointer && dist < 130) {
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(bx, by);
+                ctx.strokeStyle = "rgba(251, 207, 125, 0.22)";
+                ctx.lineWidth = 0.85;
+                ctx.stroke();
+              }
             }
             ctx.restore();
           }
