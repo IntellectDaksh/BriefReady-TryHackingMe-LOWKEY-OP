@@ -19,11 +19,14 @@ import {
   Redo2,
   RotateCcw,
   ShieldCheck,
+  Sliders,
   Sparkles,
   Sun,
   Undo2,
   Upload,
+  User,
 } from "lucide-react";
+import { AuthModal } from "@/components/AuthModal";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
@@ -31,14 +34,23 @@ import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection"
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
+import { StudioRulesModal } from "@/components/StudioRulesModal";
 import { runDeterministicAudit } from "@/lib/briefready/deterministicEngine";
+import { estimateEffort } from "@/lib/briefready/effortEstimator";
 import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
 import { extractTextFromFile } from "@/lib/briefready/fileExtractors";
 import { buildIntakeUrl } from "@/lib/briefready/intakeCodec";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
+import { buildQuoteAndMilestones } from "@/lib/briefready/scopeShield";
+import {
+  DEFAULT_STUDIO_PROFILE,
+  scanCustomLexicon,
+  type StudioProfile,
+} from "@/lib/briefready/studioProfile";
 import { parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
 import { cleanVoiceOrHinglish } from "@/lib/briefready/transcriptCleaner";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const DISCIPLINE_ICON: Record<CreativeDiscipline, typeof Globe> = {
   web: Globe,
@@ -108,6 +120,13 @@ export default function HomePage() {
   const [isDraggingFile, setIsDraggingFile] = useState(false);
   const [showFloatingNav, setShowFloatingNav] = useState(false);
   const [exportToast, setExportToast] = useState(false);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showStudioModal, setShowStudioModal] = useState(false);
+  const [studioProfile, setStudioProfile] = useState<StudioProfile>(DEFAULT_STUDIO_PROFILE);
+  const [roomSlug, setRoomSlug] = useState<string | null>(null);
+  const [lockedHash, setLockedHash] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setShowFloatingNav(window.scrollY > 260);
@@ -135,6 +154,22 @@ export default function HomePage() {
       const replyParam = new URLSearchParams(window.location.search).get("reply");
       if (replyParam) {
         setAudit((prev) => (prev ? mergeClientReply(prev, replyParam).updated : prev));
+      }
+      const savedStudio = localStorage.getItem("briefready_studio_profile_v1");
+      if (savedStudio) setStudioProfile(JSON.parse(savedStudio) as StudioProfile);
+      let anonToken = localStorage.getItem("briefready_anon_token");
+      if (!anonToken) {
+        anonToken = `anon-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem("briefready_anon_token", anonToken);
+      }
+      const sb = getSupabaseBrowserClient();
+      if (sb) {
+        void sb.auth.getUser().then(({ data }) => {
+          if (data.user) {
+            setUserEmail(data.user.email ?? null);
+            setUserId(data.user.id);
+          }
+        });
       }
     } catch {
       // Ignore storage errors
@@ -264,13 +299,101 @@ export default function HomePage() {
       if (!res.ok) {
         setError(data.error || "Audit failed.");
       } else {
-        updateAuditWithHistory(data as AuditResult);
+        const audited = data as AuditResult;
+        const customHits = scanCustomLexicon(
+          audited.rawText,
+          studioProfile.customLexicon,
+          audited.items
+        );
+        const mergedAudit: AuditResult =
+          customHits.length > 0
+            ? {
+                ...audited,
+                items: [...audited.items, ...customHits],
+                summary: {
+                  ...audited.summary,
+                  unclearCount: audited.summary.unclearCount + customHits.length,
+                },
+              }
+            : audited;
+        updateAuditWithHistory(mergedAudit);
+        setLockedHash(null);
+
+        const ownerToken =
+          (typeof window !== "undefined" && localStorage.getItem("briefready_anon_token")) ||
+          "anon-local";
+        void fetch("/api/rooms", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slug: roomSlug ?? undefined,
+            ownerId: userId,
+            ownerToken,
+            title: mergedAudit.projectGoal.slice(0, 80) || "Untitled Brief",
+            discipline: mergedAudit.discipline,
+            rawRequest: mergedAudit.rawText,
+            audit: mergedAudit,
+            hourlyRate: studioProfile.defaultHourlyRate,
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((roomRes) => {
+            if (roomRes?.slug) setRoomSlug(roomRes.slug);
+          })
+          .catch(() => {});
       }
     } catch {
       setError("Network error while auditing request.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSaveStudioProfile = (
+    next: StudioProfile,
+    actualEntry?: {
+      discipline: CreativeDiscipline;
+      estimatedHours: number;
+      actualHours: number;
+      multiplierUsed: number;
+    }
+  ) => {
+    setStudioProfile(next);
+    try {
+      localStorage.setItem("briefready_studio_profile_v1", JSON.stringify(next));
+    } catch {}
+    const anonToken =
+      (typeof window !== "undefined" && localStorage.getItem("briefready_anon_token")) || "anon-local";
+    const profileKey = userId ? `user:${userId}` : `anon:${anonToken}`;
+    void fetch("/api/studio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        profileKey,
+        ownerId: userId,
+        defaultHourlyRate: next.defaultHourlyRate,
+        customLexicon: next.customLexicon,
+        customExclusions: next.customExclusions,
+        actualEntry,
+      }),
+    }).catch(() => {});
+  };
+
+  const handleLockSow = async () => {
+    if (!audit) return;
+    try {
+      const res = await fetch(`/api/rooms/${encodeURIComponent(roomSlug || "local")}/signoff`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "lock_sow",
+          lockedBy: userEmail || "Freelancer",
+          sowPayload: audit,
+        }),
+      });
+      const data = await res.json();
+      if (data?.contentHash) setLockedHash(data.contentHash);
+    } catch {}
   };
 
   const handleFileUpload = async (file: File | undefined) => {
@@ -377,7 +500,26 @@ export default function HomePage() {
                 >
                   <HelpCircle className="w-3.5 h-3.5" />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setShowStudioModal(true)}
+                  title="Studio Lexicon & Effort Calibration"
+                  aria-label="Studio Rules"
+                  className="p-1.5 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.14)] cursor-pointer"
+                >
+                  <Sliders className="w-3.5 h-3.5" />
+                </button>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/80 border border-[rgba(28,55,73,0.14)] hover:bg-white cursor-pointer"
+              >
+                <User className="w-3.5 h-3.5 text-[#0284c7]" />
+                <span className="text-[11.5px] font-medium">
+                  {userEmail ? "Synced" : "Sign In"}
+                </span>
+              </button>
               <div className="hidden xl:flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/80 border border-[rgba(28,55,73,0.14)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
                 <span className="text-[11.5px]">
@@ -699,6 +841,11 @@ export default function HomePage() {
                     onSwitchDiscipline={(d) => void runAudit(rawText, d)}
                     activeItemId={activeItemId}
                     onSelectItem={setActiveItemId}
+                    hourlyRate={studioProfile.defaultHourlyRate}
+                    customExclusions={studioProfile.customExclusions}
+                    roomSlug={roomSlug}
+                    lockedHash={lockedHash}
+                    onLockSow={handleLockSow}
                   />
                 </div>
               </section>
@@ -774,6 +921,32 @@ export default function HomePage() {
       )}
 
       {audit && <PrintableSow audit={audit} />}
+      <AuthModal
+        open={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        userEmail={userEmail}
+        onAuthChange={(email, uid) => {
+          setUserEmail(email);
+          setUserId(uid);
+        }}
+      />
+      <StudioRulesModal
+        open={showStudioModal}
+        onClose={() => setShowStudioModal(false)}
+        profile={studioProfile}
+        currentDiscipline={audit?.discipline ?? "web"}
+        currentEstimatedHours={
+          audit
+            ? buildQuoteAndMilestones(
+                estimateEffort(audit).totalMultiplier,
+                12,
+                studioProfile.defaultHourlyRate
+              ).maxHours
+            : 16
+        }
+        currentMultiplier={audit ? estimateEffort(audit).totalMultiplier : 1}
+        onSaveProfile={handleSaveStudioProfile}
+      />
     </>
   );
 }

@@ -17,6 +17,12 @@ import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
 import { buildAcceptanceCriteria, buildOutOfScopeShield } from "@/lib/briefready/scopeShield";
 import { applyInlineBracketLock, validateInlineAnswer } from "@/lib/briefready/spanVerifier";
 import {
+  exportContractPacketMarkdown,
+  exportJiraCsv,
+  exportLinearJson,
+  exportNotionMarkdown,
+} from "@/lib/briefready/taskBridges";
+import {
   DISCIPLINE_LABELS,
   type AuditResult,
   type BriefItem,
@@ -32,6 +38,11 @@ interface Props {
   onSwitchDiscipline: (discipline: CreativeDiscipline) => void;
   activeItemId: string | null;
   onSelectItem: (id: string) => void;
+  hourlyRate?: number;
+  customExclusions?: string[];
+  roomSlug?: string | null;
+  lockedHash?: string | null;
+  onLockSow?: () => Promise<void> | void;
 }
 
 const STATUS_META: Record<
@@ -80,6 +91,11 @@ export function BriefEditorPane({
   onSwitchDiscipline,
   activeItemId,
   onSelectItem,
+  hourlyRate = 75,
+  customExclusions = [],
+  roomSlug = null,
+  lockedHash = null,
+  onLockSow,
 }: Props) {
   const [filter, setFilter] = useState<"all" | RequirementStatus>("all");
   const [copiedBrief, setCopiedBrief] = useState(false);
@@ -90,6 +106,18 @@ export function BriefEditorPane({
   const [showSowPreview, setShowSowPreview] = useState(false);
   const [hideResolved, setHideResolved] = useState(false);
   const [lockedToast, setLockedToast] = useState<string | null>(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
+
+  const triggerDownload = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    setShowExportMenu(false);
+  };
 
   const confirmedByCategory = (cats: RequirementCategory[]) => {
     const matched = audit.items.filter(
@@ -282,6 +310,84 @@ export function BriefEditorPane({
               <FileDown className="w-3.5 h-3.5" />
               Download SOW PDF
             </button>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowExportMenu((v) => !v)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
+              >
+                Handoff &darr;
+              </button>
+              {showExportMenu && (
+                <div className="absolute right-0 mt-1 w-48 rounded-xl border border-[rgba(28,55,73,0.18)] bg-white dark:bg-[#0f172a] shadow-xl z-30 py-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerDownload(
+                        "briefready-linear.json",
+                        exportLinearJson(audit, hourlyRate, customExclusions),
+                        "application/json"
+                      )
+                    }
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer"
+                  >
+                    Linear Tasks (JSON)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerDownload("briefready-jira.csv", exportJiraCsv(audit), "text/csv")
+                    }
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer"
+                  >
+                    Jira Import (CSV)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerDownload(
+                        "briefready-notion.md",
+                        exportNotionMarkdown(audit, hourlyRate, customExclusions),
+                        "text/markdown"
+                      )
+                    }
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer"
+                  >
+                    Notion Spec (Markdown)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      triggerDownload(
+                        "briefready-contract-packet.md",
+                        exportContractPacketMarkdown(audit, hourlyRate, customExclusions, {
+                          roomSlug,
+                          contentHash: lockedHash,
+                        }),
+                        "text/markdown"
+                      )
+                    }
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer font-semibold text-[#0f9a6e]"
+                  >
+                    Contract Packet (MD)
+                  </button>
+                </div>
+              )}
+            </div>
+            {onLockSow && (
+              <button
+                type="button"
+                onClick={onLockSow}
+                title={lockedHash ? `Locked SHA-256: ${lockedHash}` : "Lock SOW snapshot with SHA-256 hash"}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border btn-ease cursor-pointer ${
+                  lockedHash
+                    ? "bg-[#0f9a6e]/15 text-[#0f9a6e] border-[#0f9a6e]/30"
+                    : "bg-white border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc]"
+                }`}
+              >
+                {lockedHash ? `Locked (${lockedHash.slice(0, 6)})` : "Lock SOW v1"}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleCopyBrief}
