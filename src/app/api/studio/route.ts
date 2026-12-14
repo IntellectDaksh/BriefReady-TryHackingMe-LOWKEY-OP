@@ -36,24 +36,27 @@ export async function GET(req: Request) {
         .limit(50),
     ]);
 
-    return NextResponse.json({
-      profile: profRes.data
-        ? {
-            defaultHourlyRate: Number(profRes.data.default_hourly_rate ?? 75),
-            customLexicon: profRes.data.custom_lexicon ?? [],
-            customExclusions: profRes.data.custom_exclusions ?? [],
-            effortActuals: (actualsRes.data ?? []).map((a) => ({
-              id: a.id,
-              discipline: a.discipline,
-              estimatedHours: Number(a.estimated_hours),
-              actualHours: Number(a.actual_hours),
-              multiplierUsed: Number(a.multiplier_used),
-              createdAt: a.created_at,
-            })),
-          }
-        : null,
-      source: "supabase",
-    });
+    return NextResponse.json(
+      {
+        profile: profRes.data
+          ? {
+              defaultHourlyRate: Number(profRes.data.default_hourly_rate ?? 75),
+              customLexicon: profRes.data.custom_lexicon ?? [],
+              customExclusions: profRes.data.custom_exclusions ?? [],
+              effortActuals: (actualsRes.data ?? []).map((a) => ({
+                id: a.id,
+                discipline: a.discipline,
+                estimatedHours: Number(a.estimated_hours),
+                actualHours: Number(a.actual_hours),
+                multiplierUsed: Number(a.multiplier_used),
+                createdAt: a.created_at,
+              })),
+            }
+          : null,
+        source: "supabase",
+      },
+      { headers: { "Cache-Control": "private, max-age=15, stale-while-revalidate=60" } }
+    );
   } catch {
     return NextResponse.json({ source: "local" });
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { fetchRoomBundle } from "@/lib/supabase/queries";
 
 const PatchRoomSchema = z.object({
   title: z.string().min(1).max(120).optional(),
@@ -16,29 +17,15 @@ export async function GET(_req: Request, context: { params: Promise<{ id: string
   if (!sb) return NextResponse.json({ error: "Supabase not configured", source: "local" }, { status: 404 });
 
   try {
-    const { data: room, error } = await sb
-      .from("briefready_project_rooms")
-      .select("*")
-      .eq("slug", id)
-      .maybeSingle();
-
-    if (error || !room) {
+    const bundle = await fetchRoomBundle(sb, id);
+    if (!bundle) {
       return NextResponse.json({ error: "Room not found", source: "local" }, { status: 404 });
     }
 
-    const [snapshotsRes, signoffsRes, eventsRes] = await Promise.all([
-      sb.from("briefready_sow_snapshots").select("*").eq("room_id", room.id).order("version", { ascending: false }),
-      sb.from("briefready_client_signoffs").select("*").eq("room_id", room.id).order("signed_at", { ascending: false }),
-      sb.from("briefready_room_events").select("*").eq("room_id", room.id).order("created_at", { ascending: false }).limit(25),
-    ]);
-
-    return NextResponse.json({
-      room,
-      snapshots: snapshotsRes.data ?? [],
-      signoffs: signoffsRes.data ?? [],
-      events: eventsRes.data ?? [],
-      source: "supabase",
-    });
+    return NextResponse.json(
+      { ...bundle, source: "supabase" },
+      { headers: { "Cache-Control": "private, max-age=10, stale-while-revalidate=30" } }
+    );
   } catch {
     return NextResponse.json({ error: "Room lookup failed", source: "local" }, { status: 503 });
   }

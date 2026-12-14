@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type MouseEvent } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUp,
@@ -13,6 +14,7 @@ import {
   Image as ImageIcon,
   Link2,
   Moon,
+  NotebookPen,
   Palette,
   PenTool,
   Plus,
@@ -289,12 +291,17 @@ export default function HomePage() {
     setThreadInfo(parsedThread.isThread ? parsedThread : null);
     const auditInput = parsedThread.isThread ? parsedThread.effectiveText : cleaned;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
+
     try {
       const res = await fetch("/api/audit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rawText: auditInput, discipline }),
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Audit failed.");
@@ -342,8 +349,13 @@ export default function HomePage() {
           })
           .catch(() => {});
       }
-    } catch {
-      setError("Network error while auditing request.");
+    } catch (err) {
+      clearTimeout(timeoutId);
+      setError(
+        err instanceof Error && err.name === "AbortError"
+          ? "Audit request timed out. Please retry."
+          : "Network error while auditing request."
+      );
     } finally {
       setLoading(false);
     }
@@ -565,6 +577,75 @@ export default function HomePage() {
         </header>
 
         <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-16 flex flex-col gap-5 flex-1">
+          {/* Concise Hero + Hackathon Judge Notepad */}
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="lg:col-span-8 workbench-surface rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="inline-block text-[10.5px] font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#0284c7]/12 text-[#0284c7] dark:text-[#38bdf8]">
+                  Team LOWKEY OP &bull; Evidence-Grounded SOW Auditor
+                </span>
+                <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#091520] dark:text-[#f1f5f9]">
+                  Turn vague client requests into quote-ready, locked SOWs.
+                </h1>
+                <p className="text-xs text-[#3d5163] dark:text-[#cbd5e1] max-w-2xl leading-relaxed">
+                  Every confirmed requirement is anchored to an exact quote; vague buzzwords and missing specs are flagged before work begins.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] hover:opacity-90 btn-ease"
+                >
+                  <User className="w-3.5 h-3.5" />
+                  {userEmail ? `Synced: ${userEmail}` : "Sign In / Google Sync"}
+                </Link>
+                <a
+                  href="#workbench-input"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-black/15 dark:border-white/15 hover:bg-white dark:hover:bg-white/15 btn-ease"
+                >
+                  Open Live Workbench
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+
+            <aside className="lg:col-span-4 rounded-2xl border border-[#e6d598] dark:border-[#334155] bg-[#fffdf2] dark:bg-[#0f172a] p-4 shadow-sm flex flex-col justify-between gap-2.5">
+              <div className="flex items-center justify-between border-b border-dashed border-[#d8c47a] dark:border-white/15 pb-2">
+                <div className="flex items-center gap-1.5">
+                  <NotebookPen className="w-3.5 h-3.5 text-[#b7741a] dark:text-[#fbcf7d]" />
+                  <span className="font-display font-bold text-xs text-[#091520] dark:text-[#f1f5f9]">
+                    Judge Demo Notepad
+                  </span>
+                </div>
+                <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#b7741a]/15 text-[#9a5b0c] dark:text-[#fbcf7d]">
+                  No Wall
+                </span>
+              </div>
+              <div className="font-mono text-[11px] text-[#3d5163] dark:text-[#cbd5e1] space-y-0.5">
+                <div>Demo: judge@briefready.dev</div>
+                <div>Pass: BriefReady2026!</div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRawText(SAMPLE_PRESETS[0].text);
+                    void runAudit(SAMPLE_PRESETS[0].text);
+                  }}
+                  className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+                >
+                  Load Sample &amp; Run
+                </button>
+                <Link
+                  href="/login"
+                  className="text-[11px] font-semibold text-[#0284c7] dark:text-[#38bdf8] hover:underline"
+                >
+                  Full Sign-In Page &rarr;
+                </Link>
+              </div>
+            </aside>
+          </section>
+
           {showTour && (
             <section className="workbench-surface rounded-xl p-4 text-xs grid grid-cols-1 md:grid-cols-3 gap-3 animate-panel-in">
               <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
@@ -611,6 +692,7 @@ export default function HomePage() {
 
           {/* Input Workbench with Drag-and-Drop Overlay */}
           <section
+            id="workbench-input"
             onDragOver={(e) => {
               e.preventDefault();
               setIsDraggingFile(true);
@@ -622,7 +704,7 @@ export default function HomePage() {
               const file = e.dataTransfer.files?.[0];
               if (file) void handleFileUpload(file);
             }}
-            className="workbench-surface rounded-xl p-4 sm:p-5 relative"
+            className="workbench-surface rounded-xl p-4 sm:p-5 relative scroll-mt-16"
           >
             {isDraggingFile && (
               <div className="absolute inset-0 z-20 rounded-xl bg-[#091520]/85 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-2 border-2 border-dashed border-[#4bc7f4]">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { memo, useEffect, useRef, type ReactNode } from "react";
 
 interface CloudLayer {
   box: [number, number, number, number];
@@ -107,7 +107,7 @@ const isReducedMotion = () =>
   typeof window !== "undefined" &&
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
+export const SkyBackdrop = memo(function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const cloudRefs = useRef<(HTMLDivElement | null)[]>([]);
   const glowRef = useRef<HTMLDivElement>(null);
@@ -594,4 +594,4 @@ export function SkyBackdrop({ isDark = false }: { isDark?: boolean }) {
       </div>
     </div>
   );
-}
+});
