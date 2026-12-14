@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Mail, Lock, LogOut, Cloud, CheckCircle2 } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -18,6 +18,15 @@ export function AuthModal({ open, onClose, userEmail, onAuthChange }: AuthModalP
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
   const sb = getSupabaseBrowserClient();
@@ -62,12 +71,18 @@ export function AuthModal({ open, onClose, userEmail, onAuthChange }: AuthModalP
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-2xl border border-white/20 bg-white dark:bg-[#0b1322] p-6 shadow-2xl text-[#091520]">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-md rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0d172a] p-6 shadow-2xl text-[#091520] dark:text-[#f1f5f9]"
+      >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Cloud className="w-4 h-4 text-[#0284c7]" />
-            <h2 className="font-display font-bold text-base">
+            <Cloud className="w-4 h-4 text-[#0284c7] dark:text-[#38bdf8]" />
+            <h2 className="font-display font-bold text-base text-[#091520] dark:text-[#f1f5f9]">
               {userEmail ? "Cloud Sync Account" : "Sign In for Cloud Sync"}
             </h2>
           </div>
@@ -75,9 +90,10 @@ export function AuthModal({ open, onClose, userEmail, onAuthChange }: AuthModalP
             type="button"
             onClick={onClose}
             aria-label="Close auth modal"
-            className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#091520] dark:text-[#f1f5f9] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-3.5 h-3.5" />
+            <span>Close</span>
           </button>
         </div>
 
@@ -101,43 +117,43 @@ export function AuthModal({ open, onClose, userEmail, onAuthChange }: AuthModalP
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-3.5">
-            <p className="text-xs text-[#5a6b7a]">
+            <p className="text-xs text-[#4a5d6e] dark:text-[#cbd5e1]">
               BriefReady works locally without an account. Sign in to sync project rooms, SOW snapshots, and calibrated rates across devices.
             </p>
-            <div className="flex gap-1 p-1 rounded-lg bg-black/5 text-xs font-medium">
+            <div className="flex gap-1 p-1 rounded-lg bg-black/5 dark:bg-white/8 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setMode("signin")}
-                className={`flex-1 py-1.5 rounded-md cursor-pointer ${mode === "signin" ? "bg-white shadow-sm font-semibold" : "text-[#5a6b7a]"}`}
+                className={`flex-1 py-1.5 rounded-md cursor-pointer ${mode === "signin" ? "bg-white dark:bg-[#1e293b] text-[#091520] dark:text-[#f1f5f9] shadow-sm font-semibold" : "text-[#5a6b7a] dark:text-[#94a3b8]"}`}
               >
                 Sign In
               </button>
               <button
                 type="button"
                 onClick={() => setMode("signup")}
-                className={`flex-1 py-1.5 rounded-md cursor-pointer ${mode === "signup" ? "bg-white shadow-sm font-semibold" : "text-[#5a6b7a]"}`}
+                className={`flex-1 py-1.5 rounded-md cursor-pointer ${mode === "signup" ? "bg-white dark:bg-[#1e293b] text-[#091520] dark:text-[#f1f5f9] shadow-sm font-semibold" : "text-[#5a6b7a] dark:text-[#94a3b8]"}`}
               >
                 Create Account
               </button>
             </div>
-            <label className="block text-xs font-medium">
+            <label className="block text-xs font-medium text-[#091520] dark:text-[#f1f5f9]">
               Email
-              <div className="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-[rgba(28,55,73,0.18)] bg-white/80">
-                <Mail className="w-3.5 h-3.5 text-[#5a6b7a]" />
+              <div className="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-[rgba(28,55,73,0.18)] dark:border-white/15 bg-white dark:bg-[#132038]">
+                <Mail className="w-3.5 h-3.5 text-[#5a6b7a] dark:text-[#94a3b8]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@studio.com"
-                  className="w-full bg-transparent text-xs outline-none"
+                  className="w-full bg-transparent text-xs text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] outline-none"
                 />
               </div>
             </label>
-            <label className="block text-xs font-medium">
+            <label className="block text-xs font-medium text-[#091520] dark:text-[#f1f5f9]">
               Password
-              <div className="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-[rgba(28,55,73,0.18)] bg-white/80">
-                <Lock className="w-3.5 h-3.5 text-[#5a6b7a]" />
+              <div className="mt-1 flex items-center gap-2 px-3 py-2 rounded-xl border border-[rgba(28,55,73,0.18)] dark:border-white/15 bg-white dark:bg-[#132038]">
+                <Lock className="w-3.5 h-3.5 text-[#5a6b7a] dark:text-[#94a3b8]" />
                 <input
                   type="password"
                   required
@@ -145,7 +161,7 @@ export function AuthModal({ open, onClose, userEmail, onAuthChange }: AuthModalP
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Min 6 characters"
-                  className="w-full bg-transparent text-xs outline-none"
+                  className="w-full bg-transparent text-xs text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] outline-none"
                 />
               </div>
             </label>
@@ -154,7 +170,7 @@ export function AuthModal({ open, onClose, userEmail, onAuthChange }: AuthModalP
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-[#091520] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              className="w-full py-2.5 rounded-xl text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] hover:opacity-90 disabled:opacity-50 cursor-pointer"
             >
               {loading ? "Authenticating..." : mode === "signin" ? "Sign In" : "Create Account"}
             </button>

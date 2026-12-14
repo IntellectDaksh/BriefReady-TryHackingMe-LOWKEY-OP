@@ -319,7 +319,7 @@ export function BriefEditorPane({
                 Handoff &darr;
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 mt-1 w-48 rounded-xl border border-[rgba(28,55,73,0.18)] bg-white dark:bg-[#0f172a] shadow-xl z-30 py-1 text-xs">
+                <div className="absolute right-0 mt-1 w-48 rounded-xl border border-[rgba(28,55,73,0.18)] dark:border-white/15 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f1f5f9] shadow-xl z-30 py-1 text-xs">
                   <button
                     type="button"
                     onClick={() =>
@@ -329,7 +329,7 @@ export function BriefEditorPane({
                         "application/json"
                       )
                     }
-                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer"
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
                     Linear Tasks (JSON)
                   </button>
@@ -338,7 +338,7 @@ export function BriefEditorPane({
                     onClick={() =>
                       triggerDownload("briefready-jira.csv", exportJiraCsv(audit), "text/csv")
                     }
-                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer"
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
                     Jira Import (CSV)
                   </button>
@@ -351,7 +351,7 @@ export function BriefEditorPane({
                         "text/markdown"
                       )
                     }
-                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer"
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
                     Notion Spec (Markdown)
                   </button>
@@ -367,7 +367,7 @@ export function BriefEditorPane({
                         "text/markdown"
                       )
                     }
-                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 cursor-pointer font-semibold text-[#0f9a6e]"
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer font-semibold text-[#0f9a6e] dark:text-[#34d399]"
                   >
                     Contract Packet (MD)
                   </button>

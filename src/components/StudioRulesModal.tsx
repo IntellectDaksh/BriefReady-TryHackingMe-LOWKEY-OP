@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, Plus, Trash2, Sliders, ShieldAlert, TrendingUp } from "lucide-react";
 import { DISCIPLINE_LABELS, type CreativeDiscipline } from "@/lib/briefready/types";
 import {
@@ -32,6 +32,15 @@ export function StudioRulesModal({
   const [prompt, setPrompt] = useState("");
   const [exclusion, setExclusion] = useState("");
   const [actualHoursInput, setActualHoursInput] = useState("");
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -97,30 +106,44 @@ export function StudioRulesModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl border border-white/20 bg-white dark:bg-[#0b1322] p-5 shadow-2xl text-[#091520] space-y-5">
-        <div className="flex items-center justify-between border-b border-black/10 pb-3">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-sm p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0d172a] p-5 shadow-2xl text-[#091520] dark:text-[#f1f5f9] space-y-5"
+      >
+        <div className="flex items-center justify-between border-b border-black/10 dark:border-white/12 pb-3">
           <div className="flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[#0284c7]" />
-            <h2 className="font-display font-bold text-base">Studio Lexicon &amp; Effort Calibration</h2>
+            <Sliders className="w-4 h-4 text-[#0284c7] dark:text-[#38bdf8]" />
+            <h2 className="font-display font-bold text-base text-[#091520] dark:text-[#f1f5f9]">
+              Studio Lexicon &amp; Effort Calibration
+            </h2>
           </div>
-          <button type="button" onClick={onClose} className="p-1.5 rounded-lg hover:bg-black/5 cursor-pointer">
-            <X className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close studio rules"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-[#091520] dark:text-[#f1f5f9] bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Close</span>
           </button>
         </div>
 
         {/* Calibration */}
-        <section className="space-y-2 p-3.5 rounded-xl bg-[#0284c7]/8 border border-[#0284c7]/20">
+        <section className="space-y-2 p-3.5 rounded-xl bg-[#0284c7]/10 dark:bg-[#38bdf8]/10 border border-[#0284c7]/25 dark:border-[#38bdf8]/25">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-xs font-bold">
-              <TrendingUp className="w-3.5 h-3.5 text-[#0284c7]" />
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#091520] dark:text-[#f1f5f9]">
+              <TrendingUp className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
               Effort Calibration ({DISCIPLINE_LABELS[currentDiscipline]})
             </div>
-            <span className="font-mono text-[11px] font-semibold text-[#0284c7]">
+            <span className="font-mono text-[11px] font-semibold text-[#0284c7] dark:text-[#38bdf8]">
               {cal.sampleCount > 0 ? `${cal.factor}x (${cal.sampleCount} logged)` : "1.0x (Baseline)"}
             </span>
           </div>
-          <p className="text-[11.5px] text-[#5a6b7a]">
+          <p className="text-[11.5px] text-[#4a5d6e] dark:text-[#cbd5e1]">
             Log actual hours spent after finishing a project (est. {currentEstimatedHours}h) to calibrate future quotes automatically.
           </p>
           <div className="flex gap-2">
@@ -130,12 +153,12 @@ export function StudioRulesModal({
               value={actualHoursInput}
               onChange={(e) => setActualHoursInput(e.target.value)}
               placeholder={`Actual hours spent (est. ${currentEstimatedHours}h)`}
-              className="flex-1 rounded-lg border border-black/15 bg-white/90 px-3 py-1.5 text-xs"
+              className="flex-1 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#132038] text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] px-3 py-1.5 text-xs outline-none focus:border-[#38bdf8]"
             />
             <button
               type="button"
               onClick={logActual}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
             >
               Log Actual
             </button>
@@ -144,8 +167,8 @@ export function StudioRulesModal({
 
         {/* Custom Lexicon */}
         <section className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-bold">
-            <ShieldAlert className="w-3.5 h-3.5 text-[#b7741a]" />
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#091520] dark:text-[#f1f5f9]">
+            <ShieldAlert className="w-3.5 h-3.5 text-[#b7741a] dark:text-[#fbcf7d]" />
             Custom Red-Flag Phrases
           </div>
           <div className="grid sm:grid-cols-2 gap-2">
@@ -154,7 +177,7 @@ export function StudioRulesModal({
               value={phrase}
               onChange={(e) => setPhrase(e.target.value)}
               placeholder='Trigger phrase (e.g. "ASAP", "unlimited")'
-              className="rounded-lg border border-black/15 bg-white/90 px-3 py-1.5 text-xs"
+              className="rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#132038] text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] px-3 py-1.5 text-xs outline-none focus:border-[#38bdf8]"
             />
             <div className="flex gap-1.5">
               <input
@@ -162,12 +185,13 @@ export function StudioRulesModal({
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="Question to ask client..."
-                className="flex-1 rounded-lg border border-black/15 bg-white/90 px-3 py-1.5 text-xs"
+                className="flex-1 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#132038] text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] px-3 py-1.5 text-xs outline-none focus:border-[#38bdf8]"
               />
               <button
                 type="button"
                 onClick={addRule}
-                className="px-2.5 py-1.5 rounded-lg bg-[#091520] text-white text-xs cursor-pointer"
+                aria-label="Add rule"
+                className="px-2.5 py-1.5 rounded-lg bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] text-xs cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -176,12 +200,12 @@ export function StudioRulesModal({
           {profile.customLexicon.length > 0 && (
             <div className="space-y-1.5 pt-1">
               {profile.customLexicon.map((r) => (
-                <div key={r.id} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-black/5">
+                <div key={r.id} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/8 text-[#091520] dark:text-[#f1f5f9]">
                   <div>
                     <span className="font-semibold">&ldquo;{r.phrase}&rdquo;</span> &rarr;{" "}
-                    <span className="text-[#5a6b7a]">{r.prompt}</span>
+                    <span className="text-[#4a5d6e] dark:text-[#cbd5e1]">{r.prompt}</span>
                   </div>
-                  <button type="button" onClick={() => removeRule(r.id)} className="text-[#c92a35] cursor-pointer">
+                  <button type="button" onClick={() => removeRule(r.id)} className="text-[#c92a35] dark:text-[#fb7185] cursor-pointer">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -192,19 +216,19 @@ export function StudioRulesModal({
 
         {/* Custom Exclusions */}
         <section className="space-y-2">
-          <div className="text-xs font-bold">Default Out-of-Scope Shield Clauses</div>
+          <div className="text-xs font-bold text-[#091520] dark:text-[#f1f5f9]">Default Out-of-Scope Shield Clauses</div>
           <div className="flex gap-2">
             <input
               type="text"
               value={exclusion}
               onChange={(e) => setExclusion(e.target.value)}
               placeholder='e.g. "Paid font/stock licensing billed separately"'
-              className="flex-1 rounded-lg border border-black/15 bg-white/90 px-3 py-1.5 text-xs"
+              className="flex-1 rounded-lg border border-black/15 dark:border-white/15 bg-white dark:bg-[#132038] text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] px-3 py-1.5 text-xs outline-none focus:border-[#38bdf8]"
             />
             <button
               type="button"
               onClick={addExclusion}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white cursor-pointer"
+              className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
             >
               Add
             </button>
@@ -212,9 +236,9 @@ export function StudioRulesModal({
           {profile.customExclusions.length > 0 && (
             <div className="space-y-1 pt-1">
               {profile.customExclusions.map((ex, i) => (
-                <div key={`${ex}-${i}`} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-black/5">
+                <div key={`${ex}-${i}`} className="flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/8 text-[#091520] dark:text-[#f1f5f9]">
                   <span>{ex}</span>
-                  <button type="button" onClick={() => removeExclusion(i)} className="text-[#c92a35] cursor-pointer">
+                  <button type="button" onClick={() => removeExclusion(i)} className="text-[#c92a35] dark:text-[#fb7185] cursor-pointer">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
