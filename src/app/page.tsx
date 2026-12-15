@@ -85,7 +85,7 @@ export default function HomePage() {
               href="/login"
               className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors"
             >
-              Demo Account
+              Sign in
             </Link>
             <button
               type="button"
