@@ -10,6 +10,7 @@ export default function HomePage() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [heroBrief, setHeroBrief] = useState('');
+  const [navigatingToApp, setNavigatingToApp] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -19,8 +20,19 @@ export default function HomePage() {
     });
   }, []);
 
+  const goToApp = () => {
+    setNavigatingToApp(true);
+    setTimeout(() => {
+      router.push('/app');
+    }, 320);
+  };
+
   const handleGetStarted = () => {
-    router.push(isLoggedIn ? '/app' : '/login');
+    if (isLoggedIn) {
+      goToApp();
+    } else {
+      router.push('/login');
+    }
   };
 
   const handleTryBrief = (e: React.FormEvent) => {
@@ -33,31 +45,38 @@ export default function HomePage() {
         // ignore storage errors
       }
     }
-    router.push('/app');
+    goToApp();
   };
 
   return (
     <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
 
-      {/* Top Navigation */}
-      <header className="relative z-20 shrink-0">
-        <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
-            <span className="h-7 w-7 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] flex items-center justify-center text-xs font-bold tracking-tight">
-              L
-            </span>
-            <span className="text-[16px] font-semibold tracking-tight">Lockin</span>
-          </Link>
+      {/* Smooth Skeleton Transition Overlay when entering Workbench */}
+      {navigatingToApp && (
+        <div className="fixed inset-0 z-50 bg-white/85 dark:bg-[#0b1120]/90 backdrop-blur-xl flex flex-col p-6 transition-opacity duration-300">
+          <div className="h-12 w-full max-w-6xl mx-auto rounded-xl bg-black/5 dark:bg-white/10 animate-pulse mb-6" />
+          <div className="flex-1 max-w-6xl w-full mx-auto grid grid-cols-12 gap-6">
+            <div className="hidden md:block col-span-3 rounded-2xl bg-black/5 dark:bg-white/10 animate-pulse" />
+            <div className="col-span-12 md:col-span-9 flex flex-col items-center justify-center gap-4">
+              <div className="h-8 w-64 rounded-lg bg-black/5 dark:bg-white/10 animate-pulse" />
+              <div className="h-32 w-full max-w-xl rounded-2xl bg-black/5 dark:bg-white/10 animate-pulse" />
+            </div>
+          </div>
+        </div>
+      )}
 
-          {/* Centered Floating Pill */}
-          <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/75 dark:bg-[#0f172a]/75 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
-            <Link
-              href="/app"
-              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors"
+      {/* Centered Floating Pill Navigation (No duplicate Workbench, no Lockin title above) */}
+      <header className="relative z-20 shrink-0 pt-4">
+        <div className="mx-auto max-w-[1400px] px-6 flex items-center justify-center">
+          <nav className="flex items-center gap-1 p-1.5 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
+            <button
+              type="button"
+              onClick={goToApp}
+              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
             >
               Workbench
-            </Link>
+            </button>
             <Link
               href="/login"
               className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors"
@@ -82,35 +101,64 @@ export default function HomePage() {
               {isLoggedIn ? 'Open App' : 'Let’s get started'}
             </button>
           </nav>
-
-          {/* Right Link */}
-          <div className="flex items-center gap-4 text-[13px] font-medium">
-            <button
-              type="button"
-              onClick={handleGetStarted}
-              className="text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
-            >
-              {isLoggedIn ? 'Workbench' : 'Sign in'}
-            </button>
-          </div>
         </div>
       </header>
 
-      {/* Centered Hero */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-8">
+      {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-6">
         <div className="relative max-w-4xl">
-          {/* Tilted Floating Tags */}
-          <span className="hidden md:inline-flex items-center px-3 py-1 rounded-lg bg-white/90 dark:bg-[#1e293b]/90 text-[#091520] dark:text-white text-[11px] font-semibold shadow-md border border-black/10 dark:border-white/15 -rotate-6 absolute -top-5 -left-10">
+          {/* Decorative Hand-Drawn Squiggles & Geometric Accents */}
+          <svg
+            aria-hidden="true"
+            className="hidden md:block absolute -top-14 -right-24 w-16 h-16 text-amber-400/90 pointer-events-none"
+            viewBox="0 0 64 64"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          >
+            <path d="M12 42 C18 22, 30 22, 26 36 C22 48, 36 46, 40 28 C44 14, 54 18, 52 34" />
+          </svg>
+
+          <svg
+            aria-hidden="true"
+            className="hidden md:block absolute -bottom-10 -left-24 w-16 h-12 text-lime-400/90 pointer-events-none"
+            viewBox="0 0 64 48"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          >
+            <path d="M8 24 C16 8, 48 8, 56 24 C48 40, 16 40, 8 24 Z" />
+          </svg>
+
+          <svg
+            aria-hidden="true"
+            className="hidden md:block absolute top-1/2 -right-28 w-14 h-8 text-pink-400/80 pointer-events-none"
+            viewBox="0 0 56 32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          >
+            <path d="M4 20 L16 8 L28 24 L40 10 L52 20" />
+          </svg>
+
+          {/* Tilted Sticker Tags overlapping headline */}
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-100/95 text-[#091520] text-[12px] font-semibold shadow-md border border-sky-200 -rotate-6 absolute -top-6 -left-8">
+            <span className="h-2 w-2 rounded-full bg-sky-500" />
             WhatsApp &amp; Emails
           </span>
-          <span className="hidden md:inline-flex items-center px-3 py-1 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[11px] font-semibold shadow-md rotate-6 absolute -top-4 -right-12">
-            Missing Details Flagged
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-pink-100/95 text-[#091520] text-[12px] font-semibold shadow-md border border-pink-200 rotate-6 absolute -top-4 -right-10">
+            <span className="h-2 w-2 rounded-full bg-pink-500" />
+            Missing Details
           </span>
-          <span className="hidden md:inline-flex items-center px-3 py-1 rounded-lg bg-white/90 dark:bg-[#1e293b]/90 text-[#091520] dark:text-white text-[11px] font-semibold shadow-md border border-black/10 dark:border-white/15 rotate-3 absolute -bottom-3 -right-6">
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-100/95 text-[#091520] text-[12px] font-semibold shadow-md border border-violet-200 rotate-3 absolute -bottom-4 -right-4">
+            <span className="h-2 w-2 rounded-full bg-violet-500" />
             Locked SOW PDF
           </span>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-[4.6rem] font-bold tracking-tight leading-[1.03] text-[#091520] dark:text-white">
+          <h1 className="text-5xl sm:text-6xl lg:text-[4.8rem] font-bold tracking-tight leading-[1.03] text-[#091520] dark:text-white">
             Turn vague briefs{' '}
             <span className="text-[#091520]/55 dark:text-white/60 block sm:inline">
               into locked scope.
