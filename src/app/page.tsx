@@ -89,9 +89,37 @@ export default function HomePage() {
             </Link>
             <button
               type="button"
-              onClick={() => {
-                const isDark = document.documentElement.classList.toggle('dark');
-                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+              onClick={(e) => {
+                const applyTheme = () => {
+                  const isDark = document.documentElement.classList.toggle('dark');
+                  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                };
+                const doc = document as Document & {
+                  startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+                };
+                if (!doc.startViewTransition) {
+                  applyTheme();
+                  return;
+                }
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                const endRadius = Math.hypot(
+                  Math.max(x, window.innerWidth - x),
+                  Math.max(y, window.innerHeight - y)
+                );
+                const transition = doc.startViewTransition(applyTheme);
+                transition.ready.then(() => {
+                  document.documentElement.animate(
+                    {
+                      clipPath: [
+                        `circle(0px at ${x}px ${y}px)`,
+                        `circle(${endRadius}px at ${x}px ${y}px)`,
+                      ],
+                    },
+                    { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+                  );
+                });
               }}
               className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
             >
@@ -206,63 +234,63 @@ export default function HomePage() {
           Paste any messy client message. See what they confirmed, spot what&apos;s missing, and send clear follow-up questions in seconds.
         </p>
 
-        {/* Interactive Try-Now Pill */}
+        {/* Interactive Try-Now Pill (bigger & wider) */}
         <form
           onSubmit={handleTryBrief}
-          className="mt-7 w-full max-w-xl flex items-center gap-2 p-1.5 rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-black/15 dark:border-white/20 shadow-xl"
+          className="mt-8 w-full max-w-2xl flex items-center gap-2 p-2 rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-black/15 dark:border-white/20 shadow-xl"
         >
           <input
             type="text"
             value={heroBrief}
             onChange={(e) => setHeroBrief(e.target.value)}
             placeholder='Paste a brief: e.g. "Need a modern website ASAP with a form"'
-            className="flex-1 bg-transparent px-4 py-2.5 text-[14px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
+            className="flex-1 bg-transparent px-5 py-3 text-[15px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
           />
           <button
             type="submit"
-            className="shrink-0 px-5 py-2.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+            className="shrink-0 px-6 py-3 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[14px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
             Check Brief
           </button>
         </form>
       </main>
-      {/* Dark-mode only Lighthouse on Home page */}
+      {/* Dark-mode only Lighthouse on Home page (larger, tucked behind clouds, main beam across night sky) */}
       <div
         aria-hidden="true"
-        className="hidden dark:block pointer-events-none fixed bottom-0 right-[6%] sm:right-[14%] z-[6]"
+        className="hidden dark:block pointer-events-none fixed bottom-0 right-[4%] sm:right-[10%] z-[1]"
       >
         <svg
-          width="110"
-          height="210"
-          viewBox="0 0 110 210"
+          width="240"
+          height="460"
+          viewBox="0 0 240 460"
           fill="none"
-          className="w-20 sm:w-28 h-auto drop-shadow-[0_0_24px_rgba(253,230,138,0.25)]"
+          className="w-40 sm:w-56 h-auto opacity-85 drop-shadow-[0_0_40px_rgba(253,230,138,0.3)]"
         >
-          {/* Soft rotating/angled light beam from lantern */}
+          {/* Main sweeping light beam from lighthouse lantern */}
           <polygon
-            points="55,34 -120,0 -120,95"
+            points="120,76 -520,-180 -520,160"
             fill="url(#lighthouseBeam)"
-            opacity="0.45"
+            opacity="0.55"
           />
           <defs>
             <linearGradient id="lighthouseBeam" x1="100%" y1="50%" x2="0%" y2="50%">
-              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.65" />
+              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.7" />
               <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
             </linearGradient>
           </defs>
           {/* Cliff / base */}
-          <path d="M12 210 L26 178 L84 178 L98 210 Z" fill="#0f172a" />
+          <path d="M26 460 L58 390 L182 390 L214 460 Z" fill="#0f172a" />
           {/* Tower body */}
-          <path d="M40 178 L46 52 L64 52 L70 178 Z" fill="#1e293b" />
+          <path d="M88 390 L102 114 L138 114 L152 390 Z" fill="#1e293b" />
           {/* Subtle stripe */}
-          <path d="M43 122 L67 122 L68 140 L42 140 Z" fill="#334155" />
+          <path d="M94 268 L146 268 L148 308 L92 308 Z" fill="#334155" />
           {/* Gallery deck */}
-          <rect x="41" y="47" width="28" height="5" rx="2" fill="#0f172a" />
+          <rect x="90" y="104" width="60" height="10" rx="4" fill="#0f172a" />
           {/* Lantern room glow */}
-          <rect x="46" y="28" width="18" height="19" rx="2" fill="#fde68a" />
+          <rect x="100" y="64" width="40" height="40" rx="4" fill="#fde68a" />
           {/* Roof cap */}
-          <path d="M44 28 L55 15 L66 28 Z" fill="#0f172a" />
-          <circle cx="55" cy="14" r="2.5" fill="#fde68a" />
+          <path d="M96 64 L120 34 L144 64 Z" fill="#0f172a" />
+          <circle cx="120" cy="32" r="5" fill="#fde68a" />
         </svg>
       </div>
     </div>
