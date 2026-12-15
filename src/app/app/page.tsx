@@ -730,9 +730,9 @@ export default function HomePage() {
                 </div>
               </div>
             ) : (
-              <div className={!audit ? "workbench-surface rounded-2xl p-5 sm:p-6 shadow-xl space-y-4" : "space-y-2.5"}>
+              <div className={!audit ? "space-y-5" : "space-y-2.5"}>
                 {!audit && (
-                  <h1 className="text-center font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#091520] dark:text-[#f1f5f9]">
+                  <h1 className="text-center font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#091520] dark:text-[#f8fafc] drop-shadow-sm">
                     What did the client send?
                   </h1>
                 )}
@@ -760,7 +760,7 @@ export default function HomePage() {
                   }}
                 />
 
-                <div className="rounded-2xl bg-white dark:bg-[#0d172a] border border-black/12 dark:border-white/15 shadow-sm focus-within:border-[#4bc7f4] transition-colors">
+                <div className="rounded-3xl bg-white/95 dark:bg-[#0d172a]/92 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-2xl focus-within:border-[#4bc7f4] transition-all">
                   <label htmlFor="client-request-input" className="sr-only">
                     Client project request
                   </label>
