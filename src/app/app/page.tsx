@@ -97,7 +97,7 @@ const THEME_KEY = "briefready_theme";
 export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [composerExpanded, setComposerExpanded] = useState(true);
-  const [leftTab, setLeftTab] = useState<"redline" | "readiness">("redline");
+  const [workspaceTab, setWorkspaceTab] = useState<"overview" | "checklist" | "questions" | "quote">("overview");
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [activeExampleLabel, setActiveExampleLabel] = useState<string | null>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
@@ -723,7 +723,7 @@ export default function HomePage() {
             ) : (
               <div className={!audit ? "space-y-5" : "space-y-2.5"}>
                 {!audit && (
-                  <h1 className="text-center font-display text-3xl sm:text-4xl font-medium tracking-[-0.015em] text-[#1b3042]/90 dark:text-[#e8eef5]/95">
+                  <h1 className="text-center font-display text-3xl sm:text-4xl font-normal tracking-[-0.02em] text-[#1b3042]/90 dark:text-[#e8eef5]/95">
                     What did the client send?
                   </h1>
                 )}
@@ -911,78 +911,90 @@ export default function HomePage() {
           </section>
 
           {audit && (
-            <>
-              <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div id="source-pane" className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-3 scroll-mt-16 animate-panel-in">
-                  <div className="inline-flex self-start rounded-lg p-0.5 workbench-surface text-xs font-medium">
+            <div className="max-w-4xl w-full mx-auto flex flex-col gap-4 animate-panel-in">
+              {/* Clean 4-Tab Workspace Navigation (Zero Side Gaps, Zero Overload) */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl workbench-surface text-xs font-medium">
+                  {(
+                    [
+                      { id: "overview", label: "Overview" },
+                      { id: "checklist", label: `Checklist (${audit.items.length})` },
+                      { id: "questions", label: `Questions (${audit.questions.length})` },
+                      { id: "quote", label: "Quote & Milestones" },
+                    ] as const
+                  ).map((tab) => (
                     <button
+                      key={tab.id}
                       type="button"
-                      onClick={() => setLeftTab("redline")}
-                      className={`px-3 py-1 rounded-md cursor-pointer transition-colors ${
-                        leftTab === "redline"
-                          ? "bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520]"
-                          : "text-[#3d5163] dark:text-[#cbd5e1]"
+                      onClick={() => setWorkspaceTab(tab.id)}
+                      className={`px-3.5 py-1.5 rounded-lg transition-colors cursor-pointer ${
+                        workspaceTab === tab.id
+                          ? "bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] font-semibold"
+                          : "text-[#3d5163] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white"
                       }`}
                     >
-                      Client Message
+                      {tab.label}
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setLeftTab("readiness")}
-                      className={`px-3 py-1 rounded-md cursor-pointer transition-colors ${
-                        leftTab === "readiness"
-                          ? "bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520]"
-                          : "text-[#3d5163] dark:text-[#cbd5e1]"
-                      }`}
-                    >
-                      Quote &amp; Readiness
-                    </button>
-                  </div>
-                  {leftTab === "redline" ? (
-                    <>
-                      <RedlineSourcePane
-                        rawText={audit.rawText}
-                        items={audit.items}
-                        activeItemId={activeItemId}
-                        onSelectItem={setActiveItemId}
-                      />
-                      <div className="workbench-surface rounded-xl p-4 space-y-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-[#091520] dark:text-[#f1f5f9]">
-                            Brief Readiness
-                          </span>
-                          <span className="font-mono font-semibold text-[#091520] dark:text-[#f1f5f9]">
-                            {Math.round((audit.summary.confirmedCount / Math.max(1, audit.items.length)) * 100)}%
-                          </span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                          <div className="rounded-lg bg-[#0f9a6e]/10 py-2">
-                            <div className="font-bold text-[#0f9a6e] dark:text-[#34d399]">{audit.summary.confirmedCount}</div>
-                            <div className="text-[11px] text-[#3d5163] dark:text-[#cbd5e1]">Confirmed</div>
-                          </div>
-                          <div className="rounded-lg bg-[#b7741a]/12 py-2">
-                            <div className="font-bold text-[#9a5b0c] dark:text-[#fbcf7d]">{audit.summary.unclearCount}</div>
-                            <div className="text-[11px] text-[#3d5163] dark:text-[#cbd5e1]">Unclear</div>
-                          </div>
-                          <div className="rounded-lg bg-[#c92a35]/10 py-2">
-                            <div className="font-bold text-[#c92a35] dark:text-[#fda4af]">{audit.summary.missingCount}</div>
-                            <div className="text-[11px] text-[#3d5163] dark:text-[#cbd5e1]">Missing</div>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => setLeftTab("readiness")}
-                          className="w-full py-1.5 rounded-lg text-xs font-medium text-[#0284c7] dark:text-[#38bdf8] hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
-                        >
-                          Open Quote &amp; Milestones Calculator &rarr;
-                        </button>
-                      </div>
-                    </>
-                  ) : (
-                    <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
-                  )}
+                  ))}
                 </div>
-                <div id="brief-pane" className="lg:col-span-7 scroll-mt-16 animate-panel-in">
+
+                <div className="flex items-center gap-2 text-xs text-[#3d5163] dark:text-[#cbd5e1]">
+                  <span className="px-2.5 py-1 rounded-full bg-[#0f9a6e]/12 text-[#0f9a6e] dark:text-[#34d399] font-medium">
+                    {audit.summary.confirmedCount} Confirmed
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#b7741a]/14 text-[#9a5b0c] dark:text-[#fbcf7d] font-medium">
+                    {audit.summary.unclearCount} Unclear
+                  </span>
+                  <span className="px-2.5 py-1 rounded-full bg-[#c92a35]/12 text-[#c92a35] dark:text-[#fda4af] font-medium">
+                    {audit.summary.missingCount} Missing
+                  </span>
+                </div>
+              </div>
+
+              {workspaceTab === "overview" && (
+                <div className="flex flex-col gap-4">
+                  <RedlineSourcePane
+                    rawText={audit.rawText}
+                    items={audit.items}
+                    activeItemId={activeItemId}
+                    onSelectItem={(id) => {
+                      setActiveItemId(id);
+                      setWorkspaceTab("checklist");
+                    }}
+                  />
+                  <div className="workbench-surface rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-0.5">
+                      <div className="text-sm font-semibold text-[#091520] dark:text-[#f1f5f9]">
+                        {audit.summary.unclearCount + audit.summary.missingCount === 0
+                          ? "Brief is ready to quote and lock"
+                          : `${audit.summary.unclearCount + audit.summary.missingCount} details need clarification before quoting`}
+                      </div>
+                      <p className="text-xs text-[#3d5163] dark:text-[#cbd5e1]">
+                        Review the checklist to fill answers inline, or copy prioritized questions for your client.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setWorkspaceTab("checklist")}
+                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+                      >
+                        Review Checklist &rarr;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setWorkspaceTab("questions")}
+                        className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-black/12 dark:border-white/15 cursor-pointer"
+                      >
+                        Client Questions ({audit.questions.length})
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {workspaceTab === "checklist" && (
+                <div id="brief-pane" className="scroll-mt-16">
                   <BriefEditorPane
                     audit={audit}
                     onChangeAudit={updateAuditWithHistory}
@@ -997,18 +1009,33 @@ export default function HomePage() {
                     onLockSow={handleLockSow}
                   />
                 </div>
-              </section>
+              )}
 
-              <div id="questions-pane" className="scroll-mt-16 animate-panel-in">
-                <QuestionsAndMergeSection
+              {workspaceTab === "questions" && (
+                <div id="questions-pane" className="scroll-mt-16">
+                  <QuestionsAndMergeSection
+                    audit={audit}
+                    onChangeAudit={updateAuditWithHistory}
+                    onSelectItem={(id) => {
+                      setActiveItemId(id);
+                      setWorkspaceTab("checklist");
+                    }}
+                  />
+                </div>
+              )}
+
+              {workspaceTab === "quote" && (
+                <ScopeReadinessPanel
                   audit={audit}
-                  onChangeAudit={updateAuditWithHistory}
-                  onSelectItem={setActiveItemId}
+                  onSelectItem={(id) => {
+                    setActiveItemId(id);
+                    setWorkspaceTab("checklist");
+                  }}
                 />
-              </div>
+              )}
 
               <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#3d5163]">
-                <span>BriefReady • Deterministic Span-Verified Auditor • 221-Case Verified</span>
+                <span>BriefReady • Span-Verified Brief Auditor • 221-Case Verified</span>
                 <a
                   href="#top"
                   onClick={(e) => {
@@ -1020,7 +1047,7 @@ export default function HomePage() {
                   Back to top ↑
                 </a>
               </footer>
-            </>
+            </div>
           )}
           </main>
         </div>
