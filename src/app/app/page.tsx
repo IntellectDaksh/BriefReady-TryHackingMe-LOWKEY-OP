@@ -732,7 +732,7 @@ export default function HomePage() {
             ) : (
               <div className={!audit ? "space-y-5" : "space-y-2.5"}>
                 {!audit && (
-                  <h1 className="text-center font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#091520] dark:text-[#f8fafc] drop-shadow-sm">
+                  <h1 className="text-center font-display text-3xl sm:text-4xl font-medium tracking-[-0.015em] text-[#1b3042]/90 dark:text-[#e8eef5]/95">
                     What did the client send?
                   </h1>
                 )}
