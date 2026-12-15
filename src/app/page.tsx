@@ -208,6 +208,45 @@ export default function HomePage() {
           </button>
         </form>
       </main>
+      {/* Dark-mode only Lighthouse on Home page */}
+      <div
+        aria-hidden="true"
+        className="hidden dark:block pointer-events-none fixed bottom-0 right-[6%] sm:right-[14%] z-[6]"
+      >
+        <svg
+          width="110"
+          height="210"
+          viewBox="0 0 110 210"
+          fill="none"
+          className="w-20 sm:w-28 h-auto drop-shadow-[0_0_24px_rgba(253,230,138,0.25)]"
+        >
+          {/* Soft rotating/angled light beam from lantern */}
+          <polygon
+            points="55,34 -120,0 -120,95"
+            fill="url(#lighthouseBeam)"
+            opacity="0.45"
+          />
+          <defs>
+            <linearGradient id="lighthouseBeam" x1="100%" y1="50%" x2="0%" y2="50%">
+              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          {/* Cliff / base */}
+          <path d="M12 210 L26 178 L84 178 L98 210 Z" fill="#0f172a" />
+          {/* Tower body */}
+          <path d="M40 178 L46 52 L64 52 L70 178 Z" fill="#1e293b" />
+          {/* Subtle stripe */}
+          <path d="M43 122 L67 122 L68 140 L42 140 Z" fill="#334155" />
+          {/* Gallery deck */}
+          <rect x="41" y="47" width="28" height="5" rx="2" fill="#0f172a" />
+          {/* Lantern room glow */}
+          <rect x="46" y="28" width="18" height="19" rx="2" fill="#fde68a" />
+          {/* Roof cap */}
+          <path d="M44 28 L55 15 L66 28 Z" fill="#0f172a" />
+          <circle cx="55" cy="14" r="2.5" fill="#fde68a" />
+        </svg>
+      </div>
     </div>
   );
 }
