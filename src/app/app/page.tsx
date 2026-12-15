@@ -481,27 +481,22 @@ export default function HomePage() {
               : "border-black/[0.06] bg-white/35"
           }`}
         >
-          <div className="w-full px-3 sm:px-5 h-13 flex items-center justify-between gap-3">
+          <div className="w-full px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setSidebarOpen((v) => !v)}
-                title={sidebarOpen ? "Dissolve sidebar" : "Open brief history sidebar"}
+                title={sidebarOpen ? "Hide sidebar" : "Open brief history sidebar"}
                 aria-label="Toggle sidebar"
                 className="p-1.5 rounded-lg border border-black/10 dark:border-white/15 bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] hover:bg-black/5 dark:hover:bg-white/15 cursor-pointer"
               >
                 <PanelLeft className="w-4 h-4" />
               </button>
-              <Link href="/" className="flex items-center gap-2.5 shrink-0">
-                <LogoMark size={25} />
-                <div className="flex items-baseline gap-2 whitespace-nowrap">
-                  <span className="font-display font-bold text-base tracking-tight text-[#091520]">
-                    BriefReady
-                  </span>
-                  <span className="hidden xl:inline text-xs text-[#4a5d6e]">
-                    Scope-Lock Redliner
-                  </span>
-                </div>
+              <Link href="/" className="flex items-center gap-2 shrink-0">
+                <LogoMark size={24} />
+                <span className="font-display font-semibold text-base tracking-tight text-[#091520] dark:text-[#f1f5f9]">
+                  BriefReady
+                </span>
               </Link>
             </div>
 
@@ -540,6 +535,7 @@ export default function HomePage() {
                   </span>
                 );
               })()}
+              {audit && (
               <div className="hidden sm:flex items-center gap-1 shrink-0">
                 <button
                   type="button"
@@ -560,12 +556,7 @@ export default function HomePage() {
                   <Redo2 className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <div className="hidden xl:flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/80 border border-[rgba(28,55,73,0.14)]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
-                <span className="text-[11.5px]">
-                  {audit?.engineMode === "gemini+verifier" ? "Gemini + Verifier" : "Verifier Active"}
-                </span>
-              </div>
+              )}
               <div
                 role="group"
                 aria-label="Color theme"
