@@ -13,6 +13,8 @@ import {
   HelpCircle,
   Image as ImageIcon,
   Link2,
+  Mic,
+  MicOff,
   Moon,
   NotebookPen,
   Palette,
@@ -51,6 +53,7 @@ import {
 } from "@/lib/briefready/studioProfile";
 import { parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
 import { cleanVoiceOrHinglish } from "@/lib/briefready/transcriptCleaner";
+import { useVoiceDictation } from "@/lib/briefready/useVoiceDictation";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -129,6 +132,7 @@ export default function HomePage() {
   const [studioProfile, setStudioProfile] = useState<StudioProfile>(DEFAULT_STUDIO_PROFILE);
   const [roomSlug, setRoomSlug] = useState<string | null>(null);
   const [lockedHash, setLockedHash] = useState<string | null>(null);
+  const { isListening, voiceError, start: startMic, stop: stopMic } = useVoiceDictation(setRawText);
 
   useEffect(() => {
     const onScroll = () => setShowFloatingNav(window.scrollY > 260);
@@ -702,7 +706,22 @@ export default function HomePage() {
                   </button>
                 );
               })}
+              <button
+                type="button"
+                onClick={() => (isListening ? stopMic() : startMic(rawText))}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
+                  isListening
+                    ? "bg-[#c92a35] text-white border-[#c92a35] animate-pulse"
+                    : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
+                }`}
+              >
+                {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                {isListening ? "Stop Mic (Listening...)" : "Speak (Voice Mic)"}
+              </button>
             </div>
+            {voiceError && (
+              <p className="mb-2 text-xs text-[#c92a35] dark:text-[#fda4af]">{voiceError}</p>
+            )}
 
             {inputMode !== "text" && (
               <div className="mb-2.5 rounded-lg border border-dashed border-[#4bc7f4] bg-[#eef6fc]/70 p-4 text-center">
@@ -749,7 +768,10 @@ export default function HomePage() {
                 <button
                   type="button"
                   disabled={loading}
-                  onClick={() => void runAudit(rawText)}
+                  onClick={() => {
+                    if (isListening) stopMic();
+                    void runAudit(rawText);
+                  }}
                   className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#091520] text-white hover:bg-[#13293d] disabled:opacity-60 btn-ease cursor-pointer"
                 >
                   {loading ? "Reviewing..." : "Review Brief"}
