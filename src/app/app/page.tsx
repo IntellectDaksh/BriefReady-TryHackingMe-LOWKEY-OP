@@ -477,11 +477,11 @@ export default function HomePage() {
         <header
           className={`sticky top-0 z-20 border-b backdrop-blur-md transition-colors ${
             isDark
-              ? "border-white/10 bg-[#070d16]/75"
-              : "border-[rgba(28,55,73,0.12)] bg-white/75"
+              ? "border-white/[0.06] bg-[#070d16]/40"
+              : "border-black/[0.06] bg-white/35"
           }`}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="w-full px-3 sm:px-5 h-13 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
