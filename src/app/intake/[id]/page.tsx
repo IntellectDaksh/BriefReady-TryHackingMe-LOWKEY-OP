@@ -97,7 +97,7 @@ function ClientIntakeContent() {
             Ask your freelancer or agency to generate a fresh BriefReady client intake link.
           </p>
           <Link
-            href="/"
+            href="/app"
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[#091520] text-white"
           >
             Open BriefReady
@@ -283,7 +283,7 @@ function ClientIntakeContent() {
             </button>
             {formattedReply && !isDbRoom && (
               <Link
-                href={`/?reply=${encodeURIComponent(formattedReply)}`}
+                href={`/app?reply=${encodeURIComponent(formattedReply)}`}
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#0f9a6e] text-white btn-ease"
               >
                 <ExternalLink className="w-3.5 h-3.5" />

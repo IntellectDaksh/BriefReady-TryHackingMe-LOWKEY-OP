@@ -38,7 +38,7 @@ export function AuthFormCard({
       return;
     }
     setLoading(true);
-    const redirectTo = `${window.location.origin}/auth/callback?next=/`;
+    const redirectTo = `${window.location.origin}/auth/callback?next=/app`;
     const { error: err } = await sb.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo },
@@ -63,7 +63,7 @@ export function AuthFormCard({
         const { data, error: err } = await sb.auth.signUp({
           email: email.trim().toLowerCase(),
           password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/` },
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback?next=/app` },
         });
         if (err) throw err;
         if (data.user && data.session) {
