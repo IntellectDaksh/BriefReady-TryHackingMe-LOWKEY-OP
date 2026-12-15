@@ -1,7 +1,7 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpToLine, Check, Copy, FileDown, FileDiff, GitMerge, Link2, Lock } from "lucide-react";
+import { ArrowUpToLine, Check, Copy, FileDown, Link2, Maximize2, X } from "lucide-react";
 import {
   downloadChangeOrderPdf,
   formatChangeOrderText,
@@ -52,6 +52,9 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
   const [followupInput, setFollowupInput] = useState("");
   const [copiedCo, setCopiedCo] = useState(false);
   const [copiedSingleId, setCopiedSingleId] = useState<string | null>(null);
+  const [customMessage, setCustomMessage] = useState<string | null>(null);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [modalDraft, setModalDraft] = useState("");
 
   const moveQuestionToTop = (id: string) => {
     const target = audit.questions.find((q) => q.id === id);
@@ -100,45 +103,50 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
         ``,
       ];
       audit.questions.forEach((q, idx) => {
-        lines.push(`${idx + 1}. ${q.topic} — ${q.question}`);
+        lines.push(`${idx + 1}. ${q.topic}`);
+        lines.push(`   ${q.question}`);
         if (q.options.length > 0) {
-          lines.push(`   Options: ${q.options.join(" | ")}`);
+          lines.push(`   Options: ${q.options.join("  |  ")}`);
         }
+        lines.push(``);
       });
-      lines.push(``, `Once confirmed, I'll send over the locked scope & kickoff schedule.`, `Best regards,`);
+      lines.push(`Once confirmed, I'll send over the locked scope & kickoff schedule.`, ``, `Best regards,`);
       return lines.join("\n");
     }
     if (copyChannel === "whatsapp") {
       const lines = [
-        `Hey! Quick questions before we lock the quote & timeline 👇`,
+        `Hey! Quick questions before we lock the quote & timeline ðŸ‘‡`,
         ``,
       ];
       audit.questions.forEach((q, idx) => {
         lines.push(`*${idx + 1}. ${q.topic}*`);
         lines.push(q.question);
         if (q.options.length > 0) {
-          q.options.forEach((opt) => lines.push(`• ${opt}`));
+          q.options.forEach((opt) => lines.push(`â€¢ ${opt}`));
         }
         lines.push(``);
       });
       return lines.join("\n").trim();
     }
-    // Slack format
     const lines = [
       `> *Scope Clarifications Needed (${audit.questions.length})*`,
       ``,
     ];
     audit.questions.forEach((q, idx) => {
-      lines.push(`• *${idx + 1}. ${q.topic}:* ${q.question}`);
+      lines.push(`â€¢ *${idx + 1}. ${q.topic}*`);
+      lines.push(`  ${q.question}`);
       if (q.options.length > 0) {
         lines.push(`  _${q.options.join("  /  ")}_`);
       }
+      lines.push(``);
     });
-    return lines.join("\n");
+    return lines.join("\n").trim();
   };
 
+  const activeMessageText = customMessage ?? formatQuestionsText();
+
   const handleCopyQuestions = async () => {
-    await navigator.clipboard.writeText(formatQuestionsText());
+    await navigator.clipboard.writeText(activeMessageText);
     setCopiedQuestions(true);
     setTimeout(() => setCopiedQuestions(false), 2000);
   };
@@ -158,7 +166,7 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
     setMergeBanner(
       resolvedIds.length > 0
         ? `Merged reply: ${resolvedIds.length} blocker(s) flipped to Confirmed.`
-        : "No open blockers matched automatically — use the inline Lock input on any item."
+        : "No open blockers matched automatically â€” use the inline Lock input on any item."
     );
     setReplyInput("");
   };
@@ -238,12 +246,77 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
             <span className="text-[10.5px] text-[#5a6b7a] dark:text-[#94a3b8]">
               Ready to copy &amp; send
             </span>
+            <button
+              type="button"
+              onClick={() => {
+                setModalDraft(activeMessageText);
+                setShowEditModal(true);
+              }}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/5 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] hover:bg-black/10 dark:hover:bg-white/20 cursor-pointer"
+            >
+              <Maximize2 className="w-3 h-3" />
+              Edit
+            </button>
           </div>
-          <pre className="whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-[#091520] dark:text-[#f1f5f9] max-h-40 overflow-y-auto">
-            {formatQuestionsText()}
+          <pre className="whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-[#091520] dark:text-[#f1f5f9] max-h-44 overflow-y-auto">
+            {activeMessageText}
           </pre>
         </div>
       </div>
+
+      {showEditModal && (
+        <div
+          onClick={() => setShowEditModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-md p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#0d172a] p-5 shadow-2xl space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-display font-bold text-base text-[#091520] dark:text-[#f1f5f9]">
+                Edit Client Questions ({copyChannel.toUpperCase()})
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowEditModal(false)}
+                aria-label="Close editor"
+                className="p-1.5 rounded-lg text-[#3d5163] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <textarea
+              rows={14}
+              value={modalDraft}
+              onChange={(e) => setModalDraft(e.target.value)}
+              className="w-full rounded-xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#132038] p-3.5 text-xs leading-relaxed text-[#091520] dark:text-[#f1f5f9] focus:border-[#4bc7f4] focus:outline-none"
+            />
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomMessage(null);
+                  setModalDraft(formatQuestionsText());
+                }}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCustomMessage(modalDraft);
+                  setShowEditModal(false);
+                }}
+                className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+              >
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Horizontal Multi-Column Questions Grid */}
       <div className="p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 bg-white/45">
@@ -331,219 +404,12 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
         </div>
       )}
 
-      {/* Bottom Workbench Tabs: Reply Diff Simulator | Change Order Generator */}
-      <div className="border-t border-[rgba(28,55,73,0.12)] px-4 py-4 bg-[#f7f9ff]/75 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex rounded-lg p-0.5 bg-white/70 border border-[rgba(28,55,73,0.14)]">
-            <button
-              type="button"
-              onClick={() => setBottomTab("reply")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold btn-ease cursor-pointer ${
-                bottomTab === "reply"
-                  ? "bg-[#091520] text-white"
-                  : "text-[#3d5163] hover:text-[#091520]"
-              }`}
-            >
-              <GitMerge className="w-3.5 h-3.5" />
-              Client Reply Simulator & Live Diff
-            </button>
-            <button
-              type="button"
-              onClick={() => setBottomTab("change_order")}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold btn-ease cursor-pointer ${
-                bottomTab === "change_order"
-                  ? "bg-[#091520] text-white"
-                  : "text-[#3d5163] hover:text-[#091520]"
-              }`}
-            >
-              <FileDiff className="w-3.5 h-3.5" />
-              Change Order Generator (Post-Lock Diff)
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => downloadSowPdf(audit)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[rgba(28,55,73,0.15)] text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
-          >
-            <FileDown className="w-3.5 h-3.5" />
-            Export Current SOW PDF
-          </button>
-        </div>
-
-        {bottomTab === "reply" ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            <div className="lg:col-span-6 space-y-2">
-              <textarea
-                rows={3}
-                aria-label="Client follow-up reply"
-                value={replyInput}
-                onChange={(e) => setReplyInput(e.target.value)}
-                placeholder='Paste client reply: e.g. "5 pages (Home, About, Menu, Contact, Order). Launch by Friday using Stripe. We will send photos."'
-                className="w-full rounded-lg bg-white border border-[rgba(28,55,73,0.15)] px-3 py-2 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
-              />
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={!replyInput.trim()}
-                  onClick={handleMergeReply}
-                  className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#0f9a6e] text-white hover:bg-[#0c825c] disabled:opacity-50 btn-ease cursor-pointer"
-                >
-                  Apply & Merge into Brief
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setReplyInput(
-                      "5 pages using a shared template. We will send copy and photos. Launch by Friday on Vercel with 2 revisions."
-                    )
-                  }
-                  className="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[rgba(28,55,73,0.14)] text-[#3d5163] hover:text-[#091520] btn-ease cursor-pointer"
-                >
-                  Load Sample Reply
-                </button>
-              </div>
-              {mergeBanner && (
-                <p aria-live="polite" className="text-xs font-medium text-[#0f9a6e]">
-                  {mergeBanner}
-                </p>
-              )}
-            </div>
-
-            {/* Live Side-by-Side Diff Preview */}
-            <div className="lg:col-span-6 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.12)] p-3 text-xs space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-[#091520]">Live Diff Preview</span>
-                <span className="font-mono text-[11px] text-[#5a6b7a]">
-                  {livePreview
-                    ? `${livePreview.resolvedIds.length} newly resolved`
-                    : "Type a reply to preview"}
-                </span>
-              </div>
-
-              {livePreview && livePreview.resolvedIds.length > 0 ? (
-                <div className="space-y-1.5">
-                  {livePreview.updated.items
-                    .filter((i) => livePreview.resolvedIds.includes(i.id))
-                    .map((item) => (
-                      <div
-                        key={item.id}
-                        className="rounded-md px-2.5 py-1.5 bg-[#0f9a6e]/10 border border-[#0f9a6e]/25 text-[#091520] animate-panel-in"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold text-[#0f9a6e]">+ Resolved: {item.title}</span>
-                          <span className="text-[10px] line-through text-[#c92a35]">Missing</span>
-                        </div>
-                        <div className="text-[11px] text-[#3d5163]">{item.detail}</div>
-                      </div>
-                    ))}
-                  <div className="text-[11px] text-[#5a6b7a] pt-1">
-                    Remaining open risks:{" "}
-                    <span className="font-semibold text-[#c92a35]">
-                      {livePreview.updated.summary.unclearCount +
-                        livePreview.updated.summary.missingCount}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-[11.5px] text-[#5a6b7a]">
-                  Newly resolved blockers appear here in green before you commit them to the brief and SOW.
-                </p>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-            <div className="lg:col-span-6 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setBaselineAudit(audit)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white btn-ease cursor-pointer"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  {baselineAudit ? "Re-Lock SOW v1 Baseline" : "Lock Current SOW as v1 Baseline"}
-                </button>
-                <span className="text-[11px] font-mono text-[#5a6b7a]">
-                  {baselineAudit ? "v1 Baseline Locked" : "Using active brief as v1"}
-                </span>
-              </div>
-              <textarea
-                rows={3}
-                aria-label="Follow-up client scope request"
-                value={followupInput}
-                onChange={(e) => setFollowupInput(e.target.value)}
-                placeholder='Paste new post-lock client ask: e.g. "Also add user login, Stripe checkout, and 3D animations by Friday."'
-                className="w-full rounded-lg bg-white border border-[rgba(28,55,73,0.15)] px-3 py-2 text-xs text-[#091520] placeholder:text-[#6b7c8c]"
-              />
-            </div>
-
-            <div className="lg:col-span-6 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.12)] p-3 text-xs space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[#091520]">Change Order Addendum Diff</span>
-                {changeOrder && (
-                  <span className="font-mono text-[11px] font-semibold text-[#9a5b0c]">
-                    Effort: {changeOrder.baselineEffort.totalMultiplier}x → {changeOrder.newEffort.totalMultiplier}x (
-                    {changeOrder.effortDelta >= 0 ? "+" : ""}
-                    {changeOrder.effortDelta}x)
-                  </span>
-                )}
-              </div>
-
-              {changeOrder ? (
-                <div className="space-y-2 animate-panel-in">
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
-                    <span className="px-2 py-0.5 rounded-full bg-[#0f9a6e]/10 text-[#0f9a6e] border border-[#0f9a6e]/25">
-                      +{changeOrder.addedItems.length} Deliverables
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#b7741a]/12 text-[#9a5b0c] border border-[#b7741a]/25">
-                      {changeOrder.effortDelta >= 0 ? "+" : ""}
-                      {changeOrder.effortDelta}x Effort
-                    </span>
-                  </div>
-                  {changeOrder.addedItems.map((i) => (
-                    <div
-                      key={i.id}
-                      className="rounded-md px-2.5 py-1 bg-[#0f9a6e]/10 border border-[#0f9a6e]/25 text-[#0f9a6e] font-medium"
-                    >
-                      + Added: {i.title}
-                    </div>
-                  ))}
-                  {changeOrder.newRisks.slice(0, 3).map((i) => (
-                    <div
-                      key={i.id}
-                      className="rounded-md px-2.5 py-1 bg-[#b7741a]/12 border border-[#b7741a]/25 text-[#9a5b0c]"
-                    >
-                      ? New Risk: {i.title}
-                    </div>
-                  ))}
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={handleCopyChangeOrder}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-[11.5px] font-semibold bg-[#091520] text-white cursor-pointer"
-                    >
-                      {copiedCo ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                      {copiedCo ? "Copied Change Order" : "Copy Change Order"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => downloadChangeOrderPdf(changeOrder)}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-md text-[11.5px] font-semibold bg-white border border-[rgba(28,55,73,0.16)] text-[#091520] cursor-pointer"
-                    >
-                      <FileDown className="w-3 h-3" />
-                      Download Change Order PDF
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-[11.5px] text-[#5a6b7a]">
-                  Paste a follow-up request to diff against SOW v1 and generate a formal Change Order Addendum.
-                </p>
-              )}
-            </div>
-          </div>
-        )}
+      <div className="border-t border-[rgba(28,55,73,0.12)] px-4 py-3 bg-[#f7f9ff]/75 flex items-center justify-between gap-2">
+        <span className="text-[11.5px] text-[#5a6b7a]">Ready to share? Export your current scope of work as a formatted PDF.</span>
+        <button type="button" onClick={() => downloadSowPdf(audit)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#091520] border border-[rgba(28,55,73,0.18)] hover:bg-[#eef6fc] btn-ease cursor-pointer">
+          <FileDown className="w-3.5 h-3.5" />
+          Export Current SOW PDF
+        </button>
       </div>
     </section>
   );

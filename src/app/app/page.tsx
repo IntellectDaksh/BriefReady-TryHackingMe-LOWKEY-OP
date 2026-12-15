@@ -99,7 +99,11 @@ export default function HomePage() {
   const [composerExpanded, setComposerExpanded] = useState(true);
   const [workspaceTab, setWorkspaceTab] = useState<"overview" | "checklist" | "questions" | "quote">("overview");
   const [showAttachMenu, setShowAttachMenu] = useState(false);
-  const [activeExampleLabel, setActiveExampleLabel] = useState<string | null>(null);
+  const [examplePreview, setExamplePreview] = useState<{
+    label: string;
+    text: string;
+    audit: AuditResult;
+  } | null>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
   const ocrInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -261,7 +265,7 @@ export default function HomePage() {
   const switchSession = (id: string) => {
     const target = sessions.find((s) => s.id === id);
     if (!target) return;
-    setActiveExampleLabel(null);
+    setExamplePreview(null);
     setActiveSessionId(id);
     setRawText(target.rawText);
     setAudit(target.audit);
@@ -281,7 +285,7 @@ export default function HomePage() {
       audit: null,
       updatedAt: Date.now(),
     };
-    setActiveExampleLabel(null);
+    setExamplePreview(null);
     setSessions((prev) => [nextSess, ...prev]);
     setActiveSessionId(id);
     setRawText("");
@@ -367,7 +371,7 @@ export default function HomePage() {
                 },
               }
             : audited;
-        setActiveExampleLabel(null);
+        setExamplePreview(null);
         updateAuditWithHistory(mergedAudit);
         setComposerExpanded(false);
         setLockedHash(null);
@@ -624,10 +628,11 @@ export default function HomePage() {
             onClose={() => setSidebarOpen(false)}
             examples={SAMPLE_PRESETS}
             onSelectExample={(ex) => {
-              setActiveExampleLabel(ex.label);
-              setRawText(ex.text);
-              setAudit(runDeterministicAudit(ex.text));
-              setComposerExpanded(false);
+              setExamplePreview({
+                label: ex.label,
+                text: ex.text,
+                audit: runDeterministicAudit(ex.text),
+              });
               setActiveItemId(null);
               setError(null);
             }}
@@ -649,7 +654,7 @@ export default function HomePage() {
             onOpenAuth={() => setShowAuthModal(true)}
             userEmail={userEmail}
           />
-          <main className={`max-w-7xl w-full mx-auto px-3 sm:px-6 flex flex-col gap-5 flex-1 min-w-0 ${!audit ? "justify-center py-4 overflow-y-auto" : "pt-5 pb-16"}`}>
+          <main className={`max-w-7xl w-full mx-auto px-3 sm:px-6 flex flex-col gap-5 flex-1 min-w-0 ${!audit && !examplePreview ? "justify-center py-4 overflow-y-auto" : "pt-5 pb-16"}`}>
 
           {showTour && (
             <section className="workbench-surface rounded-xl p-4 text-xs grid grid-cols-1 md:grid-cols-3 gap-3 animate-panel-in">
@@ -683,7 +688,7 @@ export default function HomePage() {
               if (file) void handleFileUpload(file);
             }}
             className={`relative scroll-mt-16 transition-opacity duration-200 ease-out ${
-              !audit
+              !audit && !examplePreview
                 ? "max-w-3xl w-full mx-auto"
                 : "workbench-surface rounded-xl p-3.5 sm:p-4"
             }`}
@@ -694,53 +699,53 @@ export default function HomePage() {
                 <span className="text-sm font-semibold">Drop PDF or Screenshot to OCR</span>
               </div>
             )}
-            {!composerExpanded && audit ? (
+            {examplePreview ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1 flex items-center gap-2.5">
-                  <span
-                    className={`shrink-0 text-[10.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded ${
-                      activeExampleLabel
-                        ? "bg-[#b7741a]/15 text-[#9a5b0c] dark:text-[#fbcf7d]"
-                        : "bg-[#091520]/8 dark:bg-white/10 text-[#3d5163] dark:text-[#cbd5e1]"
-                    }`}
-                  >
-                    {activeExampleLabel ? `Example • ${activeExampleLabel}` : "Request"}
+                  <span className="shrink-0 text-[10.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#b7741a]/15 text-[#9a5b0c] dark:text-[#fbcf7d]">
+                    Example • {examplePreview.label}
+                  </span>
+                  <p className="text-xs text-[#091520] dark:text-[#f1f5f9] truncate">
+                    {examplePreview.text}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExamplePreview(null)}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer shrink-0"
+                >
+                  Back to My Brief
+                </button>
+              </div>
+            ) : !composerExpanded && audit ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 flex items-center gap-2.5">
+                  <span className="shrink-0 text-[10.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#091520]/8 dark:bg-white/10 text-[#3d5163] dark:text-[#cbd5e1]">
+                    Request
                   </span>
                   <p className="text-xs text-[#091520] dark:text-[#f1f5f9] truncate">
                     {rawText}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {activeExampleLabel ? (
-                    <button
-                      type="button"
-                      onClick={() => switchSession(activeSessionId)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
-                    >
-                      Back to My Brief
-                    </button>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setComposerExpanded(true);
-                          if (!isListening) startMic(rawText);
-                        }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
-                      >
-                        <Mic className="w-3.5 h-3.5" />
-                        Voice
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setComposerExpanded(true)}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
-                      >
-                        Edit / New
-                      </button>
-                    </>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setComposerExpanded(true);
+                      if (!isListening) startMic(rawText);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
+                  >
+                    <Mic className="w-3.5 h-3.5" />
+                    Voice
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setComposerExpanded(true)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+                  >
+                    Edit / New
+                  </button>
                 </div>
               </div>
             ) : (
