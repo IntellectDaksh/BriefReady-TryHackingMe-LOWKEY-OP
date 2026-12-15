@@ -606,7 +606,7 @@ export function BriefEditorPane({
         </div>
       </div>
 
-      <div className="divide-y divide-[rgba(28,55,73,0.1)] bg-white/60">
+      <div className="p-3 grid grid-cols-1 md:grid-cols-2 gap-2.5 bg-white/40 dark:bg-transparent">
         {filteredItems
           .filter((i) => (!hideResolved ? true : i.status !== "confirmed"))
           .map((item) => {
@@ -624,8 +624,8 @@ export function BriefEditorPane({
             <div
               key={item.id}
               onClick={() => onSelectItem(item.id)}
-              className={`px-4 py-3 transition-colors ${borderAccent} ${
-                isSelected ? "bg-[#eef6fc]" : "hover:bg-white/80"
+              className={`rounded-xl border border-black/[0.08] dark:border-white/10 px-3.5 py-2.5 transition-colors ${borderAccent} ${
+                isSelected ? "bg-[#eef6fc] dark:bg-white/12" : "bg-white/85 dark:bg-white/[0.05] hover:bg-white dark:hover:bg-white/10"
               }`}
             >
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2.5">

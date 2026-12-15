@@ -123,6 +123,7 @@ export default function HomePage() {
   const [cleanupNotes, setCleanupNotes] = useState<string[]>([]);
   const [showTour, setShowTour] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [improving, setImproving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
   const [isDark, setIsDark] = useState(false);
@@ -451,6 +452,28 @@ export default function HomePage() {
       const data = await res.json();
       if (data?.contentHash) setLockedHash(data.contentHash);
     } catch {}
+  };
+
+  const handleImprovePrompt = async () => {
+    const trimmed = rawText.trim();
+    if (trimmed.length < 3 || improving) return;
+    setImproving(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/improve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rawText: trimmed }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.improved) {
+        setRawText(data.improved);
+      }
+    } catch {
+      // Keep original text if network fails
+    } finally {
+      setImproving(false);
+    }
   };
 
   const handleFileUpload = async (file: File | undefined) => {
@@ -820,6 +843,17 @@ export default function HomePage() {
                         }`}
                       >
                         {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={improving || rawText.trim().length < 3}
+                        onClick={() => void handleImprovePrompt()}
+                        title="Polish grammar & clarity with AI (no invented scope)"
+                        className="h-8 px-2.5 rounded-full inline-flex items-center gap-1.5 border border-black/12 dark:border-white/15 text-xs font-medium text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/10 disabled:opacity-40 transition-colors cursor-pointer"
+                      >
+                        <Sparkles className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
+                        <span>{improving ? "Polishing..." : "Improve"}</span>
                       </button>
 
                       {extractStatus && (
