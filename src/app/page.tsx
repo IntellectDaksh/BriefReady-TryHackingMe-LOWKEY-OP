@@ -145,15 +145,15 @@ export default function HomePage() {
           </svg>
 
           {/* Tilted Sticker Tags overlapping headline */}
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-100/95 text-[#091520] text-[12px] font-semibold shadow-md border border-sky-200 -rotate-6 absolute -top-6 -left-8">
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] font-semibold shadow-md border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-6 -left-8">
             <span className="h-2 w-2 rounded-full bg-sky-500" />
             WhatsApp &amp; Emails
           </span>
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-pink-100/95 text-[#091520] text-[12px] font-semibold shadow-md border border-pink-200 rotate-6 absolute -top-4 -right-10">
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[12px] font-semibold shadow-md border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-4 -right-10">
             <span className="h-2 w-2 rounded-full bg-pink-500" />
             Missing Details
           </span>
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-100/95 text-[#091520] text-[12px] font-semibold shadow-md border border-violet-200 rotate-3 absolute -bottom-4 -right-4">
+          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] font-semibold shadow-md border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-4 -right-4">
             <span className="h-2 w-2 rounded-full bg-violet-500" />
             Locked SOW PDF
           </span>
