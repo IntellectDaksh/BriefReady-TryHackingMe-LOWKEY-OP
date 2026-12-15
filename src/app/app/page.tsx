@@ -96,21 +96,19 @@ const THEME_KEY = "briefready_theme";
 
 export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [composerExpanded, setComposerExpanded] = useState(false);
+  const [composerExpanded, setComposerExpanded] = useState(true);
   const [leftTab, setLeftTab] = useState<"redline" | "readiness">("redline");
-  const [rawText, setRawText] = useState(SAMPLE_PRESETS[0].text);
+  const [rawText, setRawText] = useState("");
   const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
-  const [audit, setAudit] = useState<AuditResult | null>(() =>
-    runDeterministicAudit(SAMPLE_PRESETS[0].text)
-  );
+  const [audit, setAudit] = useState<AuditResult | null>(null);
   const [sessions, setSessions] = useState<ClientSession[]>(() => [
     {
       id: "sess-1",
-      label: "Marketing Agency Site",
-      rawText: SAMPLE_PRESETS[0].text,
-      audit: runDeterministicAudit(SAMPLE_PRESETS[0].text),
-      pinned: true,
+      label: "New Brief",
+      rawText: "",
+      audit: null,
+      pinned: false,
       updatedAt: Date.now(),
     },
   ]);
@@ -349,6 +347,7 @@ export default function HomePage() {
               }
             : audited;
         updateAuditWithHistory(mergedAudit);
+        setComposerExpanded(false);
         setLockedHash(null);
 
         const ownerToken =
@@ -588,6 +587,12 @@ export default function HomePage() {
           <WorkspaceSidebar
             open={sidebarOpen}
             onClose={() => setSidebarOpen(false)}
+            examples={SAMPLE_PRESETS}
+            onSelectExample={(ex) => {
+              setInputMode("text");
+              setRawText(ex.text);
+              void runAudit(ex.text);
+            }}
             sessions={sessions}
             activeSessionId={activeSessionId}
             onSelect={switchSession}
@@ -618,7 +623,7 @@ export default function HomePage() {
             </section>
           )}
 
-          {/* Input Workbench with Drag-and-Drop Overlay */}
+          {/* Centered Prompt Box (dissolves smoothly once audit runs) */}
           <section
             id="workbench-input"
             onDragOver={(e) => {
@@ -632,7 +637,11 @@ export default function HomePage() {
               const file = e.dataTransfer.files?.[0];
               if (file) void handleFileUpload(file);
             }}
-            className="workbench-surface rounded-xl p-4 sm:p-5 relative scroll-mt-16"
+            className={`relative scroll-mt-16 transition-all duration-300 ease-out ${
+              !audit
+                ? "my-auto min-h-[66vh] flex flex-col justify-center max-w-3xl w-full mx-auto"
+                : "workbench-surface rounded-xl p-3.5 sm:p-4"
+            }`}
           >
             {isDraggingFile && (
               <div className="absolute inset-0 z-20 rounded-xl bg-[#091520]/85 backdrop-blur-sm flex flex-col items-center justify-center text-white gap-2 border-2 border-dashed border-[#4bc7f4]">
@@ -651,29 +660,6 @@ export default function HomePage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <select
-                    aria-label="Load sample brief"
-                    defaultValue=""
-                    onChange={(e) => {
-                      const preset = SAMPLE_PRESETS.find((p) => p.label === e.target.value);
-                      if (preset) {
-                        setInputMode("text");
-                        setRawText(preset.text);
-                        void runAudit(preset.text);
-                      }
-                      e.target.value = "";
-                    }}
-                    className="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
-                  >
-                    <option value="" disabled>
-                      Samples ▾
-                    </option>
-                    {SAMPLE_PRESETS.map((p) => (
-                      <option key={p.label} value={p.label}>
-                        {p.label}
-                      </option>
-                    ))}
-                  </select>
                   <button
                     type="button"
                     onClick={() => {
@@ -690,12 +676,22 @@ export default function HomePage() {
                     onClick={() => setComposerExpanded(true)}
                     className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
                   >
-                    Edit / Paste New
+                    Edit / New
                   </button>
                 </div>
               </div>
             ) : (
-              <>
+              <div className={!audit ? "workbench-surface rounded-2xl p-5 sm:p-6 shadow-xl space-y-3" : ""}>
+                {!audit && (
+                  <div className="text-center space-y-1 pb-1">
+                    <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#091520] dark:text-[#f1f5f9]">
+                      What did the client send?
+                    </h1>
+                    <p className="text-xs text-[#3d5163] dark:text-[#cbd5e1]">
+                      Paste a message, speak with Voice Mic, drop a PDF/screenshot, or pick an Example from the sidebar.
+                    </p>
+                  </div>
+                )}
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
@@ -735,40 +731,15 @@ export default function HomePage() {
                   {isListening ? "Stop Mic" : "Voice Mic"}
                 </button>
               </div>
-              <div className="flex items-center gap-2">
-                <select
-                  aria-label="Load sample brief"
-                  defaultValue=""
-                  onChange={(e) => {
-                    const preset = SAMPLE_PRESETS.find((p) => p.label === e.target.value);
-                    if (preset) {
-                      setInputMode("text");
-                      setRawText(preset.text);
-                      void runAudit(preset.text);
-                    }
-                    e.target.value = "";
-                  }}
-                  className="text-xs font-medium px-2.5 py-1 rounded-md bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
+              {audit && (
+                <button
+                  type="button"
+                  onClick={() => setComposerExpanded(false)}
+                  className="text-xs font-medium text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
                 >
-                  <option value="" disabled>
-                    Samples ▾
-                  </option>
-                  {SAMPLE_PRESETS.map((p) => (
-                    <option key={p.label} value={p.label}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
-                {audit && (
-                  <button
-                    type="button"
-                    onClick={() => setComposerExpanded(false)}
-                    className="text-xs font-medium text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
-                  >
-                    Collapse
-                  </button>
-                )}
-              </div>
+                  Collapse
+                </button>
+              )}
             </div>
             {voiceError && (
               <p className="mb-2 text-xs text-[#c92a35] dark:text-[#fda4af]">{voiceError}</p>
@@ -879,21 +850,9 @@ export default function HomePage() {
                 )}
               </div>
             )}
-              </>
+              </div>
             )}
           </section>
-
-          {!audit && !loading && (
-            <section className="workbench-surface rounded-xl p-8 text-center">
-              <h2 className="text-base font-semibold text-[#091520] mb-1">
-                Paste a client request, upload a PDF/screenshot, or pick a sample
-              </h2>
-              <p className="text-xs text-[#3d5163] max-w-md mx-auto">
-                BriefReady supports Web, Branding, Video, and Copywriting briefs—highlighting exact quotes,
-                flagging vague terms, surfacing missing decisions, and exporting a complete SOW PDF.
-              </p>
-            </section>
-          )}
 
           {audit && (
             <>

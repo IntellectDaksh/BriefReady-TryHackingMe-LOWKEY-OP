@@ -21,9 +21,16 @@ export interface SidebarSession {
   updatedAt: number;
 }
 
+export interface SidebarExample {
+  label: string;
+  text: string;
+}
+
 interface WorkspaceSidebarProps {
   open: boolean;
   onClose: () => void;
+  examples: SidebarExample[];
+  onSelectExample: (example: SidebarExample) => void;
   sessions: SidebarSession[];
   activeSessionId: string;
   onSelect: (id: string) => void;
@@ -48,6 +55,8 @@ function dayBucket(ts: number): "Today" | "Yesterday" | "Previous" {
 export function WorkspaceSidebar({
   open,
   onClose,
+  examples,
+  onSelectExample,
   sessions,
   activeSessionId,
   onSelect,
@@ -175,6 +184,23 @@ export function WorkspaceSidebar({
 
         {/* History List */}
         <div className="flex-1 overflow-y-auto space-y-4 pt-1 pr-0.5">
+          {/* Permanent Examples Section (Non-removable) */}
+          <div className="space-y-0.5">
+            <div className="px-2.5 pb-1 text-[11px] font-medium text-[#5a6b7a] dark:text-[#94a3b8]">
+              Examples
+            </div>
+            {examples.map((ex) => (
+              <button
+                key={ex.label}
+                type="button"
+                onClick={() => onSelectExample(ex)}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg text-[12.5px] text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors truncate cursor-pointer"
+              >
+                {ex.label}
+              </button>
+            ))}
+          </div>
+
           {pinned.length > 0 && (
             <div className="space-y-0.5">
               <div className="px-2.5 pb-1 text-[11px] font-medium text-[#5a6b7a] dark:text-[#94a3b8]">
