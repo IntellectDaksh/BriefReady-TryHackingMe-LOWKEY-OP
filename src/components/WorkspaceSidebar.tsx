@@ -5,11 +5,10 @@ import {
   HelpCircle,
   PanelLeftClose,
   Pin,
-  Plus,
   Search,
   Sliders,
+  SquarePen,
   Trash2,
-  User,
 } from "lucide-react";
 import type { AuditResult } from "@/lib/briefready/types";
 
@@ -86,33 +85,17 @@ export function WorkspaceSidebar({
 
   const renderRow = (s: SidebarSession) => {
     const active = s.id === activeSessionId;
-    const readyPct = s.audit
-      ? Math.round(
-          (s.audit.summary.confirmedCount / Math.max(1, s.audit.items.length)) * 100
-        )
-      : 0;
     return (
       <div
         key={s.id}
         onClick={() => onSelect(s.id)}
-        className={`group flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors ${
+        className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
           active
-            ? "bg-[#091520] dark:bg-[#38bdf8]/20 text-white dark:text-[#f1f5f9] font-semibold"
-            : "text-[#1c3749] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/8"
+            ? "bg-black/[0.07] dark:bg-white/[0.11] text-[#091520] dark:text-[#f8fafc] font-medium"
+            : "text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
         }`}
       >
-        <div className="min-w-0 flex-1 flex items-center gap-2">
-          <span
-            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-              readyPct >= 80
-                ? "bg-[#0f9a6e]"
-                : readyPct >= 40
-                ? "bg-[#f59e0b]"
-                : "bg-[#ef4444]"
-            }`}
-          />
-          <span className="truncate">{s.label || "Untitled Brief"}</span>
-        </div>
+        <span className="truncate flex-1">{s.label || "Untitled Brief"}</span>
         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
           <button
             type="button"
@@ -121,8 +104,8 @@ export function WorkspaceSidebar({
               onTogglePin(s.id);
             }}
             title={s.pinned ? "Unpin" : "Pin"}
-            className={`p-1 rounded hover:bg-white/15 cursor-pointer ${
-              s.pinned ? "text-[#f59e0b] opacity-100" : ""
+            className={`p-1 rounded hover:bg-black/[0.06] dark:hover:bg-white/10 cursor-pointer ${
+              s.pinned ? "text-[#b7741a] dark:text-[#fbcf7d]" : "text-[#5a6b7a] dark:text-[#94a3b8]"
             }`}
           >
             <Pin className="w-3 h-3" />
@@ -135,7 +118,7 @@ export function WorkspaceSidebar({
                 onDelete(s.id);
               }}
               title="Delete brief"
-              className="p-1 rounded hover:bg-white/15 text-[#ef4444] cursor-pointer"
+              className="p-1 rounded hover:bg-black/[0.06] dark:hover:bg-white/10 text-[#5a6b7a] hover:text-[#c92a35] dark:text-[#94a3b8] dark:hover:text-[#fda4af] cursor-pointer"
             >
               <Trash2 className="w-3 h-3" />
             </button>
@@ -145,54 +128,56 @@ export function WorkspaceSidebar({
     );
   };
 
+  const initial = (userEmail?.[0] || "S").toUpperCase();
+
   return (
     <aside
       aria-label="Brief history sidebar"
       className={`shrink-0 transition-all duration-300 ease-out ${
         open
-          ? "w-64 opacity-100 translate-x-0"
-          : "w-0 opacity-0 -translate-x-4 pointer-events-none overflow-hidden"
+          ? "w-60 opacity-100 translate-x-0"
+          : "w-0 opacity-0 -translate-x-3 pointer-events-none overflow-hidden"
       }`}
     >
-      <div className="sticky top-14 h-[calc(100vh-3.5rem)] w-64 border-r border-black/10 dark:border-white/10 bg-white/75 dark:bg-[#070d16]/80 backdrop-blur-xl flex flex-col p-3 gap-3">
-        {/* Top Actions */}
-        <div className="flex items-center gap-1.5">
+      <div className="sticky top-14 h-[calc(100vh-3.5rem)] w-60 border-r border-black/[0.07] dark:border-white/[0.08] bg-white/60 dark:bg-[#070d16]/55 backdrop-blur-md flex flex-col px-2.5 py-3 gap-2">
+        {/* Quiet ChatGPT/Claude-style New Brief & Collapse Row */}
+        <div className="flex items-center justify-between gap-1">
           <button
             type="button"
             onClick={onCreate}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] hover:opacity-90 cursor-pointer"
+            className="flex-1 flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-[#091520] dark:text-[#f1f5f9] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            New Brief
+            <SquarePen className="w-4 h-4 text-[#3d5163] dark:text-[#cbd5e1]" />
+            <span>New brief</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            title="Dissolve sidebar"
+            title="Hide sidebar"
             aria-label="Hide sidebar"
-            className="p-2 rounded-xl border border-black/10 dark:border-white/12 bg-white/70 dark:bg-white/8 text-[#1c3749] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/15 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#4a5d6e] dark:text-[#94a3b8] hover:text-[#091520] dark:hover:text-white hover:bg-black/[0.05] dark:hover:bg-white/[0.07] transition-colors cursor-pointer"
           >
             <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Search */}
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-black/10 dark:border-white/12 bg-white/80 dark:bg-white/5 text-xs">
+        {/* Subtle Search Input */}
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-black/[0.035] dark:bg-white/[0.05] text-xs">
           <Search className="w-3.5 h-3.5 text-[#5a6b7a] dark:text-[#94a3b8] shrink-0" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search briefs..."
+            placeholder="Search"
             className="w-full bg-transparent text-xs text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#6b7c8c] dark:placeholder:text-[#94a3b8] outline-none"
           />
         </div>
 
         {/* History List */}
-        <div className="flex-1 overflow-y-auto space-y-4 pr-0.5">
+        <div className="flex-1 overflow-y-auto space-y-4 pt-1 pr-0.5">
           {pinned.length > 0 && (
-            <div className="space-y-1">
-              <div className="px-2 text-[10px] font-semibold uppercase tracking-wider text-[#5a6b7a] dark:text-[#94a3b8]">
+            <div className="space-y-0.5">
+              <div className="px-2.5 pb-1 text-[11px] font-medium text-[#5a6b7a] dark:text-[#94a3b8]">
                 Pinned
               </div>
               {pinned.map(renderRow)}
@@ -201,8 +186,8 @@ export function WorkspaceSidebar({
 
           {(["Today", "Yesterday", "Previous"] as const).map((bucket) =>
             grouped[bucket].length > 0 ? (
-              <div key={bucket} className="space-y-1">
-                <div className="px-2 text-[10px] font-semibold uppercase tracking-wider text-[#5a6b7a] dark:text-[#94a3b8]">
+              <div key={bucket} className="space-y-0.5">
+                <div className="px-2.5 pb-1 text-[11px] font-medium text-[#5a6b7a] dark:text-[#94a3b8]">
                   {bucket}
                 </div>
                 {grouped[bucket].map(renderRow)}
@@ -211,31 +196,33 @@ export function WorkspaceSidebar({
           )}
         </div>
 
-        {/* Bottom Settings & Account Dock */}
-        <div className="pt-2 border-t border-black/10 dark:border-white/10 space-y-1">
+        {/* Minimal Bottom Dock */}
+        <div className="pt-2 border-t border-black/[0.07] dark:border-white/[0.08] space-y-0.5">
           <button
             type="button"
             onClick={onOpenStudio}
-            className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#1c3749] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/8 cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
-            <Sliders className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
-            Studio Rules &amp; Rates
+            <Sliders className="w-3.5 h-3.5 text-[#5a6b7a] dark:text-[#94a3b8]" />
+            <span>Studio rules</span>
           </button>
           <button
             type="button"
             onClick={onToggleTour}
-            className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-[#1c3749] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/8 cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5 text-[#5a6b7a] dark:text-[#94a3b8]" />
-            Quick Guide
+            <span>Quick guide</span>
           </button>
           <button
             type="button"
             onClick={onOpenAuth}
-            className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-semibold text-[#091520] dark:text-[#f1f5f9] bg-black/5 dark:bg-white/8 hover:bg-black/10 dark:hover:bg-white/12 cursor-pointer"
+            className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] font-medium text-[#091520] dark:text-[#f1f5f9] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
-            <User className="w-3.5 h-3.5 text-[#0f9a6e] dark:text-[#34d399] shrink-0" />
-            <span className="truncate">{userEmail || "Sign In / Cloud Sync"}</span>
+            <span className="w-5 h-5 rounded-full bg-[#091520]/10 dark:bg-white/15 text-[10px] font-bold inline-flex items-center justify-center shrink-0">
+              {initial}
+            </span>
+            <span className="truncate">{userEmail || "Sign in"}</span>
           </button>
         </div>
       </div>
