@@ -75,7 +75,7 @@ export function downloadSowPdf(audit: AuditResult): void {
   doc.setFontSize(9.5);
   doc.setTextColor(148, 163, 184);
   doc.text(
-    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}   |   Prepared: ${today}   |   Generated via BriefReady`,
+    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}   |   Prepared: ${today}   |   Generated via Lockin`,
     margin,
     56
   );
@@ -138,7 +138,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     });
   } else {
     specs.forEach((item) => {
-      addText(`• [${item.category.toUpperCase()}] ${item.title}: ${item.detail}`, {
+      addText(`â€¢ [${item.category.toUpperCase()}] ${item.title}: ${item.detail}`, {
         size: 9.2,
         color: [30, 41, 59],
         indent: 6,
@@ -159,7 +159,7 @@ export function downloadSowPdf(audit: AuditResult): void {
       gapAfter: 2,
     });
     criteria.slice(0, 6).forEach((c) => {
-      addText(`• ${c.deliverableTitle}: ${c.criterion}`, {
+      addText(`â€¢ ${c.deliverableTitle}: ${c.criterion}`, {
         size: 8.8,
         color: [30, 41, 59],
         indent: 8,
@@ -174,7 +174,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     gapAfter: 2,
   });
   shield.forEach((clause) => {
-    addText(`• ${clause}`, {
+    addText(`â€¢ ${clause}`, {
       size: 8.8,
       color: [71, 85, 105],
       indent: 8,
@@ -207,13 +207,13 @@ export function downloadSowPdf(audit: AuditResult): void {
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
     doc.text(
-      `BriefReady Statement of Work  •  Page ${p} of ${totalPages}`,
+      `Lockin Statement of Work  â€¢  Page ${p} of ${totalPages}`,
       margin,
       pageHeight - 24
     );
   }
 
-  doc.save("BriefReady_Scope_of_Work.pdf");
+  doc.save("briefready_Scope_of_Work.pdf");
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("briefready:sow-exported"));
   }

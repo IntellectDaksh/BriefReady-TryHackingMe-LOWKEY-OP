@@ -39,7 +39,7 @@ assert.ok(customHits.length <= 1);
 
 // 4. Task & Contract Export Bridges
 const linear = JSON.parse(exportLinearJson(sampleAudit, 80, ["Custom ERP integration"]));
-assert.equal(linear.schema, "briefready.linear.v1");
+assert.equal(linear.schema, "Lockin.linear.v1");
 assert.ok(linear.issues.length > 0);
 assert.ok(linear.outOfScopeShield.includes("Custom ERP integration"));
 

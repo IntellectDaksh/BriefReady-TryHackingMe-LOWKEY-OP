@@ -118,7 +118,7 @@ export function downloadChangeOrderPdf(co: ChangeOrderDiff): void {
   if (co.addedItems.length === 0) {
     writeLines("No new confirmed deliverables added.", 9.2);
   } else {
-    co.addedItems.forEach((i) => writeLines(`+ ${i.title} — ${i.detail}`, 9.2, false, [15, 154, 110]));
+    co.addedItems.forEach((i) => writeLines(`+ ${i.title} â€” ${i.detail}`, 9.2, false, [15, 154, 110]));
   }
   y += 10;
 
@@ -140,5 +140,5 @@ export function downloadChangeOrderPdf(co: ChangeOrderDiff): void {
   doc.text("Client Approval & Date", margin, y);
   doc.text("Service Provider Sign-Off & Date", pageWidth - margin - 200, y);
 
-  doc.save("BriefReady_Change_Order.pdf");
+  doc.save("briefready_Change_Order.pdf");
 }

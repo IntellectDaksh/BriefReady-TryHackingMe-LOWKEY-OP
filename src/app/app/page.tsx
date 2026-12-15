@@ -232,7 +232,7 @@ export default function HomePage() {
               rawText: next?.rawText ?? rawText,
               audit: next,
               label:
-                next?.projectGoal.split("—")[0]?.trim().slice(0, 18) || s.label,
+                next?.projectGoal.split("â€”")[0]?.trim().slice(0, 18) || s.label,
             }
           : s
       )
@@ -495,7 +495,7 @@ export default function HomePage() {
               <Link href="/" className="flex items-center gap-2 shrink-0">
                 <LogoMark size={24} />
                 <span className="font-display font-semibold text-base tracking-tight text-[#091520] dark:text-[#f1f5f9]">
-                  BriefReady
+                  Lockin
                 </span>
               </Link>
             </div>
@@ -681,7 +681,7 @@ export default function HomePage() {
                         : "bg-[#091520]/8 dark:bg-white/10 text-[#3d5163] dark:text-[#cbd5e1]"
                     }`}
                   >
-                    {activeExampleLabel ? `Example • ${activeExampleLabel}` : "Request"}
+                    {activeExampleLabel ? `Example â€¢ ${activeExampleLabel}` : "Request"}
                   </span>
                   <p className="text-xs text-[#091520] dark:text-[#f1f5f9] truncate">
                     {rawText}
@@ -877,7 +877,7 @@ export default function HomePage() {
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5a6b7a]">
               <span>
-                {rawText.trim() ? rawText.trim().split(/\s+/).length : 0} words • {rawText.length} chars
+                {rawText.trim() ? rawText.trim().split(/\s+/).length : 0} words â€¢ {rawText.length} chars
               </span>
               {cleanupNotes.length > 0 && (
                 <span className="text-[#0f9a6e]">
@@ -890,7 +890,7 @@ export default function HomePage() {
             {threadInfo?.isThread && (
               <div className="mt-2.5 rounded-lg bg-[#eef6fc]/80 border border-[rgba(28,55,73,0.12)] px-3 py-2 text-xs flex flex-wrap items-center gap-2">
                 <span className="font-semibold text-[#091520]">
-                  Thread Parsed ({threadInfo.messageCount} turns • {threadInfo.speakers.join(", ")})
+                  Thread Parsed ({threadInfo.messageCount} turns â€¢ {threadInfo.speakers.join(", ")})
                 </span>
                 {threadInfo.superseded.length > 0 ? (
                   threadInfo.superseded.map((s, idx) => (
@@ -1035,7 +1035,7 @@ export default function HomePage() {
               )}
 
               <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#3d5163]">
-                <span>BriefReady • Span-Verified Brief Auditor • 221-Case Verified</span>
+                <span>Lockin â€¢ Span-Verified Brief Auditor â€¢ 221-Case Verified</span>
                 <a
                   href="#top"
                   onClick={(e) => {
@@ -1044,7 +1044,7 @@ export default function HomePage() {
                   }}
                   className="font-semibold text-[#091520] hover:underline"
                 >
-                  Back to top ↑
+                  Back to top â†‘
                 </a>
               </footer>
             </div>
@@ -1062,7 +1062,7 @@ export default function HomePage() {
           >
             <ArrowUp className="w-3.5 h-3.5" /> Top
           </button>
-          <span className="text-[#8e9cab]">•</span>
+          <span className="text-[#8e9cab]">â€¢</span>
           <button
             type="button"
             onClick={() => downloadSowPdf(audit)}
@@ -1070,7 +1070,7 @@ export default function HomePage() {
           >
             <FileDown className="w-3 h-3" /> Export SOW
           </button>
-          <span className="text-[#8e9cab]">•</span>
+          <span className="text-[#8e9cab]">â€¢</span>
           <span className="font-mono text-[11px] text-[#c92a35] pr-1">
             {audit.summary.unclearCount + audit.summary.missingCount} open
           </span>
@@ -1083,7 +1083,7 @@ export default function HomePage() {
           className="no-print fixed bottom-16 right-4 z-30 workbench-surface rounded-xl px-3.5 py-2.5 text-xs shadow-lg flex items-center gap-2.5 animate-panel-in"
         >
           <CheckCircle2 className="w-4 h-4 text-[#0f9a6e] shrink-0" />
-          <span className="font-medium text-[#091520]">BriefReady_Scope_of_Work.pdf downloaded</span>
+          <span className="font-medium text-[#091520]">briefready_Scope_of_Work.pdf downloaded</span>
           <button
             type="button"
             onClick={() => {

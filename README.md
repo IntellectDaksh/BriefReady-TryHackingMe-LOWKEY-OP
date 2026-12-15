@@ -1,16 +1,16 @@
-# BriefReady — Scope-Lock Redliner & Dependency Auditor
+# Lockin â€” Scope-Lock Redliner & Dependency Auditor
 
-> **Live App:** https://briefready-seven-gules.vercel.app  
-> **Team:** **LOWKEY OP** — Daksh Agrawal (Team Leader) & Avni Yadav (Member)  
-> **Track:** BriefReady Project Brief Review (Round 2: The Build)
+> **Live App:** https://Lockin-seven-gules.vercel.app  
+> **Team:** **LOWKEY OP** â€” Daksh Agrawal (Team Leader) & Avni Yadav (Member)  
+> **Track:** Lockin Project Brief Review (Round 2: The Build)
 
-BriefReady turns vague, informal client project requests (WhatsApp, Slack, email) into an **evidence-grounded, editable draft brief**. Every confirmed requirement is locked to a verbatim quote from the client's message; vague wording and missing decisions stay explicitly flagged as **To be confirmed**—never silently invented.
+Lockin turns vague, informal client project requests (WhatsApp, Slack, email) into an **evidence-grounded, editable draft brief**. Every confirmed requirement is locked to a verbatim quote from the client's message; vague wording and missing decisions stay explicitly flagged as **To be confirmed**â€”never silently invented.
 
 ---
 
 ## 30-Second Judge Walkthrough
 
-1. Open **https://briefready-seven-gules.vercel.app** (no login or setup required).
+1. Open **https://Lockin-seven-gules.vercel.app** (no login or setup required).
 2. Click any sample preset (**Bakery Website**, **SaaS MVP Dashboard**, **Agency Redesign**) or paste any messy client message and click **Review Brief**.
 3. **Left Pane (Original Client Request):** Inspect inline highlighted phrases (`Confirmed` in green, `Unclear` in amber). Click any highlight to inspect its risk reason.
 4. **Right Pane (Editable Brief & Checklist):**
@@ -21,9 +21,9 @@ BriefReady turns vague, informal client project requests (WhatsApp, Slack, email
 
 ---
 
-## Why BriefReady Beats a Standard AI Chat
+## Why Lockin Beats a Standard AI Chat
 
-| Standard AI Prompt | BriefReady |
+| Standard AI Prompt | Lockin |
 | :--- | :--- |
 | Silently invents unstated pages, deadlines, and tech stacks | **Zero-Hallucination Span Gate** blocks unquoted claims from `Confirmed` |
 | Misses hedging (`"maybe"`, `"if possible"`) and design buzzwords (`"new age"`, `"immersive"`) | **Adversarial Skeptic + Lexicon** flags subjective, temporal, and hedged phrases inline |
@@ -50,7 +50,7 @@ BriefReady turns vague, informal client project requests (WhatsApp, Slack, email
 - **Styling:** Tailwind CSS v4 (Ghost/Ice sky-glass UI inspired by [AdSnitch](https://github.com/IntellectDaksh/AdSnitch-CodeTitans-2026))
 - **Validation & AI:** Zod runtime schemas + optional Gemini 2.5 Flash REST integration + deterministic TypeScript NLP/Dependency engine
 - **Persistence:** Stateless server + browser `localStorage` (zero server-side PII retention)
-- **Testing:** `tests/briefready.test.ts` (unit & integration tests for span verification, lexicon, dependency graph, reply diff, and real-world marketing agency briefs)
+- **Testing:** `tests/Lockin.test.ts` (unit & integration tests for span verification, lexicon, dependency graph, reply diff, and real-world marketing agency briefs)
 
 ---
 
@@ -74,7 +74,7 @@ npm run dev
 
 ## Team & Disclosures
 
-- **Daksh Agrawal** — Team Leader (Full-Stack & AI Architecture) — `Agrawaldaksh008@gmail.com`
-- **Avni Yadav** — Member (QA, Testing, User Research & Documentation) — `yadavavni341@gmail.com`
+- **Daksh Agrawal** â€” Team Leader (Full-Stack & AI Architecture) â€” `Agrawaldaksh008@gmail.com`
+- **Avni Yadav** â€” Member (QA, Testing, User Research & Documentation) â€” `yadavavni341@gmail.com`
 
 **Disclosures:** Built with Next.js, React, TypeScript, Tailwind CSS, Zod, Lucide icons, and optional Google Gemini 2.5 Flash API. Sky-glass visual palette inspired by [AdSnitch](https://github.com/IntellectDaksh/AdSnitch-CodeTitans-2026).

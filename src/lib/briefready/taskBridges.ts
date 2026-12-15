@@ -24,7 +24,7 @@ export function exportLinearJson(
   const confirmedItems = audit.items.filter((i) => i.status === "confirmed");
 
   const payload = {
-    schema: "briefready.linear.v1",
+    schema: "Lockin.linear.v1",
     project: {
       name: audit.projectGoal || "Verified Creative Brief",
       discipline: audit.discipline,
@@ -64,7 +64,7 @@ export function exportJiraCsv(audit: AuditResult): string {
         csvCell("Task"),
         csvCell("Medium"),
         csvCell(item.exactQuote ? `Source quote: "${item.exactQuote}"` : "Confirmed deliverable"),
-        csvCell(`briefready,${audit.discipline}`),
+        csvCell(`Lockin,${audit.discipline}`),
       ].join(",")
     );
   }
@@ -97,8 +97,8 @@ export function exportNotionMarkdown(
   return [
     `# ${audit.projectGoal || "Verified Project Brief"}`,
     `- **Discipline:** ${audit.discipline}`,
-    `- **Effort Multiplier:** ${effort.totalMultiplier.toFixed(1)}x (${quote.minHours}–${quote.maxHours} hrs)`,
-    `- **Quote Range:** $${quote.minCost} – $${quote.maxCost} (@ $${hourlyRate}/hr)`,
+    `- **Effort Multiplier:** ${effort.totalMultiplier.toFixed(1)}x (${quote.minHours}â€“${quote.maxHours} hrs)`,
+    `- **Quote Range:** $${quote.minCost} â€“ $${quote.maxCost} (@ $${hourlyRate}/hr)`,
     ``,
     `## Deliverables Checklist`,
     ...audit.items
@@ -112,7 +112,7 @@ export function exportNotionMarkdown(
     ...exclusions.map((e) => `- ${e}`),
     ``,
     `## Milestones`,
-    ...quote.milestones.map((m) => `- **${m.label}** (${m.pct}%): $${m.amountMin}–$${m.amountMax}`),
+    ...quote.milestones.map((m) => `- **${m.label}** (${m.pct}%): $${m.amountMin}â€“$${m.amountMax}`),
   ].join("\n");
 }
 

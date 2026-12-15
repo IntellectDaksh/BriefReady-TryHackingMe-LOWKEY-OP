@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "BriefReady — Every client brief, locked before work.";
+export const alt = "Lockin â€” Every client brief, locked before work.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -36,10 +36,10 @@ export default function OpenGraphImage() {
               color: "#ffffff",
             }}
           >
-            ✓
+            âœ“
           </div>
           <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
-            BriefReady
+            Lockin
           </span>
           <span
             style={{
@@ -74,9 +74,9 @@ export default function OpenGraphImage() {
 
         <div style={{ display: "flex", gap: 16, fontSize: 18, color: "#94a3b8" }}>
           <span>5 Creative Disciplines</span>
-          <span>•</span>
+          <span>â€¢</span>
           <span>Text, Voice, PDF &amp; OCR</span>
-          <span>•</span>
+          <span>â€¢</span>
           <span>SOW PDF, Linear, Jira &amp; Notion</span>
         </div>
       </div>

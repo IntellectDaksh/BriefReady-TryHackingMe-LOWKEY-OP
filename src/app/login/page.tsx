@@ -49,7 +49,7 @@ export default function LoginPage() {
   };
 
   const copyDemoCreds = async () => {
-    await navigator.clipboard.writeText("Email: judge@briefready.dev\nPass: BriefReady2026!");
+    await navigator.clipboard.writeText("Email: judge@Lockin.dev\nPass: Lockin2026!");
     setCopiedDemo(true);
     setTimeout(() => setCopiedDemo(false), 1800);
   };
@@ -81,7 +81,7 @@ export default function LoginPage() {
         <Link href="/" className="inline-flex items-center gap-2 px-1">
           <LogoMark size={24} />
           <span className="font-display font-bold text-base text-[#091520] dark:text-[#f1f5f9]">
-            BriefReady
+            Lockin
           </span>
         </Link>
 
@@ -92,7 +92,7 @@ export default function LoginPage() {
               Sign in
             </h1>
             <p className="text-xs text-[#3d5163] dark:text-[#cbd5e1] mt-1 leading-relaxed">
-              BriefReady checks client requests before work begins: confirmed specs are quote-anchored, risks are flagged, and SOWs lock with SHA-256.
+              Lockin checks client requests before work begins: confirmed specs are quote-anchored, risks are flagged, and SOWs lock with SHA-256.
             </p>
           </div>
 
@@ -112,7 +112,7 @@ export default function LoginPage() {
               Hackathon Judge Notepad
             </div>
             <div className="font-mono text-[11px] text-[#4a5d6e] dark:text-[#cbd5e1]">
-              judge@briefready.dev &bull; BriefReady2026!
+              judge@Lockin.dev &bull; Lockin2026!
             </div>
           </div>
           <button
