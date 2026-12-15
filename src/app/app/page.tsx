@@ -102,6 +102,7 @@ export default function HomePage() {
   const [activeExampleLabel, setActiveExampleLabel] = useState<string | null>(null);
   const pdfInputRef = useRef<HTMLInputElement>(null);
   const ocrInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [rawText, setRawText] = useState("");
   const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
@@ -154,6 +155,7 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
+      if (window.innerWidth < 768) setSidebarOpen(false);
       localStorage.removeItem("briefready_last_audit_v1");
       localStorage.removeItem("briefready_last_audit_v2");
       const savedTheme = localStorage.getItem(THEME_KEY);
@@ -288,8 +290,19 @@ export default function HomePage() {
     setRedoStack([]);
   };
 
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 260)}px`;
+  }, [rawText, composerExpanded, audit]);
+
   const togglePinSession = (id: string) => {
     setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, pinned: !s.pinned } : s)));
+  };
+
+  const renameSession = (id: string, nextLabel: string) => {
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, label: nextLabel } : s)));
   };
 
   const deleteSession = (id: string) => {
@@ -458,7 +471,7 @@ export default function HomePage() {
 
   return (
     <>
-      <div className="no-print relative min-h-screen flex flex-col">
+      <div className={`no-print relative flex flex-col ${!audit ? "h-screen overflow-hidden" : "min-h-screen"}`}>
         <SkyBackdrop isDark={isDark} />
 
         <header
@@ -606,8 +619,15 @@ export default function HomePage() {
             }}
             sessions={sessions}
             activeSessionId={activeSessionId}
-            onSelect={switchSession}
-            onCreate={addSession}
+            onSelect={(id) => {
+              switchSession(id);
+              if (window.innerWidth < 768) setSidebarOpen(false);
+            }}
+            onCreate={() => {
+              addSession();
+              if (window.innerWidth < 768) setSidebarOpen(false);
+            }}
+            onRename={renameSession}
             onTogglePin={togglePinSession}
             onDelete={deleteSession}
             onOpenStudio={() => setShowStudioModal(true)}
@@ -615,7 +635,7 @@ export default function HomePage() {
             onOpenAuth={() => setShowAuthModal(true)}
             userEmail={userEmail}
           />
-          <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-16 flex flex-col gap-5 flex-1 min-w-0">
+          <main className={`max-w-7xl w-full mx-auto px-3 sm:px-6 flex flex-col gap-5 flex-1 min-w-0 ${!audit ? "justify-center py-4 overflow-y-auto" : "pt-5 pb-16"}`}>
 
           {showTour && (
             <section className="workbench-surface rounded-xl p-4 text-xs grid grid-cols-1 md:grid-cols-3 gap-3 animate-panel-in">
@@ -650,7 +670,7 @@ export default function HomePage() {
             }}
             className={`relative scroll-mt-16 transition-all duration-300 ease-out ${
               !audit
-                ? "my-auto min-h-[66vh] flex flex-col justify-center max-w-3xl w-full mx-auto"
+                ? "max-w-3xl w-full mx-auto"
                 : "workbench-surface rounded-xl p-3.5 sm:p-4"
             }`}
           >
@@ -745,6 +765,7 @@ export default function HomePage() {
                     Client project request
                   </label>
                   <textarea
+                    ref={textareaRef}
                     id="client-request-input"
                     rows={3}
                     value={rawText}
@@ -757,7 +778,7 @@ export default function HomePage() {
                       }
                     }}
                     placeholder="Paste a client email, WhatsApp chat, or project brief..."
-                    className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#7c8e9e] dark:placeholder:text-[#94a3b8] focus:outline-none"
+                    className="w-full max-h-[260px] overflow-y-auto resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#7c8e9e] dark:placeholder:text-[#94a3b8] focus:outline-none leading-relaxed"
                   />
 
                   <div className="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2">

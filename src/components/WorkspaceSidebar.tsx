@@ -35,6 +35,7 @@ interface WorkspaceSidebarProps {
   activeSessionId: string;
   onSelect: (id: string) => void;
   onCreate: () => void;
+  onRename: (id: string, nextLabel: string) => void;
   onTogglePin: (id: string) => void;
   onDelete: (id: string) => void;
   onOpenStudio: () => void;
@@ -61,6 +62,7 @@ export function WorkspaceSidebar({
   activeSessionId,
   onSelect,
   onCreate,
+  onRename,
   onTogglePin,
   onDelete,
   onOpenStudio,
@@ -69,6 +71,14 @@ export function WorkspaceSidebar({
   userEmail,
 }: WorkspaceSidebarProps) {
   const [query, setQuery] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftLabel, setDraftLabel] = useState("");
+
+  const commitRename = (id: string) => {
+    const trimmed = draftLabel.trim();
+    if (trimmed) onRename(id, trimmed);
+    setEditingId(null);
+  };
 
   const { pinned, grouped } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -94,17 +104,42 @@ export function WorkspaceSidebar({
 
   const renderRow = (s: SidebarSession) => {
     const active = s.id === activeSessionId;
+    const isEditing = editingId === s.id;
     return (
       <div
         key={s.id}
-        onClick={() => onSelect(s.id)}
+        onClick={() => {
+          if (!isEditing) onSelect(s.id);
+        }}
+        onDoubleClick={(e) => {
+          e.stopPropagation();
+          setEditingId(s.id);
+          setDraftLabel(s.label || "Untitled Brief");
+        }}
+        title="Double-click to rename"
         className={`group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px] cursor-pointer transition-colors ${
           active
             ? "bg-black/[0.07] dark:bg-white/[0.11] text-[#091520] dark:text-[#f8fafc] font-medium"
             : "text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
         }`}
       >
-        <span className="truncate flex-1">{s.label || "Untitled Brief"}</span>
+        {isEditing ? (
+          <input
+            type="text"
+            autoFocus
+            value={draftLabel}
+            onChange={(e) => setDraftLabel(e.target.value)}
+            onBlur={() => commitRename(s.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commitRename(s.id);
+              if (e.key === "Escape") setEditingId(null);
+            }}
+            onClick={(e) => e.stopPropagation()}
+            className="flex-1 min-w-0 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f8fafc] px-1.5 py-0.5 rounded border border-[#4bc7f4] text-[12.5px] outline-none"
+          />
+        ) : (
+          <span className="truncate flex-1">{s.label || "Untitled Brief"}</span>
+        )}
         <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
           <button
             type="button"
@@ -140,15 +175,22 @@ export function WorkspaceSidebar({
   const initial = (userEmail?.[0] || "S").toUpperCase();
 
   return (
-    <aside
-      aria-label="Brief history sidebar"
-      className={`shrink-0 transition-all duration-300 ease-out ${
-        open
-          ? "w-60 opacity-100 translate-x-0"
-          : "w-0 opacity-0 -translate-x-3 pointer-events-none overflow-hidden"
-      }`}
-    >
-      <div className="sticky top-14 h-[calc(100vh-3.5rem)] w-60 border-r border-black/[0.07] dark:border-white/[0.08] bg-white/60 dark:bg-[#070d16]/55 backdrop-blur-md flex flex-col px-2.5 py-3 gap-2">
+    <>
+      {open && (
+        <div
+          onClick={onClose}
+          className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px] md:hidden"
+        />
+      )}
+      <aside
+        aria-label="Brief history sidebar"
+        className={`fixed inset-y-0 left-0 z-40 md:static md:z-auto shrink-0 transition-all duration-300 ease-out ${
+          open
+            ? "w-60 opacity-100 translate-x-0"
+            : "w-0 opacity-0 -translate-x-4 pointer-events-none overflow-hidden"
+        }`}
+      >
+        <div className="sticky top-0 md:top-14 h-screen md:h-[calc(100vh-3.5rem)] w-60 border-r border-black/[0.07] dark:border-white/[0.08] bg-white/90 md:bg-white/60 dark:bg-[#070d16]/95 md:dark:bg-[#070d16]/55 backdrop-blur-md flex flex-col px-2.5 py-3 gap-2">
         {/* Quiet ChatGPT/Claude-style New Brief & Collapse Row */}
         <div className="flex items-center justify-between gap-1">
           <button
@@ -253,5 +295,6 @@ export function WorkspaceSidebar({
         </div>
       </div>
     </aside>
+    </>
   );
 }
