@@ -138,7 +138,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     });
   } else {
     specs.forEach((item) => {
-      addText(`â€¢ [${item.category.toUpperCase()}] ${item.title}: ${item.detail}`, {
+      addText(`• [${item.category.toUpperCase()}] ${item.title}: ${item.detail}`, {
         size: 9.2,
         color: [30, 41, 59],
         indent: 6,
@@ -159,7 +159,7 @@ export function downloadSowPdf(audit: AuditResult): void {
       gapAfter: 2,
     });
     criteria.slice(0, 6).forEach((c) => {
-      addText(`â€¢ ${c.deliverableTitle}: ${c.criterion}`, {
+      addText(`• ${c.deliverableTitle}: ${c.criterion}`, {
         size: 8.8,
         color: [30, 41, 59],
         indent: 8,
@@ -174,7 +174,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     gapAfter: 2,
   });
   shield.forEach((clause) => {
-    addText(`â€¢ ${clause}`, {
+    addText(`• ${clause}`, {
       size: 8.8,
       color: [71, 85, 105],
       indent: 8,
@@ -207,7 +207,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
     doc.text(
-      `Lockin Statement of Work  â€¢  Page ${p} of ${totalPages}`,
+      `Lockin Statement of Work  •  Page ${p} of ${totalPages}`,
       margin,
       pageHeight - 24
     );

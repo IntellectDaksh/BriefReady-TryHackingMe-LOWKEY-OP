@@ -233,7 +233,7 @@ export default function HomePage() {
               What Lockin locks instead
             </h2>
             <p className="text-sm text-[#1c3749] dark:text-[#cbd5e1] leading-relaxed">
-              Every confirmed line is span-verified against the client&apos;s exact words. Unresolved items stay marked Missing until answered via inline lock, client reply diff, or a shareable /intake roomâ€”then export straight to SOW PDF, Linear, Jira, or Notion.
+              Every confirmed line is span-verified against the client&apos;s exact words. Unresolved items stay marked Missing until answered via inline lock, client reply diff, or a shareable /intake room—then export straight to SOW PDF, Linear, Jira, or Notion.
             </p>
           </div>
         </section>
@@ -243,7 +243,7 @@ export default function HomePage() {
           <div className="text-xs text-[#1c3749] dark:text-[#cbd5e1]">
             <strong className="text-[#091520] dark:text-[#f1f5f9]">Hackathon Judge Access:</strong>{" "}
             <span className="font-mono">judge@Lockin.dev</span> /{" "}
-            <span className="font-mono">Lockin2026!</span> â€” or enter without login.
+            <span className="font-mono">Lockin2026!</span> — or enter without login.
           </div>
           <div className="flex items-center gap-3">
             <Link

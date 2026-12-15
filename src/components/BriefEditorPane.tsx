@@ -198,7 +198,7 @@ export function BriefEditorPane({
       category: "deliverable" as RequirementCategory,
       status: "missing",
       title,
-      detail: "Added manually â€” To be confirmed with client.",
+      detail: "Added manually — To be confirmed with client.",
       needToKnow: `Confirm exact details for "${title}".`,
       source: "explicit",
       checked: false,
@@ -233,13 +233,13 @@ export function BriefEditorPane({
               (i) =>
                 `- [${i.checked ? "x" : " "}] **${i.title}** (${i.category}): ${i.detail}${
                   i.needToKnow && i.status !== "confirmed" ? ` | Need to know: ${i.needToKnow}` : ""
-                }${i.exactQuote ? ` â€” Quote: "${i.exactQuote}"` : ""}`
+                }${i.exactQuote ? ` — Quote: "${i.exactQuote}"` : ""}`
             )
             .join("\n") +
           "\n";
 
     return [
-      `# Lockin â€” Draft Brief & Scope of Work (${DISCIPLINE_LABELS[audit.discipline]})`,
+      `# Lockin — Draft Brief & Scope of Work (${DISCIPLINE_LABELS[audit.discipline]})`,
       `**Project Goal:** ${audit.projectGoal}`,
       `> Original Request: "${audit.rawText.trim()}"`,
       "",
@@ -467,7 +467,7 @@ export function BriefEditorPane({
                 <div className="font-mono text-[10px] uppercase text-[#5a6b7a] mb-1">3. Out-of-Scope Shield</div>
                 <ul className="space-y-1 text-[#3d5163] text-[11.5px]">
                   {shield.map((s, idx) => (
-                    <li key={idx}>â€¢ {s}</li>
+                    <li key={idx}>• {s}</li>
                   ))}
                 </ul>
               </div>
@@ -491,7 +491,7 @@ export function BriefEditorPane({
             }}
             className="font-semibold text-[#091520] underline underline-offset-2 cursor-pointer"
           >
-            Jump to next blocker â†’
+            Jump to next blocker →
           </button>
         </div>
       )}
@@ -529,7 +529,7 @@ export function BriefEditorPane({
           </h3>
           {lockedToast && (
             <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#0f9a6e]/12 text-[#0f9a6e] border border-[#0f9a6e]/25">
-              Locked âœ“
+              Locked ✓
             </span>
           )}
         </div>

@@ -30,8 +30,8 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
     pct >= 85
       ? "Ready to quote & start"
       : pct >= 50
-      ? `Almost ready â€” ${openCount} item${openCount === 1 ? "" : "s"} left`
-      : `Hold quote â€” ${openCount} open item${openCount === 1 ? "" : "s"}`;
+      ? `Almost ready — ${openCount} item${openCount === 1 ? "" : "s"} left`
+      : `Hold quote — ${openCount} open item${openCount === 1 ? "" : "s"}`;
 
   const barColor =
     pct >= 85 ? "bg-[#0f9a6e]" : pct >= 50 ? "bg-[#b7741a]" : "bg-[#c92a35]";
@@ -159,13 +159,13 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
                   : "text-[#0f9a6e] bg-[#0f9a6e]/10 border-[#0f9a6e]/25"
             }`}
           >
-            {effort.totalMultiplier}x â€¢ {effort.riskTier}
+            {effort.totalMultiplier}x • {effort.riskTier}
           </span>
         </div>
 
         {effort.factors.length === 0 ? (
           <p className="text-[11.5px] text-[#5a6b7a]">
-            Base 1.0x scope â€” no major hidden effort multipliers detected.
+            Base 1.0x scope — no major hidden effort multipliers detected.
           </p>
         ) : (
           <div className="flex flex-col gap-1">
@@ -209,7 +209,7 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
             </label>
           </div>
           <div className="font-mono text-[11px] text-[#0f9a6e] font-semibold">
-            {quote.minHours}â€“{quote.maxHours} hrs â€¢ ${quote.minCost.toLocaleString()}â€“${quote.maxCost.toLocaleString()}
+            {quote.minHours}–{quote.maxHours} hrs • ${quote.minCost.toLocaleString()}–${quote.maxCost.toLocaleString()}
           </div>
           <div className="grid grid-cols-3 gap-1 text-[10px] text-[#5a6b7a]">
             {quote.milestones.map((m) => (

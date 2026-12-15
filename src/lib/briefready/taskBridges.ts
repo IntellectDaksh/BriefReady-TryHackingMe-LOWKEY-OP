@@ -97,8 +97,8 @@ export function exportNotionMarkdown(
   return [
     `# ${audit.projectGoal || "Verified Project Brief"}`,
     `- **Discipline:** ${audit.discipline}`,
-    `- **Effort Multiplier:** ${effort.totalMultiplier.toFixed(1)}x (${quote.minHours}â€“${quote.maxHours} hrs)`,
-    `- **Quote Range:** $${quote.minCost} â€“ $${quote.maxCost} (@ $${hourlyRate}/hr)`,
+    `- **Effort Multiplier:** ${effort.totalMultiplier.toFixed(1)}x (${quote.minHours}–${quote.maxHours} hrs)`,
+    `- **Quote Range:** $${quote.minCost} – $${quote.maxCost} (@ $${hourlyRate}/hr)`,
     ``,
     `## Deliverables Checklist`,
     ...audit.items
@@ -112,7 +112,7 @@ export function exportNotionMarkdown(
     ...exclusions.map((e) => `- ${e}`),
     ``,
     `## Milestones`,
-    ...quote.milestones.map((m) => `- **${m.label}** (${m.pct}%): $${m.amountMin}â€“$${m.amountMax}`),
+    ...quote.milestones.map((m) => `- **${m.label}** (${m.pct}%): $${m.amountMin}–$${m.amountMax}`),
   ].join("\n");
 }
 

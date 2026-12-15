@@ -92,7 +92,7 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
   const formatQuestionsText = () => {
     const intro =
       copyChannel === "whatsapp"
-        ? "*Quick Scope Questions* â€” before we lock quote & timeline:\n"
+        ? "*Quick Scope Questions* — before we lock quote & timeline:\n"
         : copyChannel === "slack"
           ? "*Quick Scope Questions* before locking scope:\n"
           : "Hi! Before we lock scope and timeline, could you confirm these quick points?\n";
@@ -131,7 +131,7 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
     setMergeBanner(
       resolvedIds.length > 0
         ? `Merged reply: ${resolvedIds.length} blocker(s) flipped to Confirmed.`
-        : "No open blockers matched automatically â€” use the inline Lock input on any item."
+        : "No open blockers matched automatically — use the inline Lock input on any item."
     );
     setReplyInput("");
   };
@@ -427,7 +427,7 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
                 <span className="font-semibold text-[#091520]">Change Order Addendum Diff</span>
                 {changeOrder && (
                   <span className="font-mono text-[11px] font-semibold text-[#9a5b0c]">
-                    Effort: {changeOrder.baselineEffort.totalMultiplier}x â†’ {changeOrder.newEffort.totalMultiplier}x (
+                    Effort: {changeOrder.baselineEffort.totalMultiplier}x → {changeOrder.newEffort.totalMultiplier}x (
                     {changeOrder.effortDelta >= 0 ? "+" : ""}
                     {changeOrder.effortDelta}x)
                   </span>
