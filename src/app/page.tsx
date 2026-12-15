@@ -12,11 +12,11 @@ export default function HomePage() {
       <header className="relative z-20 shrink-0 border-b border-white/40 dark:border-white/15 bg-white/55 dark:bg-[#0b1120]/65 backdrop-blur-xl">
         <div className="mx-auto max-w-[1440px] px-6 lg:px-12 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="h-7 w-7 rounded-lg bg-[#0284c7] text-white flex items-center justify-center text-xs font-bold tracking-tight">
+            <span className="h-7 w-7 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] flex items-center justify-center text-xs font-bold tracking-tight">
               L
             </span>
             <span className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Lock<span className="text-[#0284c7] dark:text-sky-400">in</span>
+              Lockin
             </span>
           </Link>
 
@@ -52,7 +52,7 @@ export default function HomePage() {
             </Link>
             <Link
               href="/app"
-              className="px-4 py-1.5 rounded-lg bg-[#0284c7] text-white text-[13px] font-semibold hover:bg-[#0369a1] transition-colors"
+              className="px-4 py-1.5 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold hover:opacity-90 transition-opacity"
             >
               Try Now &rsaquo;
             </Link>
@@ -74,18 +74,18 @@ export default function HomePage() {
             <h1 className="text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold tracking-tight leading-[1.02] text-[var(--text-primary)]">
               Got a vague
               <br />
-              <span className="text-[#0284c7] dark:text-sky-400">client brief?</span>
+              client brief?
             </h1>
 
             <p className="text-[17px] sm:text-[18px] leading-relaxed text-[var(--text-secondary)]">
               Clients send messy texts, voice notes, and half-baked ideas—then expect a fixed price. Lockin shows you what they actually agreed to, highlights every missing detail, and writes the exact questions to ask before you start work.
             </p>
 
-            {/* Highlighted Sky-Blue CTA + Secondary */}
+            {/* Black & White CTA + Secondary */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 href="/app"
-                className="px-8 py-4 rounded-xl bg-[#0284c7] text-white text-[16px] font-semibold shadow-[4px_4px_0px_0px_#7dd3fc] dark:shadow-[4px_4px_0px_0px_#075985] hover:bg-[#0369a1] hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0px_0px_#7dd3fc] transition-all"
+                className="px-8 py-4 rounded-xl bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[16px] font-semibold shadow-[4px_4px_0px_0px_rgba(9,21,32,0.25)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.25)] hover:opacity-90 hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
               >
                 Try Now &rarr;
               </Link>
@@ -98,27 +98,27 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right Half: 75% covered with real stock image in unique leaf/cut-corner shape */}
+          {/* Right Half: 1.5x bigger real stock image in unique shape */}
           <div className="flex justify-center items-center relative">
-            <div className="relative w-full lg:w-[82%]">
+            <div className="relative w-full">
               {/* Geometric & glassmorphic elements behind */}
-              <div className="hidden sm:block absolute -top-6 -right-6 w-36 h-36 rounded-full bg-sky-300/45 dark:bg-sky-500/20 blur-[1px] pointer-events-none" />
-              <div className="hidden sm:block absolute -bottom-6 -left-6 w-28 h-28 rounded-full border-2 border-sky-400/50 dark:border-sky-400/30 pointer-events-none" />
-              <div className="hidden sm:block absolute top-1/3 -left-8 w-14 h-14 rounded-2xl -rotate-12 bg-amber-200/55 dark:bg-amber-400/15 pointer-events-none" />
+              <div className="hidden sm:block absolute -top-6 -right-6 w-40 h-40 rounded-full bg-white/40 dark:bg-white/10 blur-[1px] pointer-events-none" />
+              <div className="hidden sm:block absolute -bottom-6 -left-6 w-32 h-32 rounded-full border-2 border-black/15 dark:border-white/20 pointer-events-none" />
+              <div className="hidden sm:block absolute top-1/3 -left-6 w-14 h-14 rounded-2xl -rotate-12 bg-black/10 dark:bg-white/10 pointer-events-none" />
 
               {/* Unique asymmetric shape: large top-left & bottom-right curves */}
-              <div className="relative overflow-hidden rounded-tl-[88px] rounded-br-[88px] rounded-tr-2xl rounded-bl-2xl border-2 border-white/85 dark:border-white/20 shadow-2xl bg-white/40 dark:bg-slate-900/40 aspect-[16/10.5]">
+              <div className="relative overflow-hidden rounded-tl-[96px] rounded-br-[96px] rounded-tr-2xl rounded-bl-2xl border-2 border-white/85 dark:border-white/20 shadow-2xl bg-white/40 dark:bg-slate-900/40 aspect-[16/11.5]">
                 <img
-                  src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85"
-                  alt="Creative team reviewing client project requirements on a laptop"
+                  src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1400&q=85"
+                  alt="Designer planning project scope and deliverables"
                   className="w-full h-full object-cover"
                 />
               </div>
 
               {/* Subtle floating glassmorphic status chip */}
               <div className="hidden sm:flex items-center gap-2.5 absolute -bottom-3.5 left-6 px-4 py-2.5 rounded-xl bg-white/85 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-white/60 dark:border-white/15 shadow-lg text-[13px] font-medium">
-                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                <span>4 missing details caught before quoting</span>
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                <span>Scope locked before work starts</span>
               </div>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 dark:divide-white/10">
             <div className="px-6 py-4">
-              <div className="text-[11px] font-mono text-[#0284c7] dark:text-sky-400 font-semibold mb-1">
+              <div className="text-[11px] font-mono text-[var(--text-muted)] font-semibold mb-1">
                 01 / DROP IT IN
               </div>
               <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
@@ -147,7 +147,7 @@ export default function HomePage() {
             </div>
 
             <div className="px-6 py-4">
-              <div className="text-[11px] font-mono text-[#0284c7] dark:text-sky-400 font-semibold mb-1">
+              <div className="text-[11px] font-mono text-[var(--text-muted)] font-semibold mb-1">
                 02 / SPOT THE GAPS
               </div>
               <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
@@ -159,7 +159,7 @@ export default function HomePage() {
             </div>
 
             <div className="px-6 py-4">
-              <div className="text-[11px] font-mono text-[#0284c7] dark:text-sky-400 font-semibold mb-1">
+              <div className="text-[11px] font-mono text-[var(--text-muted)] font-semibold mb-1">
                 03 / LOCK THE DEAL
               </div>
               <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
