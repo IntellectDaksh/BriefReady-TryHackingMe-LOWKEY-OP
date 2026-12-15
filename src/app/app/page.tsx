@@ -96,6 +96,8 @@ const THEME_KEY = "briefready_theme";
 
 export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [composerExpanded, setComposerExpanded] = useState(false);
+  const [leftTab, setLeftTab] = useState<"redline" | "readiness">("redline");
   const [rawText, setRawText] = useState(SAMPLE_PRESETS[0].text);
   const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
@@ -276,6 +278,7 @@ export default function HomePage() {
     setActiveSessionId(id);
     setRawText("");
     setAudit(null);
+    setComposerExpanded(true);
     setUndoStack([]);
     setRedoStack([]);
   };
@@ -637,76 +640,135 @@ export default function HomePage() {
                 <span className="text-sm font-semibold">Drop PDF or Screenshot to OCR</span>
               </div>
             )}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-3">
-              <div>
-                <h1 className="text-xl font-bold text-[#091520]">
-                  Turn any vague creative request into an evidence-grounded brief
-                </h1>
-                <p className="text-xs sm:text-sm text-[#3d5163] mt-0.5 max-w-[72ch]">
-                  Works for Web, Design, Video, and Copywriting. Confirmed facts cite exact words; unclear
-                  wording and missing decisions stay flagged as{" "}
-                  <span className="font-semibold text-[#c92a35]">Missing</span>.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] text-[#5a6b7a] mr-1">Samples:</span>
-                {SAMPLE_PRESETS.map((preset) => (
+            {!composerExpanded && audit ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="min-w-0 flex-1 flex items-center gap-2.5">
+                  <span className="shrink-0 text-[10.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#091520]/8 dark:bg-white/10 text-[#3d5163] dark:text-[#cbd5e1]">
+                    Request
+                  </span>
+                  <p className="text-xs text-[#091520] dark:text-[#f1f5f9] truncate">
+                    {rawText}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <select
+                    aria-label="Load sample brief"
+                    defaultValue=""
+                    onChange={(e) => {
+                      const preset = SAMPLE_PRESETS.find((p) => p.label === e.target.value);
+                      if (preset) {
+                        setInputMode("text");
+                        setRawText(preset.text);
+                        void runAudit(preset.text);
+                      }
+                      e.target.value = "";
+                    }}
+                    className="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
+                  >
+                    <option value="" disabled>
+                      Samples ▾
+                    </option>
+                    {SAMPLE_PRESETS.map((p) => (
+                      <option key={p.label} value={p.label}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
                   <button
-                    key={preset.label}
                     type="button"
-                    title={preset.text.slice(0, 110) + "..."}
                     onClick={() => {
+                      setComposerExpanded(true);
+                      if (!isListening) startMic(rawText);
+                    }}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
+                  >
+                    <Mic className="w-3.5 h-3.5" />
+                    Voice
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setComposerExpanded(true)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+                  >
+                    Edit / Paste New
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: "text", label: "Text / Chat", icon: FileText },
+                    { id: "pdf", label: "Upload PDF", icon: Upload },
+                    { id: "ocr", label: "Screenshot OCR", icon: ImageIcon },
+                  ] as const
+                ).map((mode) => {
+                  const Icon = mode.icon;
+                  return (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setInputMode(mode.id)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
+                        inputMode === mode.id
+                          ? "bg-[#091520] text-white border-[#091520]"
+                          : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                      {mode.label}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => (isListening ? stopMic() : startMic(rawText))}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
+                    isListening
+                      ? "bg-[#c92a35] text-white border-[#c92a35] animate-pulse"
+                      : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
+                  }`}
+                >
+                  {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                  {isListening ? "Stop Mic" : "Voice Mic"}
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <select
+                  aria-label="Load sample brief"
+                  defaultValue=""
+                  onChange={(e) => {
+                    const preset = SAMPLE_PRESETS.find((p) => p.label === e.target.value);
+                    if (preset) {
                       setInputMode("text");
                       setRawText(preset.text);
                       void runAudit(preset.text);
-                    }}
-                    className="text-xs font-medium px-2.5 py-1 rounded-md bg-[#eef6fc] hover:bg-[#c8f1ff] text-[#091520] border border-[rgba(28,55,73,0.12)] btn-ease cursor-pointer"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Input Method Switcher: Text / PDF / Screenshot OCR */}
-            <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-              {(
-                [
-                  { id: "text", label: "Text / Chat", icon: FileText },
-                  { id: "pdf", label: "Upload PDF", icon: Upload },
-                  { id: "ocr", label: "Screenshot OCR", icon: ImageIcon },
-                ] as const
-              ).map((mode) => {
-                const Icon = mode.icon;
-                return (
+                    }
+                    e.target.value = "";
+                  }}
+                  className="text-xs font-medium px-2.5 py-1 rounded-md bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
+                >
+                  <option value="" disabled>
+                    Samples ▾
+                  </option>
+                  {SAMPLE_PRESETS.map((p) => (
+                    <option key={p.label} value={p.label}>
+                      {p.label}
+                    </option>
+                  ))}
+                </select>
+                {audit && (
                   <button
-                    key={mode.id}
                     type="button"
-                    onClick={() => setInputMode(mode.id)}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
-                      inputMode === mode.id
-                        ? "bg-[#091520] text-white border-[#091520]"
-                        : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
-                    }`}
+                    onClick={() => setComposerExpanded(false)}
+                    className="text-xs font-medium text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    {mode.label}
+                    Collapse
                   </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={() => (isListening ? stopMic() : startMic(rawText))}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
-                  isListening
-                    ? "bg-[#c92a35] text-white border-[#c92a35] animate-pulse"
-                    : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
-                }`}
-              >
-                {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-                {isListening ? "Stop Mic (Listening...)" : "Speak (Voice Mic)"}
-              </button>
+                )}
+              </div>
             </div>
             {voiceError && (
               <p className="mb-2 text-xs text-[#c92a35] dark:text-[#fda4af]">{voiceError}</p>
@@ -817,6 +879,8 @@ export default function HomePage() {
                 )}
               </div>
             )}
+              </>
+            )}
           </section>
 
           {!audit && !loading && (
@@ -834,29 +898,41 @@ export default function HomePage() {
           {audit && (
             <>
               <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <div id="source-pane" className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-4 scroll-mt-16 animate-panel-in">
-                  <RedlineSourcePane
-                    rawText={audit.rawText}
-                    items={audit.items}
-                    activeItemId={activeItemId}
-                    onSelectItem={setActiveItemId}
-                  />
-                  <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
-                  <div className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-2 text-[#091520] font-medium">
-                      {(() => {
-                        const DIcon = DISCIPLINE_ICON[audit.discipline];
-                        return <DIcon className="w-3.5 h-3.5 text-[#0f9a6e]" />;
-                      })()}
-                      <span>{DISCIPLINE_LABELS[audit.discipline]}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-[11px] font-mono text-[#5a6b7a]">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#0f9a6e]" />
-                      <span>{audit.summary.impliedDependencyCount} implied</span>
-                      <span>•</span>
-                      <span>{audit.questions.length} client Qs</span>
-                    </div>
+                <div id="source-pane" className="lg:col-span-5 lg:sticky lg:top-16 flex flex-col gap-3 scroll-mt-16 animate-panel-in">
+                  <div className="inline-flex self-start rounded-lg p-0.5 workbench-surface text-xs font-medium">
+                    <button
+                      type="button"
+                      onClick={() => setLeftTab("redline")}
+                      className={`px-3 py-1 rounded-md cursor-pointer transition-colors ${
+                        leftTab === "redline"
+                          ? "bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520]"
+                          : "text-[#3d5163] dark:text-[#cbd5e1]"
+                      }`}
+                    >
+                      Source Redline
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLeftTab("readiness")}
+                      className={`px-3 py-1 rounded-md cursor-pointer transition-colors ${
+                        leftTab === "readiness"
+                          ? "bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520]"
+                          : "text-[#3d5163] dark:text-[#cbd5e1]"
+                      }`}
+                    >
+                      Readiness &amp; Quote
+                    </button>
                   </div>
+                  {leftTab === "redline" ? (
+                    <RedlineSourcePane
+                      rawText={audit.rawText}
+                      items={audit.items}
+                      activeItemId={activeItemId}
+                      onSelectItem={setActiveItemId}
+                    />
+                  ) : (
+                    <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
+                  )}
                 </div>
                 <div id="brief-pane" className="lg:col-span-7 scroll-mt-16 animate-panel-in">
                   <BriefEditorPane
