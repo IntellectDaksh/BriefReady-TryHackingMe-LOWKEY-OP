@@ -988,7 +988,7 @@ export default function HomePage() {
             )}
           </section>
 
-          {audit && (
+          {((audit) => audit && (
             <div className="w-full flex flex-col gap-4 animate-panel-in">
               {/* Clean 4-Tab Workspace Navigation (Zero Side Gaps, Zero Overload) */}
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1212,7 +1212,7 @@ export default function HomePage() {
                 </a>
               </footer>
             </div>
-          )}
+          ))(examplePreview?.audit ?? audit)}
           </main>
         </div>
       </div>
