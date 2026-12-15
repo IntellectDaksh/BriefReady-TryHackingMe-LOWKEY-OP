@@ -48,10 +48,10 @@ export default function HomePage() {
     <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
 
-      {/* Centered Floating Pill Navigation (fixed inside sky canvas, z-40) */}
-      <header className="fixed top-4 inset-x-0 z-40">
+      {/* Centered Floating Pill Navigation (div avoids globals.css html.dark header bar) */}
+      <div className="fixed top-4 inset-x-0 z-40 pointer-events-none">
         <div className="mx-auto max-w-[1400px] px-6 flex items-center justify-center">
-          <nav className="flex items-center gap-1 p-1.5 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
+          <nav className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
             <button
               type="button"
               onClick={() =>
@@ -88,7 +88,7 @@ export default function HomePage() {
             </button>
           </nav>
         </div>
-      </header>
+      </div>
 
       {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
       <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-32 lg:-mt-36">
