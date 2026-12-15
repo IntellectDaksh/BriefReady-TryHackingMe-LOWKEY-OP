@@ -91,7 +91,7 @@ export default function HomePage() {
       </header>
 
       {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-24 lg:-mt-28">
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-32 lg:-mt-36">
         <div className="relative max-w-4xl">
           {/* Larger, Irregular Decorative Hand-Drawn Doodles */}
           <svg
@@ -155,7 +155,7 @@ export default function HomePage() {
           </svg>
 
           {/* Larger, Irregular Tilted Sticker Tags overlapping headline corners */}
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-3 -left-3 z-10">
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-9 -left-8 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
             WhatsApp &amp; Emails
           </span>
