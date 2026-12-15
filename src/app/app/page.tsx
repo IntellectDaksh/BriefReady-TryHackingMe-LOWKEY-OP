@@ -659,7 +659,7 @@ export default function HomePage() {
               const file = e.dataTransfer.files?.[0];
               if (file) void handleFileUpload(file);
             }}
-            className={`relative scroll-mt-16 transition-all duration-300 ease-out ${
+            className={`relative scroll-mt-16 transition-opacity duration-200 ease-out ${
               !audit
                 ? "max-w-3xl w-full mx-auto"
                 : "workbench-surface rounded-xl p-3.5 sm:p-4"
