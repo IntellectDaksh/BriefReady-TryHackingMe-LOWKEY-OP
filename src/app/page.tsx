@@ -48,8 +48,8 @@ export default function HomePage() {
     <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
 
-      {/* Centered Floating Pill Navigation (z-40 so main -mt never blocks clicks, 4 unique buttons) */}
-      <header className="relative z-40 shrink-0 pt-4">
+      {/* Centered Floating Pill Navigation (fixed inside sky canvas, z-40) */}
+      <header className="fixed top-4 inset-x-0 z-40">
         <div className="mx-auto max-w-[1400px] px-6 flex items-center justify-center">
           <nav className="flex items-center gap-1 p-1.5 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
             <button
