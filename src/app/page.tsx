@@ -13,18 +13,27 @@ export default function HomePage() {
   const [enteringApp, setEnteringApp] = useState(false);
 
   useEffect(() => {
+    try {
+      if (localStorage.getItem('theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    } catch {
+      // ignore storage errors
+    }
+    router.prefetch('/app');
+    router.prefetch('/login');
     const supabase = getSupabaseBrowserClient();
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       setIsLoggedIn(Boolean(data.session));
     });
-  }, []);
+  }, [router]);
 
   const goToApp = () => {
     setEnteringApp(true);
     setTimeout(() => {
       window.location.href = '/app';
-    }, 900);
+    }, 500);
   };
 
   const handleGetStarted = () => {
@@ -49,11 +58,11 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
+    <div className="relative min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
 
       {enteringApp && (
-        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/75 dark:bg-[#0b1120]/85 backdrop-blur-xl transition-opacity duration-300">
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-[#0b1120]/88 backdrop-blur-md transition-opacity duration-200">
           <div className="flex items-center gap-3">
             <span className="h-9 w-9 rounded-xl bg-[#091520] dark:bg-white text-white dark:text-[#091520] flex items-center justify-center text-sm font-bold tracking-tight">
               L
@@ -67,9 +76,9 @@ export default function HomePage() {
       )}
 
       {/* Centered Floating Pill Navigation (div avoids globals.css html.dark header bar) */}
-      <div className="fixed top-4 inset-x-0 z-40 pointer-events-none">
-        <div className="mx-auto max-w-[1400px] px-6 flex items-center justify-center">
-          <nav className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
+      <div className="fixed top-3 sm:top-4 inset-x-0 z-40 pointer-events-none">
+        <div className="mx-auto max-w-[1400px] px-3 sm:px-6 flex items-center justify-center">
+          <nav className="pointer-events-auto flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-sm text-[12px] sm:text-[13px] font-medium">
             <button
               type="button"
               onClick={() =>
@@ -137,7 +146,7 @@ export default function HomePage() {
       </div>
 
       {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-32 lg:-mt-36">
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-20 pb-10 sm:pt-0 sm:pb-0 sm:-mt-20 lg:-mt-32">
         <div className="relative max-w-4xl">
           {/* Larger, Irregular Decorative Hand-Drawn Doodles */}
           <svg
@@ -201,28 +210,28 @@ export default function HomePage() {
           </svg>
 
           {/* Larger, Irregular Tilted Sticker Tags overlapping headline corners */}
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-9 -left-8 z-10">
+          <span className="hidden sm:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-9 -left-4 lg:-left-8 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
             WhatsApp &amp; Emails
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-2 -right-4 z-10">
+          <span className="hidden sm:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-4 -right-2 lg:-right-4 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-500" />
             Missing Details
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-2 -right-2 z-10">
+          <span className="hidden sm:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-3 -right-2 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
             Locked SOW PDF
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 absolute top-11 -left-7 z-10">
+          <span className="hidden md:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 absolute top-11 -left-7 z-10">
             <span className="h-2 w-2 rounded-full bg-amber-500" />
             Voice Notes
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 absolute -bottom-2 left-16 z-10">
+          <span className="hidden md:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 absolute -bottom-2 left-16 z-10">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             Quote Builder
           </span>
 
-          <h1 className="text-5xl sm:text-6xl lg:text-[4.8rem] font-bold tracking-tight leading-[1.03] text-[#091520] dark:text-white">
+          <h1 className="text-4xl sm:text-6xl lg:text-[4.8rem] font-bold tracking-tight leading-[1.05] text-[#091520] dark:text-white">
             Turn vague briefs{' '}
             <span className="text-[#091520]/55 dark:text-white/60 block sm:inline">
               into locked scope.
@@ -230,25 +239,25 @@ export default function HomePage() {
           </h1>
         </div>
 
-        <p className="mt-2.5 text-[16px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
+        <p className="mt-3 text-[15px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
           Paste any messy client message. See what they confirmed, spot what&apos;s missing, and send clear follow-up questions in seconds.
         </p>
 
-        {/* Interactive Try-Now Pill (bigger & wider) */}
+        {/* Interactive Try-Now Pill (responsive: stacks cleanly on tiny phones, pill on sm+) */}
         <form
           onSubmit={handleTryBrief}
-          className="mt-8 w-full max-w-2xl flex items-center gap-2 p-2 rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-black/15 dark:border-white/20 shadow-xl"
+          className="mt-7 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl sm:rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-md border border-black/15 dark:border-white/20 shadow-xl"
         >
           <input
             type="text"
             value={heroBrief}
             onChange={(e) => setHeroBrief(e.target.value)}
             placeholder='Paste a brief: e.g. "Need a modern website ASAP with a form"'
-            className="flex-1 bg-transparent px-5 py-3 text-[15px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
+            className="flex-1 bg-transparent px-4 sm:px-5 py-2.5 sm:py-3 text-[14px] sm:text-[15px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
           />
           <button
             type="submit"
-            className="shrink-0 px-6 py-3 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[14px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+            className="shrink-0 px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[14px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
             Check Brief
           </button>
