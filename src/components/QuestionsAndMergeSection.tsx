@@ -90,21 +90,48 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
   };
 
   const formatQuestionsText = () => {
-    const intro =
-      copyChannel === "whatsapp"
-        ? "*Quick Scope Questions* — before we lock quote & timeline:\n"
-        : copyChannel === "slack"
-          ? "*Quick Scope Questions* before locking scope:\n"
-          : "Hi! Before we lock scope and timeline, could you confirm these quick points?\n";
-    const lines = [intro];
+    if (copyChannel === "email") {
+      const lines = [
+        `Subject: Quick clarifications before we finalize your ${audit.discipline} quote`,
+        ``,
+        `Hi there,`,
+        ``,
+        `Thanks for sharing your project request! Before we lock the final scope, timeline, and quote, could you confirm these quick details?`,
+        ``,
+      ];
+      audit.questions.forEach((q, idx) => {
+        lines.push(`${idx + 1}. ${q.topic} — ${q.question}`);
+        if (q.options.length > 0) {
+          lines.push(`   Options: ${q.options.join(" | ")}`);
+        }
+      });
+      lines.push(``, `Once confirmed, I'll send over the locked scope & kickoff schedule.`, `Best regards,`);
+      return lines.join("\n");
+    }
+    if (copyChannel === "whatsapp") {
+      const lines = [
+        `Hey! Quick questions before we lock the quote & timeline 👇`,
+        ``,
+      ];
+      audit.questions.forEach((q, idx) => {
+        lines.push(`*${idx + 1}. ${q.topic}*`);
+        lines.push(q.question);
+        if (q.options.length > 0) {
+          q.options.forEach((opt) => lines.push(`• ${opt}`));
+        }
+        lines.push(``);
+      });
+      return lines.join("\n").trim();
+    }
+    // Slack format
+    const lines = [
+      `> *Scope Clarifications Needed (${audit.questions.length})*`,
+      ``,
+    ];
     audit.questions.forEach((q, idx) => {
-      const heading =
-        copyChannel === "email"
-          ? `${idx + 1}. ${q.topic}: ${q.question}`
-          : `${idx + 1}. *${q.topic}:* ${q.question}`;
-      lines.push(heading);
+      lines.push(`• *${idx + 1}. ${q.topic}:* ${q.question}`);
       if (q.options.length > 0) {
-        q.options.forEach((opt) => lines.push(`   ${opt}`));
+        lines.push(`  _${q.options.join("  /  ")}_`);
       }
     });
     return lines.join("\n");
@@ -186,6 +213,35 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
             {copiedQuestions ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
             {copiedQuestions ? "Copied Questions" : "Copy Questions"}
           </button>
+        </div>
+      </div>
+
+      {/* Live Formatted Channel Preview (Updates Immediately on Email / WhatsApp / Slack Switch) */}
+      <div className="px-4 pt-3 pb-1 bg-white/45 dark:bg-transparent">
+        <div
+          className={`rounded-xl border p-3.5 text-xs transition-colors ${
+            copyChannel === "whatsapp"
+              ? "bg-[#e7f8ed]/85 dark:bg-[#0f291e]/70 border-[#0f9a6e]/25"
+              : copyChannel === "slack"
+                ? "bg-[#f4f1fa]/85 dark:bg-[#1a1528]/70 border-[#7c3aed]/20"
+                : "bg-white/90 dark:bg-[#0d172a]/85 border-[rgba(28,55,73,0.14)] dark:border-white/12"
+          }`}
+        >
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="font-mono text-[10.5px] uppercase tracking-wider font-semibold text-[#3d5163] dark:text-[#cbd5e1]">
+              {copyChannel === "email"
+                ? "Email Preview"
+                : copyChannel === "whatsapp"
+                  ? "WhatsApp Message Preview"
+                  : "Slack Thread Preview"}
+            </span>
+            <span className="text-[10.5px] text-[#5a6b7a] dark:text-[#94a3b8]">
+              Ready to copy &amp; send
+            </span>
+          </div>
+          <pre className="whitespace-pre-wrap font-sans text-[12px] leading-relaxed text-[#091520] dark:text-[#f1f5f9] max-h-40 overflow-y-auto">
+            {formatQuestionsText()}
+          </pre>
         </div>
       </div>
 
