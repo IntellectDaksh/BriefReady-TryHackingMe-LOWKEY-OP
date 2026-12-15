@@ -28,7 +28,7 @@ Output: "I need a 60-second video edited for Instagram Reels and YouTube Shorts 
 
 function deterministicPolish(raw: string): string {
   const { cleaned } = cleanVoiceOrHinglish(raw);
-  const sentences = cleaned
+  const expanded = cleaned
     .replace(/\s+/g, " ")
     .replace(/\bi\b/g, "I")
     .replace(/\bim\b/gi, "I'm")
@@ -36,7 +36,20 @@ function deterministicPolish(raw: string): string {
     .replace(/\bcant\b/gi, "can't")
     .replace(/\bwanna\b/gi, "want to")
     .replace(/\bgonna\b/gi, "going to")
-    .split(/(?<=[.!?])\s+/)
+    .replace(/\basap\b/gi, "as soon as possible")
+    .replace(/\bpls\b|\bplz\b/gi, "please")
+    .replace(/\bu\b/gi, "you")
+    .replace(/\bur\b/gi, "your")
+    .replace(/\bw\//gi, "with ")
+    .replace(/\bb\/w\b/gi, "between")
+    .replace(/\bpics?\b/gi, "images")
+    .replace(/\becomm\b/gi, "e-commerce")
+    .replace(/\big\b/gi, "Instagram")
+    .replace(/\byt\b/gi, "YouTube")
+    .replace(/\bfb\b/gi, "Facebook");
+
+  const sentences = expanded
+    .split(/(?<=[.!?])\s+|\s+and\s+(?=need|want|also|maybe)/i)
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => {

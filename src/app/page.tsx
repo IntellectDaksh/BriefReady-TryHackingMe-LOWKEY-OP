@@ -48,16 +48,20 @@ export default function HomePage() {
     <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
 
-      {/* Centered Floating Pill Navigation (No duplicate Workbench, no Lockin title above) */}
-      <header className="relative z-20 shrink-0 pt-4">
+      {/* Centered Floating Pill Navigation (z-40 so main -mt never blocks clicks, 4 unique buttons) */}
+      <header className="relative z-40 shrink-0 pt-4">
         <div className="mx-auto max-w-[1400px] px-6 flex items-center justify-center">
           <nav className="flex items-center gap-1 p-1.5 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
             <button
               type="button"
-              onClick={goToApp}
+              onClick={() =>
+                setHeroBrief(
+                  'Hey! Looking for a bold minimalist logo and packaging design for our cold-brew coffee brand. Needs to pop on shelves, maybe a few social media templates too. Need it ASAP.'
+                )
+              }
               className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
             >
-              Workbench
+              Try Sample
             </button>
             <Link
               href="/login"
