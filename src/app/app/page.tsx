@@ -527,21 +527,57 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {audit && (
+            {audit ? (
               <nav aria-label="Workspace sections" className="hidden lg:flex items-center gap-1 text-xs font-medium shrink-0">
                 {[
-                  { href: "#source-pane", label: "Source" },
-                  { href: "#brief-pane", label: "Draft Brief" },
-                  { href: "#questions-pane", label: `Questions (${audit.questions.length})` },
-                ].map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    className="whitespace-nowrap px-2.5 py-1.5 rounded-md text-[#1c3749] hover:text-[#091520] hover:bg-black/5 btn-ease"
+                  { id: "overview" as const, label: "Overview" },
+                  { id: "checklist" as const, label: `Checklist (${audit.items.length})` },
+                  { id: "questions" as const, label: `Questions (${audit.questions.length})` },
+                  { id: "quote" as const, label: "Quote & Milestones" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setWorkspaceTab(tab.id)}
+                    className={`whitespace-nowrap px-2.5 py-1.5 rounded-md btn-ease cursor-pointer ${
+                      workspaceTab === tab.id
+                        ? "bg-black/8 dark:bg-white/12 text-[#091520] dark:text-white font-semibold"
+                        : "text-[#1c3749] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8"
+                    }`}
                   >
-                    {link.label}
-                  </a>
+                    {tab.label}
+                  </button>
                 ))}
+              </nav>
+            ) : (
+              <nav aria-label="App navigation" className="hidden md:flex items-center gap-1 text-xs font-medium shrink-0">
+                <Link
+                  href="/"
+                  className="whitespace-nowrap px-3 py-1.5 rounded-md text-[#1c3749] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
+                >
+                  Home
+                </Link>
+                <button
+                  type="button"
+                  onClick={addSession}
+                  className="whitespace-nowrap px-3 py-1.5 rounded-md text-[#1c3749] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                >
+                  New Brief
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowStudioModal(true)}
+                  className="whitespace-nowrap px-3 py-1.5 rounded-md text-[#1c3749] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                >
+                  Studio Rules
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowTour((v) => !v)}
+                  className="whitespace-nowrap px-3 py-1.5 rounded-md text-[#1c3749] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                >
+                  Quick Guide
+                </button>
               </nav>
             )}
 
