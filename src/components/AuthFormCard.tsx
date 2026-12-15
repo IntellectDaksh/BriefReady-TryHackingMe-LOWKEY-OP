@@ -113,7 +113,7 @@ export function AuthFormCard({
           href="/app"
           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#4F46E5] text-white hover:bg-[#4338CA] transition-colors cursor-pointer"
         >
-          Go to Workbench &rarr;
+          Go to Workbench
         </a>
         <button
           type="button"
@@ -241,7 +241,6 @@ export function AuthFormCard({
           onClick={onEnterDemo}
           className="w-full h-9 inline-flex items-center justify-center gap-1.5 rounded-xl text-xs font-semibold border border-[#0f9a6e]/30 bg-[#0f9a6e]/10 text-[#0f9a6e] dark:text-[#34d399] hover:bg-[#0f9a6e]/15 cursor-pointer"
         >
-          <Sparkles className="w-3.5 h-3.5" />
           Open Judge Demo Workspace (No Login Needed)
         </button>
       )}
