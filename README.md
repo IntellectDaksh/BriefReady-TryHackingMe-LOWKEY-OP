@@ -1,80 +1,65 @@
-# Lockin â€” Scope-Lock Redliner & Dependency Auditor
+# Lockin — Evidence-Grounded SOW & Scope-Lock Auditor
 
-> **Live App:** https://Lockin-seven-gules.vercel.app  
-> **Team:** **LOWKEY OP** â€” Daksh Agrawal (Team Leader) & Avni Yadav (Member)  
-> **Track:** Lockin Project Brief Review (Round 2: The Build)
-
-Lockin turns vague, informal client project requests (WhatsApp, Slack, email) into an **evidence-grounded, editable draft brief**. Every confirmed requirement is locked to a verbatim quote from the client's message; vague wording and missing decisions stay explicitly flagged as **To be confirmed**â€”never silently invented.
+> **Round 3 Finalist Build • Team LOWKEY OP**  
+> **Live App:** [briefready-seven-gules.vercel.app](https://briefready-seven-gules.vercel.app) · **Workbench:** [/app](https://briefready-seven-gules.vercel.app/app) · **Sign In:** [/login](https://briefready-seven-gules.vercel.app/login)  
+> **Judge Demo Access:** `judge@lockin.dev` / `Lockin2026!` *(or click **Try Now** — zero login wall)*
 
 ---
 
-## 30-Second Judge Walkthrough
+## What Lockin Solves
+Freelancers and small creative teams receive vague requests like *"Build a modern website quickly"* or *"Need a bold logo ASAP"*. Generic AI tools silently invent missing page counts, tech stacks, and deadlines—leaving teams eating unpaid scope creep.
 
-1. Open **https://Lockin-seven-gules.vercel.app** (no login or setup required).
-2. Click any sample preset (**Bakery Website**, **SaaS MVP Dashboard**, **Agency Redesign**) or paste any messy client message and click **Review Brief**.
-3. **Left Pane (Original Client Request):** Inspect inline highlighted phrases (`Confirmed` in green, `Unclear` in amber). Click any highlight to inspect its risk reason.
-4. **Right Pane (Editable Brief & Checklist):**
-   - Filter by `All`, `Confirmed`, `Unclear`, or `To be confirmed`.
-   - Edit any title/detail inline, toggle checkboxes, change statuses, or add custom items.
-   - Click any `"quote"` chip to pulse the exact source phrase in the left pane.
-5. **Copy & Merge:** Click **Copy Brief** or **Copy Questions** to send to the client. Paste a client's reply into **Client Reply Merge** (e.g. `5 pages. Launch by Friday using Stripe.`) to auto-resolve open blockers.
+**Lockin** separates what the client **actually confirmed** (anchored to exact character-offset quotes) from **unclear buzzwords** and **missing decisions**, generates copy-ready client questions, and locks a quote-ready Statement of Work (SOW).
 
 ---
 
-## Why Lockin Beats a Standard AI Chat
+## Round 3 Improvements Delivered
 
-| Standard AI Prompt | Lockin |
-| :--- | :--- |
-| Silently invents unstated pages, deadlines, and tech stacks | **Zero-Hallucination Span Gate** blocks unquoted claims from `Confirmed` |
-| Misses hedging (`"maybe"`, `"if possible"`) and design buzzwords (`"new age"`, `"immersive"`) | **Adversarial Skeptic + Lexicon** flags subjective, temporal, and hedged phrases inline |
-| Stops at a static checklist | **Domain Dependency Graph** surfaces hidden implied work (e.g. payment gateway, custom graphics ownership, shared vs. bespoke page templates) |
-| Requires starting over when the client replies | **Client Reply Merge (v1 -> v2 Diff)** resolves open blockers with new reply quotes |
+1. **Persistent Multi-Tenant Project Rooms, Auth & SHA-256 Sign-Off Audit Trail**
+   - Google OAuth + Email/Password authentication via Supabase (`src/app/login`, `src/app/auth/callback`).
+   - Isolated `briefready_*` PostgreSQL schema with `CHECK` constraints, `updated_at` triggers, and RLS (`supabase/migrations/20261215_briefready_init.sql`).
+   - Shareable client intake rooms (`/intake/[id]`) with direct answer submission and cryptographic SHA-256 SOW sign-off receipts (`/api/rooms/[id]/signoff`).
 
----
+2. **Calibrated Effort Learning & Custom Studio Lexicon Engine**
+   - Log actual hours spent vs. estimated hours per discipline to calibrate future quote multipliers (`src/lib/briefready/studioProfile.ts`, `/api/studio`).
+   - Save custom studio red-flag phrases and default Out-of-Scope exclusions (`StudioRulesModal.tsx`).
 
-## Completed Features (Round 2)
-
-- **Side-by-Side Provenance Redliner:** Original request remains visible with clickable inline phrase highlights synced bidirectionally with the brief.
-- **Deterministic Span Alignment & Verifier (`spanVerifier.ts`):** Computes true `[start, end]` offsets; rejects paraphrased or unverified quotes from `Confirmed` status.
-- **Designer & Scope Vagueness Lexicon (`lexicon.ts`):** Flags subjective aesthetic/motion terms (`modern`, `new age`, `techy`, `immersive`, `fun`, `user friendly`), temporal vagueness (`quickly`, `ASAP`), and open-ended lists (`etc`).
-- **Domain Dependency & Gap Engine (`dependencyGraph.ts`):** Automatically detects missing core dimensions (Exact Sitemap, Brand/Copy Owner, Launch Date, Deliverable Format, Definition of Done) and implied technical/design dependencies (Payment Gateway, Custom Graphics Source, Motion Tier, Shared vs. Bespoke Page Layouts).
-- **Inline-Editable Brief, Checklist & Client Questions (`BriefEditorPane.tsx`):** Full inline editing, status switching, custom item creation, and 1-click Markdown/plain-text copy.
-- **Client Reply Merge (`replyDiff.ts`):** Parses follow-up client replies to flip resolved `To be confirmed` items to `Confirmed`.
-- **Resilient Hybrid Backend (`/api/audit`):** Uses Google Gemini 2.5 Flash (when `GEMINI_API_KEY` is configured) with automatic deterministic NLP fallback so the deployed app works reliably without external key dependencies.
+3. **Structured Brief-to-Task & Contract Export Bridges**
+   - One-click `Export ↓` menu (`src/lib/briefready/taskBridges.ts`) exporting verified deliverables, Acceptance Criteria, Out-of-Scope Shields, and 40/30/30 milestones to:
+     - **SOW PDF** (`jsPDF` programmatic multi-section download)
+     - **Linear** (JSON issue/sub-issue tree)
+     - **Jira** (CSV import)
+     - **Notion** (Markdown spec)
+     - **Contract Packet** (Markdown with SHA-256 verification block)
 
 ---
 
-## Architecture & Tech Stack
+## Core Product Highlights
 
-- **Framework:** Next.js 15 (App Router, TypeScript), React 19
-- **Styling:** Tailwind CSS v4 (Ghost/Ice sky-glass UI inspired by [AdSnitch](https://github.com/IntellectDaksh/AdSnitch-CodeTitans-2026))
-- **Validation & AI:** Zod runtime schemas + optional Gemini 2.5 Flash REST integration + deterministic TypeScript NLP/Dependency engine
-- **Persistence:** Stateless server + browser `localStorage` (zero server-side PII retention)
-- **Testing:** `tests/Lockin.test.ts` (unit & integration tests for span verification, lexicon, dependency graph, reply diff, and real-world marketing agency briefs)
-
----
-
-## Three Planned Improvements for Round 3
-
-1. **Shareable 1-Click Client Decision Link:** Generate a read-only micro-poll link so clients can tap A/B/C answers directly and auto-update the freelancer's brief.
-2. **Domain-Specific Audit Profiles:** Toggleable rulebooks tailored for Web/App Dev, UI/UX & Branding, and Content/Marketing briefs.
-3. **Timestamped Scope Receipt PDF Export:** Export a finalized, client-confirmed brief into a clean, signable Scope Receipt PDF.
+- **Multi-Modal Input:** Paste text/WhatsApp threads, upload **PDFs** (`pdfjs-dist`), drop **screenshots** for local OCR (`tesseract.js`), or speak via **Live Voice Mic** (Web Speech API) with Hinglish/voice-filler cleanup.
+- **1-Click AI `Improve` (`/api/improve`):** Rewrites messy client notes into clean English without inventing new scope.
+- **5 Creative Disciplines:** Auto-detects and switches rules across *Web & App*, *Branding & Design*, *Video & Motion*, *Copywriting & Content*, and *General Creative*.
+- **4-Tab Workbench:** `Overview` (redlined source + Confirmed vs. Top Blockers), `Checklist` (2-column inline editor + Bento brief grid), `Questions` (Email / WhatsApp / Slack live preview + enlarged edit modal), and `Quote & Milestones`.
+- **Day Sky & Starry Night Themes:** Smooth circular-wipe theme switcher across `/`, `/login`, and `/app`.
 
 ---
 
-## Local Development & Tests
+## Tech Stack
+- **Framework:** Next.js 15 (App Router), React 19, TypeScript 5.8, Tailwind CSS v4
+- **Backend & Auth:** Supabase (PostgreSQL, Auth / Google OAuth, RLS), Zod 3.25
+- **Client Engines:** `pdfjs-dist`, `tesseract.js`, `jspdf`, Web Speech API
+- **Deployment:** Vercel
 
+---
+
+## Verification
 ```bash
-npm install
-npm test
-npm run dev
+npm test   # Unit tests + 221/221 cross-domain & red-team benchmark + Round 3 tests
+npm run build
 ```
 
 ---
 
-## Team & Disclosures
-
-- **Daksh Agrawal** â€” Team Leader (Full-Stack & AI Architecture) â€” `Agrawaldaksh008@gmail.com`
-- **Avni Yadav** â€” Member (QA, Testing, User Research & Documentation) â€” `yadavavni341@gmail.com`
-
-**Disclosures:** Built with Next.js, React, TypeScript, Tailwind CSS, Zod, Lucide icons, and optional Google Gemini 2.5 Flash API. Sky-glass visual palette inspired by [AdSnitch](https://github.com/IntellectDaksh/AdSnitch-CodeTitans-2026).
+## Team LOWKEY OP
+- **Daksh Agrawal** (Team Leader) — `Agrawaldaksh008@gmail.com`
+- **Avni Yadav** (Member) — `yadavavni341@gmail.com`
