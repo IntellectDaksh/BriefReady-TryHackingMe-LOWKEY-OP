@@ -9,6 +9,7 @@ import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 export default function HomePage() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [heroBrief, setHeroBrief] = useState('');
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -22,121 +23,200 @@ export default function HomePage() {
     router.push(isLoggedIn ? '/app' : '/login');
   };
 
+  const handleTryBrief = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = heroBrief.trim();
+    if (trimmed) {
+      try {
+        localStorage.setItem('lockin_prefill_brief', trimmed);
+      } catch {
+        // ignore storage errors
+      }
+    }
+    router.push(isLoggedIn ? '/app' : '/app');
+  };
+
   return (
-    <div className="relative min-h-screen h-screen overflow-hidden flex flex-col text-[var(--text-primary)]">
+    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
 
-      {/* Minimal Top Bar */}
+      {/* Top Navigation: BridgeAI-inspired clean header with centered pill */}
       <header className="relative z-20 shrink-0">
-        <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
+        <div className="mx-auto max-w-[1400px] px-6 lg:px-10 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="h-7 w-7 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] flex items-center justify-center text-xs font-bold tracking-tight">
               L
             </span>
-            <span className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Lockin
-            </span>
+            <span className="text-[16px] font-semibold tracking-tight">Lockin</span>
           </Link>
 
-          <div className="flex items-center gap-5 text-[13px] font-medium">
+          {/* Centered Floating Pill */}
+          <nav className="hidden md:flex items-center gap-1 p-1 rounded-full bg-white/75 dark:bg-[#0f172a]/75 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
             <Link
               href="/app"
-              className="hidden sm:inline-block text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors"
             >
               Workbench
             </Link>
             <Link
               href="/login"
-              className="hidden sm:inline-block text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors"
             >
               Demo Account
             </Link>
             <button
               type="button"
-              aria-label="Toggle theme"
               onClick={() => {
                 const isDark = document.documentElement.classList.toggle('dark');
                 localStorage.setItem('theme', isDark ? 'dark' : 'light');
               }}
-              className="px-2.5 py-1 rounded-lg border border-black/15 dark:border-white/20 bg-white/70 dark:bg-black/40 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
             >
               Theme
             </button>
             <button
               type="button"
               onClick={handleGetStarted}
-              className="px-4 py-1.5 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+              className="ml-1 px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
-              {isLoggedIn ? 'Open Workbench' : 'Sign in'}
+              {isLoggedIn ? 'Open App' : 'Let’s get started'}
+            </button>
+          </nav>
+
+          {/* Right Links */}
+          <div className="flex items-center gap-4 text-[13px] font-medium">
+            <button
+              type="button"
+              onClick={handleGetStarted}
+              className="text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
+            >
+              {isLoggedIn ? 'Workbench →' : 'Sign in →'}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Centered Hero */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-16">
-        <h1 className="text-5xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] text-[#091520] dark:text-white max-w-4xl">
-          Scope. Clarity. Locked.
-        </h1>
-
-        <p className="mt-4 text-[16px] sm:text-[18px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
-          Turn messy client messages into clear, locked agreements before work begins.
-        </p>
-
-        <div className="mt-7">
-          <button
-            type="button"
-            onClick={handleGetStarted}
-            className="px-7 py-3.5 rounded-xl bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[15px] font-semibold shadow-lg hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            Let&apos;s get started
-          </button>
+      {/* Main Viewport Content */}
+      <main className="relative z-20 flex-1 flex flex-col justify-between mx-auto w-full max-w-[1400px] px-6 lg:px-10 pb-6 pt-2">
+        {/* Top-Left Floating Glassmorphic Status Card (Creatie-inspired) */}
+        <div className="hidden lg:flex items-center justify-between pt-2">
+          <div className="max-w-[270px] p-3.5 rounded-2xl bg-white/55 dark:bg-[#0f172a]/55 backdrop-blur-xl border border-white/50 dark:border-white/15 shadow-sm">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#091520]/70 dark:text-white/70">
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Live Brief Auditor
+            </div>
+            <p className="mt-1.5 text-[12px] leading-snug text-[#091520]/85 dark:text-white/85">
+              Catches vague words, missing deadlines, and hidden scope before you quote.
+            </p>
+          </div>
         </div>
+
+        {/* Center Hero: Massive Two-Tone Headline + Tilted Tags + Interactive Input Pill */}
+        <section className="flex flex-col items-center text-center my-auto px-2">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/75 dark:bg-[#0f172a]/75 backdrop-blur-md border border-black/10 dark:border-white/15 text-[12px] font-medium text-[#091520]/80 dark:text-white/85 mb-5">
+            <span>&#10022;</span>
+            <span>Built for freelancers, designers &amp; agencies</span>
+          </div>
+
+          <div className="relative max-w-4xl">
+            {/* Tilted Floating Tags (Creatie-inspired) */}
+            <span className="hidden md:inline-flex items-center px-3 py-1 rounded-lg bg-white/90 dark:bg-[#1e293b]/90 text-[#091520] dark:text-white text-[11px] font-semibold shadow-md border border-black/10 dark:border-white/15 -rotate-6 absolute -top-4 -left-10">
+              WhatsApp &amp; Emails
+            </span>
+            <span className="hidden md:inline-flex items-center px-3 py-1 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[11px] font-semibold shadow-md rotate-6 absolute -top-3 -right-12">
+              Missing Details Flagged
+            </span>
+            <span className="hidden md:inline-flex items-center px-3 py-1 rounded-lg bg-white/90 dark:bg-[#1e293b]/90 text-[#091520] dark:text-white text-[11px] font-semibold shadow-md border border-black/10 dark:border-white/15 rotate-3 absolute -bottom-3 -right-6">
+              Locked SOW PDF
+            </span>
+
+            <h1 className="text-5xl sm:text-6xl lg:text-[4.6rem] font-bold tracking-tight leading-[1.03] text-[#091520] dark:text-white">
+              Turn vague briefs{' '}
+              <span className="text-[#091520]/55 dark:text-white/60 block sm:inline">
+                into locked scope.
+              </span>
+            </h1>
+          </div>
+
+          <p className="mt-4 text-[16px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
+            Paste any messy client message. See what they confirmed, spot what&apos;s missing, and send clear follow-up questions in seconds.
+          </p>
+
+          {/* Interactive Try-Now Pill (Nexora-inspired) */}
+          <form
+            onSubmit={handleTryBrief}
+            className="mt-7 w-full max-w-xl flex items-center gap-2 p-1.5 rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-black/15 dark:border-white/20 shadow-xl"
+          >
+            <input
+              type="text"
+              value={heroBrief}
+              onChange={(e) => setHeroBrief(e.target.value)}
+              placeholder='Paste a brief: e.g. "Need a modern website ASAP with a form"'
+              className="flex-1 bg-transparent px-4 py-2.5 text-[14px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="shrink-0 px-5 py-2.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              Check Brief &rarr;
+            </button>
+          </form>
+        </section>
+
+        {/* Bottom Corners: BridgeAI-left + Sanctuary-right Spec Sheet */}
+        <section className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
+          {/* Bottom-Left: Summary + Smart Auth CTA */}
+          <div className="max-w-sm space-y-3">
+            <div className="text-[13px] font-semibold text-[#091520] dark:text-white">
+              &mdash; Not just notes. A clear agreement.
+            </div>
+            <p className="text-[13px] leading-relaxed text-[#091520]/80 dark:text-white/80">
+              Works with pasted chats, screenshots, PDFs, or voice notes—so you never quote blind or eat unpaid revisions.
+            </p>
+            <div className="flex items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleGetStarted}
+                className="px-5 py-2.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold shadow-md hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                Let&apos;s get started
+              </button>
+              <Link
+                href="/app"
+                className="px-4 py-2.5 rounded-full bg-white/75 dark:bg-[#0f172a]/75 backdrop-blur-md border border-black/15 dark:border-white/20 text-[13px] font-semibold hover:bg-white dark:hover:bg-[#0f172a] transition-colors"
+              >
+                Open Workbench
+              </Link>
+            </div>
+          </div>
+
+          {/* Bottom-Right: Sanctuary-inspired Translucent Brief Spec Card */}
+          <div className="w-full md:w-[320px] rounded-2xl bg-white/55 dark:bg-[#0f172a]/60 backdrop-blur-xl border border-white/60 dark:border-white/15 shadow-lg p-4 text-[12px]">
+            <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-black/10 dark:border-white/15 text-[10px] font-mono uppercase tracking-widest text-[#091520]/65 dark:text-white/65">
+              <span>What Lockin Checks</span>
+              <span>4 Steps</span>
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#091520]/70 dark:text-white/70">Confirmed Scope</span>
+                <span className="font-semibold">Exact Client Words</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#091520]/70 dark:text-white/70">Missing Details</span>
+                <span className="font-semibold">Deadline &amp; Budget</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#091520]/70 dark:text-white/70">Client Follow-Up</span>
+                <span className="font-semibold">1-Click Questions</span>
+              </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[#091520]/70 dark:text-white/70">Final Agreement</span>
+                <span className="font-semibold">Quote &amp; SOW PDF</span>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-
-      {/* Home-only People Sitting on Grass Horizon */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-[8] flex justify-center overflow-hidden"
-      >
-        <svg
-          viewBox="0 0 1200 180"
-          className="w-full max-w-6xl h-28 sm:h-36 text-[#182c1a]/85 dark:text-[#0a1324]/90"
-          fill="currentColor"
-          preserveAspectRatio="xMidYMax slice"
-        >
-          {/* Left group sitting on grass */}
-          <ellipse cx="220" cy="166" rx="22" ry="7" opacity="0.25" />
-          <circle cx="212" cy="118" r="9" />
-          <path d="M198 156 C198 134, 206 128, 214 128 C222 128, 228 136, 234 152 L246 162 L202 162 Z" />
-
-          <circle cx="256" cy="124" r="8.5" />
-          <path d="M242 162 C244 140, 250 134, 258 134 C266 134, 272 142, 274 162 Z" />
-
-          {/* Center-left pair in low chairs */}
-          <rect x="432" y="136" width="34" height="24" rx="4" opacity="0.7" />
-          <circle cx="449" cy="112" r="9.5" />
-          <path d="M434 156 C436 132, 442 124, 450 124 C458 124, 464 134, 466 156 Z" />
-
-          <rect x="498" y="138" width="34" height="22" rx="4" opacity="0.7" />
-          <circle cx="515" cy="114" r="9.5" />
-          <path d="M500 156 C502 134, 508 126, 516 126 C524 126, 530 136, 532 156 Z" />
-
-          {/* Center-right relaxing */}
-          <circle cx="672" cy="122" r="9" />
-          <path d="M656 160 C658 138, 665 132, 673 132 C682 132, 688 140, 694 160 Z" />
-
-          <circle cx="718" cy="116" r="9" />
-          <path d="M704 158 C706 134, 712 127, 720 127 C728 127, 734 136, 736 158 Z" />
-
-          {/* Right group sitting */}
-          <circle cx="912" cy="124" r="8.5" />
-          <path d="M898 162 C900 140, 906 134, 914 134 C922 134, 928 142, 932 162 Z" />
-
-          <circle cx="954" cy="120" r="9" />
-          <path d="M938 160 C940 138, 947 130, 955 130 C963 130, 969 139, 974 160 Z" />
-        </svg>
-      </div>
     </div>
   );
 }

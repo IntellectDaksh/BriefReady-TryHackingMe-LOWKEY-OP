@@ -163,6 +163,11 @@ export default function HomePage() {
       if (window.innerWidth < 768) setSidebarOpen(false);
       localStorage.removeItem("briefready_last_audit_v1");
       localStorage.removeItem("briefready_last_audit_v2");
+      const prefill = localStorage.getItem("lockin_prefill_brief");
+      if (prefill) {
+        setRawText(prefill);
+        localStorage.removeItem("lockin_prefill_brief");
+      }
       const savedTheme = localStorage.getItem(THEME_KEY);
       if (savedTheme === "dark") {
         setIsDark(true);
