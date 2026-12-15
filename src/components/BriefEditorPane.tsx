@@ -401,33 +401,44 @@ export function BriefEditorPane({
           </div>
         </div>
 
-        {/* Confirmed-Only Brief Summary Table (Unresolved = To be confirmed) */}
-        <div className="rounded-lg bg-white/75 border border-[rgba(28,55,73,0.12)] divide-y divide-[rgba(28,55,73,0.08)] overflow-hidden">
-          {briefFields.map((field) => {
+        {/* Modern Bento Brief Property Grid (Inline-Editable) */}
+        <div className="grid grid-cols-1 sm:grid-cols-6 gap-2.5">
+          {briefFields.map((field, idx) => {
             const currentVal = briefFieldOverrides[field.key] ?? field.value;
             const isUnresolved = currentVal.trim() === "To be confirmed";
-            const lineRows = currentVal.length > 58 ? 2 : 1;
+            const colSpan = idx < 2 ? "sm:col-span-3" : "sm:col-span-2";
             return (
               <div
                 key={field.key}
-                className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 px-3 py-2"
+                className={`${colSpan} rounded-xl px-3.5 py-2.5 border transition-colors ${
+                  isUnresolved
+                    ? "bg-[#c92a35]/[0.04] dark:bg-[#fb7185]/[0.06] border-[#c92a35]/20 dark:border-[#fb7185]/20"
+                    : "bg-white/80 dark:bg-white/[0.06] border-black/[0.08] dark:border-white/10"
+                }`}
               >
-                <span className="sm:w-40 shrink-0 font-mono text-[10.5px] uppercase tracking-wide text-[#5a6b7a] sm:pt-0.5">
-                  {field.label}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <textarea
-                    rows={lineRows}
-                    aria-label={field.label}
-                    value={currentVal}
-                    onChange={(e) =>
-                      setBriefFieldOverrides((prev) => ({ ...prev, [field.key]: e.target.value }))
-                    }
-                    className={`w-full resize-none text-xs leading-relaxed bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none ${
-                      isUnresolved ? "text-[#c92a35] font-semibold" : "text-[#091520]"
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-[#5a6b7a] dark:text-[#94a3b8]">
+                    {field.label}
+                  </span>
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      isUnresolved ? "bg-[#c92a35] dark:bg-[#fb7185]" : "bg-[#0f9a6e] dark:bg-[#34d399]"
                     }`}
                   />
                 </div>
+                <textarea
+                  rows={idx < 2 && currentVal.length > 52 ? 2 : 1}
+                  aria-label={field.label}
+                  value={currentVal}
+                  onChange={(e) =>
+                    setBriefFieldOverrides((prev) => ({ ...prev, [field.key]: e.target.value }))
+                  }
+                  className={`w-full resize-none text-[12.5px] leading-snug bg-transparent border-b border-transparent focus:border-[#4bc7f4] focus:outline-none ${
+                    isUnresolved
+                      ? "text-[#c92a35] dark:text-[#fda4af] font-medium"
+                      : "text-[#091520] dark:text-[#f1f5f9] font-medium"
+                  }`}
+                />
               </div>
             );
           })}
