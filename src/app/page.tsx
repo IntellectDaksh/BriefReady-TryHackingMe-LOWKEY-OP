@@ -1,16 +1,34 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { SkyBackdrop } from '@/components/SkyBackdrop';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
 export default function HomePage() {
+  const router = useRouter();
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => {
+      setIsLoggedIn(Boolean(data.session));
+    });
+  }, []);
+
+  const handleGetStarted = () => {
+    router.push(isLoggedIn ? '/app' : '/login');
+  };
+
   return (
-    <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[var(--text-primary)]">
+    <div className="relative min-h-screen h-screen overflow-hidden flex flex-col text-[var(--text-primary)]">
       <SkyBackdrop />
 
-      {/* Full-width glassmorphic header */}
-      <header className="relative z-20 shrink-0 border-b border-white/40 dark:border-white/15 bg-white/55 dark:bg-[#0b1120]/65 backdrop-blur-xl">
-        <div className="mx-auto max-w-[1440px] px-6 lg:px-12 h-14 flex items-center justify-between">
+      {/* Minimal Top Bar */}
+      <header className="relative z-20 shrink-0">
+        <div className="mx-auto max-w-6xl px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <span className="h-7 w-7 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] flex items-center justify-center text-xs font-bold tracking-tight">
               L
@@ -20,19 +38,19 @@ export default function HomePage() {
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-[var(--text-secondary)]">
-            <Link href="/" className="text-[var(--text-primary)] underline underline-offset-4">
-              Home
-            </Link>
-            <Link href="/app" className="hover:text-[var(--text-primary)] transition-colors">
+          <div className="flex items-center gap-5 text-[13px] font-medium">
+            <Link
+              href="/app"
+              className="hidden sm:inline-block text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            >
               Workbench
             </Link>
-            <Link href="/login" className="hover:text-[var(--text-primary)] transition-colors">
+            <Link
+              href="/login"
+              className="hidden sm:inline-block text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+            >
               Demo Account
             </Link>
-          </nav>
-
-          <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Toggle theme"
@@ -40,138 +58,85 @@ export default function HomePage() {
                 const isDark = document.documentElement.classList.toggle('dark');
                 localStorage.setItem('theme', isDark ? 'dark' : 'light');
               }}
-              className="px-2.5 py-1.5 rounded-lg border border-black/10 dark:border-white/20 bg-white/70 dark:bg-[#0f172a]/70 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+              className="px-2.5 py-1 rounded-lg border border-black/15 dark:border-white/20 bg-white/70 dark:bg-black/40 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
             >
               Theme
             </button>
-            <Link
-              href="/login"
-              className="hidden sm:inline-block text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-2 py-1 transition-colors"
+            <button
+              type="button"
+              onClick={handleGetStarted}
+              className="px-4 py-1.5 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
-              Log in
-            </Link>
-            <Link
-              href="/app"
-              className="px-4 py-1.5 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[13px] font-semibold hover:opacity-90 transition-opacity"
-            >
-              Try Now &rsaquo;
-            </Link>
+              {isLoggedIn ? 'Open Workbench' : 'Sign in'}
+            </button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 flex-1 flex flex-col justify-between mx-auto w-full max-w-[1440px] px-6 lg:px-12 py-5 lg:py-6">
-        {/* Hero: 50/50 Split */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center my-auto">
-          {/* Left Half: 80% covered with large, clear, non-tech copy */}
-          <div className="w-full lg:w-[88%] space-y-5">
-            <div className="flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
-              <span className="inline-block w-8 h-[1px] bg-[var(--text-secondary)]" />
-              Before You Quote Or Start
-            </div>
+      {/* Centered Hero */}
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-16">
+        <h1 className="text-5xl sm:text-6xl lg:text-[4.5rem] font-bold tracking-tight leading-[1.05] text-[#091520] dark:text-white max-w-4xl">
+          Scope. Clarity. Locked.
+        </h1>
 
-            <h1 className="text-5xl sm:text-6xl lg:text-[4.5rem] font-semibold tracking-tight leading-[1.02] text-[var(--text-primary)]">
-              Got a vague
-              <br />
-              client brief?
-            </h1>
+        <p className="mt-4 text-[16px] sm:text-[18px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
+          Turn messy client messages into clear, locked agreements before work begins.
+        </p>
 
-            <p className="text-[17px] sm:text-[18px] leading-relaxed text-[var(--text-secondary)]">
-              Clients send messy texts, voice notes, and half-baked ideas—then expect a fixed price. Lockin shows you what they actually agreed to, highlights every missing detail, and writes the exact questions to ask before you start work.
-            </p>
-
-            {/* Black & White CTA + Secondary */}
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Link
-                href="/app"
-                className="px-8 py-4 rounded-xl bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[16px] font-semibold shadow-[4px_4px_0px_0px_rgba(9,21,32,0.25)] dark:shadow-[4px_4px_0px_0px_rgba(255,255,255,0.25)] hover:opacity-90 hover:translate-x-[1px] hover:translate-y-[1px] transition-all"
-              >
-                Try Now &rarr;
-              </Link>
-              <Link
-                href="/login"
-                className="px-7 py-4 rounded-xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md text-[var(--text-primary)] text-[16px] font-semibold border border-black/15 dark:border-white/25 hover:bg-white dark:hover:bg-slate-900 transition-colors"
-              >
-                Sign in / Log in
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Half: 1.5x bigger real stock image in unique shape */}
-          <div className="flex justify-center items-center relative">
-            <div className="relative w-full">
-              {/* Geometric & glassmorphic elements behind */}
-              <div className="hidden sm:block absolute -top-6 -right-6 w-40 h-40 rounded-full bg-white/40 dark:bg-white/10 blur-[1px] pointer-events-none" />
-              <div className="hidden sm:block absolute -bottom-6 -left-6 w-32 h-32 rounded-full border-2 border-black/15 dark:border-white/20 pointer-events-none" />
-              <div className="hidden sm:block absolute top-1/3 -left-6 w-14 h-14 rounded-2xl -rotate-12 bg-black/10 dark:bg-white/10 pointer-events-none" />
-
-              {/* Unique asymmetric shape: large top-left & bottom-right curves */}
-              <div className="relative overflow-hidden rounded-tl-[96px] rounded-br-[96px] rounded-tr-2xl rounded-bl-2xl border-2 border-white/85 dark:border-white/20 shadow-2xl bg-white/40 dark:bg-slate-900/40 aspect-[16/11.5]">
-                <img
-                  src="https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=1400&q=85"
-                  alt="Designer planning project scope and deliverables"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-
-              {/* Subtle floating glassmorphic status chip */}
-              <div className="hidden sm:flex items-center gap-2.5 absolute -bottom-3.5 left-6 px-4 py-2.5 rounded-xl bg-white/85 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-white/60 dark:border-white/15 shadow-lg text-[13px] font-medium">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                <span>Scope locked before work starts</span>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Bottom Glassmorphism Section: Wider, clean, non-tech friendly */}
-        <section className="mt-6 lg:mt-0 w-full rounded-2xl bg-white/65 dark:bg-[#0f172a]/65 backdrop-blur-xl border border-white/65 dark:border-white/15 shadow-xl overflow-hidden">
-          <div className="border-b border-black/10 dark:border-white/10 py-2.5 px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]">
-            <span>No more guessing what the client meant.</span>
-            <span className="font-medium normal-case tracking-normal text-[12px]">
-              Clear scope &nbsp;&#10023;&nbsp; Polite follow-up questions &nbsp;&#10023;&nbsp; Protected quotes
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-black/10 dark:divide-white/10">
-            <div className="px-6 py-4">
-              <div className="text-[11px] font-mono text-[var(--text-muted)] font-semibold mb-1">
-                01 / DROP IT IN
-              </div>
-              <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                Paste Anything Clients Send
-              </h2>
-              <p className="text-[13px] text-[var(--text-secondary)] mt-1 leading-relaxed">
-                Drop in messy WhatsApp chats, long emails, PDFs, screenshots, or record a quick voice note. No formatting needed.
-              </p>
-            </div>
-
-            <div className="px-6 py-4">
-              <div className="text-[11px] font-mono text-[var(--text-muted)] font-semibold mb-1">
-                02 / SPOT THE GAPS
-              </div>
-              <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                Catch Missing Details Early
-              </h2>
-              <p className="text-[13px] text-[var(--text-secondary)] mt-1 leading-relaxed">
-                See what the client actually confirmed in their own words, and what is still unclear—like deadlines, budget, or deliverables.
-              </p>
-            </div>
-
-            <div className="px-6 py-4">
-              <div className="text-[11px] font-mono text-[var(--text-muted)] font-semibold mb-1">
-                03 / LOCK THE DEAL
-              </div>
-              <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">
-                Send Questions &amp; Lock Scope
-              </h2>
-              <p className="text-[13px] text-[var(--text-secondary)] mt-1 leading-relaxed">
-                Copy polite follow-up questions in one click, build a clear price and milestone quote, and export a final agreement PDF.
-              </p>
-            </div>
-          </div>
-        </section>
+        <div className="mt-7">
+          <button
+            type="button"
+            onClick={handleGetStarted}
+            className="px-7 py-3.5 rounded-xl bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[15px] font-semibold shadow-lg hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            Let&apos;s get started
+          </button>
+        </div>
       </main>
+
+      {/* Home-only People Sitting on Grass Horizon */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-[8] flex justify-center overflow-hidden"
+      >
+        <svg
+          viewBox="0 0 1200 180"
+          className="w-full max-w-6xl h-28 sm:h-36 text-[#182c1a]/85 dark:text-[#0a1324]/90"
+          fill="currentColor"
+          preserveAspectRatio="xMidYMax slice"
+        >
+          {/* Left group sitting on grass */}
+          <ellipse cx="220" cy="166" rx="22" ry="7" opacity="0.25" />
+          <circle cx="212" cy="118" r="9" />
+          <path d="M198 156 C198 134, 206 128, 214 128 C222 128, 228 136, 234 152 L246 162 L202 162 Z" />
+
+          <circle cx="256" cy="124" r="8.5" />
+          <path d="M242 162 C244 140, 250 134, 258 134 C266 134, 272 142, 274 162 Z" />
+
+          {/* Center-left pair in low chairs */}
+          <rect x="432" y="136" width="34" height="24" rx="4" opacity="0.7" />
+          <circle cx="449" cy="112" r="9.5" />
+          <path d="M434 156 C436 132, 442 124, 450 124 C458 124, 464 134, 466 156 Z" />
+
+          <rect x="498" y="138" width="34" height="22" rx="4" opacity="0.7" />
+          <circle cx="515" cy="114" r="9.5" />
+          <path d="M500 156 C502 134, 508 126, 516 126 C524 126, 530 136, 532 156 Z" />
+
+          {/* Center-right relaxing */}
+          <circle cx="672" cy="122" r="9" />
+          <path d="M656 160 C658 138, 665 132, 673 132 C682 132, 688 140, 694 160 Z" />
+
+          <circle cx="718" cy="116" r="9" />
+          <path d="M704 158 C706 134, 712 127, 720 127 C728 127, 734 136, 736 158 Z" />
+
+          {/* Right group sitting */}
+          <circle cx="912" cy="124" r="8.5" />
+          <path d="M898 162 C900 140, 906 134, 914 134 C922 134, 928 142, 932 162 Z" />
+
+          <circle cx="954" cy="120" r="9" />
+          <path d="M938 160 C940 138, 947 130, 955 130 C963 130, 969 139, 974 160 Z" />
+        </svg>
+      </div>
     </div>
   );
 }
