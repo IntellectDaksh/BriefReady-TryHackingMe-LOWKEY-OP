@@ -723,7 +723,10 @@ export default function HomePage() {
             ) : (
               <div className={!audit ? "space-y-5" : "space-y-2.5"}>
                 {!audit && (
-                  <h1 className="text-center font-display text-3xl sm:text-4xl font-normal tracking-[-0.02em] text-[#1b3042]/90 dark:text-[#e8eef5]/95">
+                  <h1
+                    style={{ fontFamily: '"SF Pro Display", -apple-system, BlinkMacSystemFont, sans-serif' }}
+                    className="text-center text-3xl sm:text-4xl font-normal tracking-[-0.02em] text-[#1b3042]/90 dark:text-[#e8eef5]/95"
+                  >
                     What did the client send?
                   </h1>
                 )}
@@ -877,7 +880,7 @@ export default function HomePage() {
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5a6b7a]">
               <span>
-                {rawText.trim() ? rawText.trim().split(/\s+/).length : 0} words â€¢ {rawText.length} chars
+                {rawText.trim() ? rawText.trim().split(/\s+/).length : 0} words &bull; {rawText.length} chars
               </span>
               {cleanupNotes.length > 0 && (
                 <span className="text-[#0f9a6e]">
