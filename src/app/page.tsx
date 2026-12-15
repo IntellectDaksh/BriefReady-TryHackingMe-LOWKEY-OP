@@ -91,7 +91,7 @@ export default function HomePage() {
       </header>
 
       {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-16 lg:-mt-20">
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-24 lg:-mt-28">
         <div className="relative max-w-4xl">
           {/* Larger, Irregular Decorative Hand-Drawn Doodles */}
           <svg
@@ -154,24 +154,24 @@ export default function HomePage() {
             <path d="M4 18 Q16 4 28 18 T52 18 T76 18" />
           </svg>
 
-          {/* Larger, Irregular Tilted Sticker Tags overlapping & around headline */}
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-8 -left-10">
+          {/* Larger, Irregular Tilted Sticker Tags overlapping headline corners */}
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-3 -left-3 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
             WhatsApp &amp; Emails
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-6 -right-12">
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-2 -right-4 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-pink-500" />
             Missing Details
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-5 -right-8">
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-2 -right-2 z-10">
             <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
             Locked SOW PDF
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 absolute top-1/2 -left-16">
+          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 absolute top-11 -left-7 z-10">
             <span className="h-2 w-2 rounded-full bg-amber-500" />
             Voice Notes
           </span>
-          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 absolute -bottom-6 left-12">
+          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 absolute -bottom-2 left-16 z-10">
             <span className="h-2 w-2 rounded-full bg-emerald-500" />
             Quote Builder
           </span>
@@ -184,7 +184,7 @@ export default function HomePage() {
           </h1>
         </div>
 
-        <p className="mt-5 text-[16px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
+        <p className="mt-2.5 text-[16px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
           Paste any messy client message. See what they confirmed, spot what&apos;s missing, and send clear follow-up questions in seconds.
         </p>
 
