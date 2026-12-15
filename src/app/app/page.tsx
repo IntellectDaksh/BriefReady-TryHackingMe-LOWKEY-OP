@@ -924,7 +924,7 @@ export default function HomePage() {
                           : "text-[#3d5163] dark:text-[#cbd5e1]"
                       }`}
                     >
-                      Source Redline
+                      Client Message
                     </button>
                     <button
                       type="button"
@@ -935,16 +935,49 @@ export default function HomePage() {
                           : "text-[#3d5163] dark:text-[#cbd5e1]"
                       }`}
                     >
-                      Readiness &amp; Quote
+                      Quote &amp; Readiness
                     </button>
                   </div>
                   {leftTab === "redline" ? (
-                    <RedlineSourcePane
-                      rawText={audit.rawText}
-                      items={audit.items}
-                      activeItemId={activeItemId}
-                      onSelectItem={setActiveItemId}
-                    />
+                    <>
+                      <RedlineSourcePane
+                        rawText={audit.rawText}
+                        items={audit.items}
+                        activeItemId={activeItemId}
+                        onSelectItem={setActiveItemId}
+                      />
+                      <div className="workbench-surface rounded-xl p-4 space-y-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-semibold text-[#091520] dark:text-[#f1f5f9]">
+                            Brief Readiness
+                          </span>
+                          <span className="font-mono font-semibold text-[#091520] dark:text-[#f1f5f9]">
+                            {Math.round((audit.summary.confirmedCount / Math.max(1, audit.items.length)) * 100)}%
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                          <div className="rounded-lg bg-[#0f9a6e]/10 py-2">
+                            <div className="font-bold text-[#0f9a6e] dark:text-[#34d399]">{audit.summary.confirmedCount}</div>
+                            <div className="text-[11px] text-[#3d5163] dark:text-[#cbd5e1]">Confirmed</div>
+                          </div>
+                          <div className="rounded-lg bg-[#b7741a]/12 py-2">
+                            <div className="font-bold text-[#9a5b0c] dark:text-[#fbcf7d]">{audit.summary.unclearCount}</div>
+                            <div className="text-[11px] text-[#3d5163] dark:text-[#cbd5e1]">Unclear</div>
+                          </div>
+                          <div className="rounded-lg bg-[#c92a35]/10 py-2">
+                            <div className="font-bold text-[#c92a35] dark:text-[#fda4af]">{audit.summary.missingCount}</div>
+                            <div className="text-[11px] text-[#3d5163] dark:text-[#cbd5e1]">Missing</div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setLeftTab("readiness")}
+                          className="w-full py-1.5 rounded-lg text-xs font-medium text-[#0284c7] dark:text-[#38bdf8] hover:bg-black/5 dark:hover:bg-white/8 transition-colors cursor-pointer"
+                        >
+                          Open Quote &amp; Milestones Calculator &rarr;
+                        </button>
+                      </div>
+                    </>
                   ) : (
                     <ScopeReadinessPanel audit={audit} onSelectItem={setActiveItemId} />
                   )}

@@ -302,24 +302,40 @@ export function BriefEditorPane({
                 Live SOW View
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => downloadSowPdf(audit)}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
-            >
-              <FileDown className="w-3.5 h-3.5" />
-              Download SOW PDF
-            </button>
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setShowExportMenu((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc] btn-ease cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-white/10 border border-[rgba(28,55,73,0.18)] dark:border-white/15 text-[#091520] dark:text-[#f1f5f9] hover:bg-[#eef6fc] dark:hover:bg-white/15 btn-ease cursor-pointer"
               >
-                Handoff &darr;
+                <FileDown className="w-3.5 h-3.5" />
+                Export &darr;
               </button>
               {showExportMenu && (
-                <div className="absolute right-0 mt-1 w-48 rounded-xl border border-[rgba(28,55,73,0.18)] dark:border-white/15 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f1f5f9] shadow-xl z-30 py-1 text-xs">
+                <div className="absolute right-0 mt-1 w-52 rounded-xl border border-[rgba(28,55,73,0.18)] dark:border-white/15 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f1f5f9] shadow-xl z-30 py-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      downloadSowPdf(audit);
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full text-left px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 font-semibold cursor-pointer"
+                  >
+                    Download SOW PDF
+                  </button>
+                  {onLockSow && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void onLockSow();
+                        setShowExportMenu(false);
+                      }}
+                      className="w-full text-left px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 text-[#0f9a6e] dark:text-[#34d399] font-semibold cursor-pointer"
+                    >
+                      {lockedHash ? `Locked (${lockedHash.slice(0, 6)})` : "Lock Scope (SHA-256)"}
+                    </button>
+                  )}
+                  <div className="my-1 border-t border-black/10 dark:border-white/10" />
                   <button
                     type="button"
                     onClick={() =>
@@ -367,31 +383,17 @@ export function BriefEditorPane({
                         "text/markdown"
                       )
                     }
-                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer font-semibold text-[#0f9a6e] dark:text-[#34d399]"
+                    className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
                     Contract Packet (MD)
                   </button>
                 </div>
               )}
             </div>
-            {onLockSow && (
-              <button
-                type="button"
-                onClick={onLockSow}
-                title={lockedHash ? `Locked SHA-256: ${lockedHash}` : "Lock SOW snapshot with SHA-256 hash"}
-                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border btn-ease cursor-pointer ${
-                  lockedHash
-                    ? "bg-[#0f9a6e]/15 text-[#0f9a6e] border-[#0f9a6e]/30"
-                    : "bg-white border-[rgba(28,55,73,0.18)] text-[#091520] hover:bg-[#eef6fc]"
-                }`}
-              >
-                {lockedHash ? `Locked (${lockedHash.slice(0, 6)})` : "Lock SOW v1"}
-              </button>
-            )}
             <button
               type="button"
               onClick={handleCopyBrief}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] text-white hover:bg-[#13293d] btn-ease cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] hover:opacity-90 btn-ease cursor-pointer"
             >
               {copiedBrief ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               {copiedBrief ? "Copied Brief" : "Copy Brief"}
