@@ -10,7 +10,6 @@ export default function HomePage() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [heroBrief, setHeroBrief] = useState('');
-  const [navigatingToApp, setNavigatingToApp] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -21,10 +20,7 @@ export default function HomePage() {
   }, []);
 
   const goToApp = () => {
-    setNavigatingToApp(true);
-    setTimeout(() => {
-      router.push('/app');
-    }, 320);
+    window.location.href = '/app';
   };
 
   const handleGetStarted = () => {
@@ -51,20 +47,6 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
-
-      {/* Smooth Skeleton Transition Overlay when entering Workbench */}
-      {navigatingToApp && (
-        <div className="fixed inset-0 z-50 bg-white/85 dark:bg-[#0b1120]/90 backdrop-blur-xl flex flex-col p-6 transition-opacity duration-300">
-          <div className="h-12 w-full max-w-6xl mx-auto rounded-xl bg-black/5 dark:bg-white/10 animate-pulse mb-6" />
-          <div className="flex-1 max-w-6xl w-full mx-auto grid grid-cols-12 gap-6">
-            <div className="hidden md:block col-span-3 rounded-2xl bg-black/5 dark:bg-white/10 animate-pulse" />
-            <div className="col-span-12 md:col-span-9 flex flex-col items-center justify-center gap-4">
-              <div className="h-8 w-64 rounded-lg bg-black/5 dark:bg-white/10 animate-pulse" />
-              <div className="h-32 w-full max-w-xl rounded-2xl bg-black/5 dark:bg-white/10 animate-pulse" />
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Centered Floating Pill Navigation (No duplicate Workbench, no Lockin title above) */}
       <header className="relative z-20 shrink-0 pt-4">
@@ -105,57 +87,89 @@ export default function HomePage() {
       </header>
 
       {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-6">
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 -mt-16 lg:-mt-20">
         <div className="relative max-w-4xl">
-          {/* Decorative Hand-Drawn Squiggles & Geometric Accents */}
+          {/* Larger, Irregular Decorative Hand-Drawn Doodles */}
           <svg
             aria-hidden="true"
-            className="hidden md:block absolute -top-14 -right-24 w-16 h-16 text-amber-400/90 pointer-events-none"
+            className="hidden md:block absolute -top-20 -right-28 w-24 h-24 text-amber-400/90 rotate-12 pointer-events-none"
             viewBox="0 0 64 64"
             fill="none"
             stroke="currentColor"
-            strokeWidth="3"
+            strokeWidth="3.2"
             strokeLinecap="round"
           >
-            <path d="M12 42 C18 22, 30 22, 26 36 C22 48, 36 46, 40 28 C44 14, 54 18, 52 34" />
+            <path d="M10 46 C18 20, 32 20, 26 38 C20 52, 38 48, 44 26 C48 10, 58 16, 54 36" />
           </svg>
 
           <svg
             aria-hidden="true"
-            className="hidden md:block absolute -bottom-10 -left-24 w-16 h-12 text-lime-400/90 pointer-events-none"
+            className="hidden md:block absolute -bottom-14 -left-28 w-24 h-16 text-lime-400/90 -rotate-12 pointer-events-none"
             viewBox="0 0 64 48"
             fill="none"
             stroke="currentColor"
-            strokeWidth="3"
+            strokeWidth="3.2"
             strokeLinecap="round"
           >
-            <path d="M8 24 C16 8, 48 8, 56 24 C48 40, 16 40, 8 24 Z" />
+            <path d="M6 24 C16 6, 48 6, 58 24 C48 42, 16 42, 6 24 Z" />
           </svg>
 
           <svg
             aria-hidden="true"
-            className="hidden md:block absolute top-1/2 -right-28 w-14 h-8 text-pink-400/80 pointer-events-none"
+            className="hidden md:block absolute top-1/2 -right-32 w-20 h-12 text-pink-400/85 rotate-6 pointer-events-none"
             viewBox="0 0 56 32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3.2"
+            strokeLinecap="round"
+          >
+            <path d="M4 22 L16 6 L28 26 L40 8 L52 22" />
+          </svg>
+
+          <svg
+            aria-hidden="true"
+            className="hidden md:block absolute -top-12 -left-24 w-16 h-16 text-sky-400/85 -rotate-12 pointer-events-none"
+            viewBox="0 0 48 48"
             fill="none"
             stroke="currentColor"
             strokeWidth="3"
             strokeLinecap="round"
           >
-            <path d="M4 20 L16 8 L28 24 L40 10 L52 20" />
+            <path d="M24 4 L28 18 L42 20 L30 28 L34 42 L24 33 L14 42 L18 28 L6 20 L20 18 Z" />
           </svg>
 
-          {/* Tilted Sticker Tags overlapping headline */}
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] font-semibold shadow-md border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-6 -left-8">
-            <span className="h-2 w-2 rounded-full bg-sky-500" />
+          <svg
+            aria-hidden="true"
+            className="hidden md:block absolute -bottom-12 right-16 w-20 h-10 text-violet-400/85 rotate-3 pointer-events-none"
+            viewBox="0 0 80 32"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          >
+            <path d="M4 18 Q16 4 28 18 T52 18 T76 18" />
+          </svg>
+
+          {/* Larger, Irregular Tilted Sticker Tags overlapping & around headline */}
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-8 -left-10">
+            <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
             WhatsApp &amp; Emails
           </span>
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[12px] font-semibold shadow-md border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-4 -right-10">
-            <span className="h-2 w-2 rounded-full bg-pink-500" />
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-6 -right-12">
+            <span className="h-2.5 w-2.5 rounded-full bg-pink-500" />
             Missing Details
           </span>
-          <span className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] font-semibold shadow-md border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-4 -right-4">
-            <span className="h-2 w-2 rounded-full bg-violet-500" />
+          <span className="hidden md:inline-flex items-center gap-2 px-4 py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-5 -right-8">
+            <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
             Locked SOW PDF
+          </span>
+          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 absolute top-1/2 -left-16">
+            <span className="h-2 w-2 rounded-full bg-amber-500" />
+            Voice Notes
+          </span>
+          <span className="hidden md:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 absolute -bottom-6 left-12">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Quote Builder
           </span>
 
           <h1 className="text-5xl sm:text-6xl lg:text-[4.8rem] font-bold tracking-tight leading-[1.03] text-[#091520] dark:text-white">
