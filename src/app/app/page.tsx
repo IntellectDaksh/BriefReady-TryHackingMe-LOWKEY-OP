@@ -914,7 +914,7 @@ export default function HomePage() {
           </section>
 
           {audit && (
-            <div className="max-w-4xl w-full mx-auto flex flex-col gap-4 animate-panel-in">
+            <div className="w-full flex flex-col gap-4 animate-panel-in">
               {/* Clean 4-Tab Workspace Navigation (Zero Side Gaps, Zero Overload) */}
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl workbench-surface text-xs font-medium">
@@ -965,6 +965,92 @@ export default function HomePage() {
                       setWorkspaceTab("checklist");
                     }}
                   />
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="workbench-surface rounded-xl p-4 sm:p-5 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#091520] dark:text-[#f1f5f9]">
+                          Confirmed from Client
+                        </span>
+                        <span className="font-mono text-[11px] text-[#0f9a6e] dark:text-[#34d399]">
+                          {audit.summary.confirmedCount} locked
+                        </span>
+                      </div>
+                      {audit.items.filter((i) => i.status === "confirmed").length > 0 ? (
+                        <ul className="space-y-1.5 text-xs">
+                          {audit.items
+                            .filter((i) => i.status === "confirmed")
+                            .slice(0, 5)
+                            .map((item) => (
+                              <li
+                                key={item.id}
+                                onClick={() => {
+                                  setActiveItemId(item.id);
+                                  setWorkspaceTab("checklist");
+                                }}
+                                className="flex items-start gap-2 text-[#1c3749] dark:text-[#e2e8f0] hover:text-[#091520] dark:hover:text-white cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[#0f9a6e] shrink-0 mt-0.5" />
+                                <span>
+                                  <strong className="font-medium">{item.title}</strong>
+                                  {item.exactQuote ? (
+                                    <span className="text-[#5a6b7a] dark:text-[#94a3b8]"> &ldquo;{item.exactQuote}&rdquo;</span>
+                                  ) : null}
+                                </span>
+                              </li>
+                            ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-[#5a6b7a] dark:text-[#94a3b8]">
+                          No concrete deliverables or deadlines confirmed yet.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="workbench-surface rounded-xl p-4 sm:p-5 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#091520] dark:text-[#f1f5f9]">
+                          Top Blockers Before Quoting
+                        </span>
+                        <span className="font-mono text-[11px] text-[#c92a35] dark:text-[#fda4af]">
+                          {audit.summary.unclearCount + audit.summary.missingCount} open
+                        </span>
+                      </div>
+                      {audit.items.filter((i) => i.status !== "confirmed").length > 0 ? (
+                        <ul className="space-y-1.5 text-xs">
+                          {audit.items
+                            .filter((i) => i.status !== "confirmed")
+                            .slice(0, 5)
+                            .map((item) => (
+                              <li
+                                key={item.id}
+                                onClick={() => {
+                                  setActiveItemId(item.id);
+                                  setWorkspaceTab("checklist");
+                                }}
+                                className="flex items-start justify-between gap-2 text-[#1c3749] dark:text-[#e2e8f0] hover:text-[#091520] dark:hover:text-white cursor-pointer"
+                              >
+                                <span className="truncate">&bull; {item.title}</span>
+                                <span
+                                  className={`shrink-0 text-[10.5px] font-medium px-1.5 py-0.5 rounded ${
+                                    item.status === "missing"
+                                      ? "bg-[#c92a35]/10 text-[#c92a35] dark:text-[#fda4af]"
+                                      : "bg-[#b7741a]/12 text-[#9a5b0c] dark:text-[#fbcf7d]"
+                                  }`}
+                                >
+                                  {item.status === "missing" ? "Missing" : "Unclear"}
+                                </span>
+                              </li>
+                            ))}
+                        </ul>
+                      ) : (
+                        <p className="text-xs text-[#0f9a6e] dark:text-[#34d399]">
+                          All blockers resolved — ready to lock SOW!
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
                   <div className="workbench-surface rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-0.5">
                       <div className="text-sm font-semibold text-[#091520] dark:text-[#f1f5f9]">
