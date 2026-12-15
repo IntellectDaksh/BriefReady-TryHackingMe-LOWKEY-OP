@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -98,6 +98,10 @@ export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [composerExpanded, setComposerExpanded] = useState(true);
   const [leftTab, setLeftTab] = useState<"redline" | "readiness">("redline");
+  const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [activeExampleLabel, setActiveExampleLabel] = useState<string | null>(null);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const ocrInputRef = useRef<HTMLInputElement>(null);
   const [rawText, setRawText] = useState("");
   const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
@@ -254,9 +258,11 @@ export default function HomePage() {
   const switchSession = (id: string) => {
     const target = sessions.find((s) => s.id === id);
     if (!target) return;
+    setActiveExampleLabel(null);
     setActiveSessionId(id);
     setRawText(target.rawText);
     setAudit(target.audit);
+    setComposerExpanded(!target.audit);
     setUndoStack([]);
     setRedoStack([]);
     setActiveItemId(null);
@@ -272,6 +278,7 @@ export default function HomePage() {
       audit: null,
       updatedAt: Date.now(),
     };
+    setActiveExampleLabel(null);
     setSessions((prev) => [nextSess, ...prev]);
     setActiveSessionId(id);
     setRawText("");
@@ -346,6 +353,7 @@ export default function HomePage() {
                 },
               }
             : audited;
+        setActiveExampleLabel(null);
         updateAuditWithHistory(mergedAudit);
         setComposerExpanded(false);
         setLockedHash(null);
@@ -589,9 +597,12 @@ export default function HomePage() {
             onClose={() => setSidebarOpen(false)}
             examples={SAMPLE_PRESETS}
             onSelectExample={(ex) => {
-              setInputMode("text");
+              setActiveExampleLabel(ex.label);
               setRawText(ex.text);
-              void runAudit(ex.text);
+              setAudit(runDeterministicAudit(ex.text));
+              setComposerExpanded(false);
+              setActiveItemId(null);
+              setError(null);
             }}
             sessions={sessions}
             activeSessionId={activeSessionId}
@@ -652,172 +663,205 @@ export default function HomePage() {
             {!composerExpanded && audit ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0 flex-1 flex items-center gap-2.5">
-                  <span className="shrink-0 text-[10.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-[#091520]/8 dark:bg-white/10 text-[#3d5163] dark:text-[#cbd5e1]">
-                    Request
+                  <span
+                    className={`shrink-0 text-[10.5px] font-mono uppercase tracking-wider px-2 py-0.5 rounded ${
+                      activeExampleLabel
+                        ? "bg-[#b7741a]/15 text-[#9a5b0c] dark:text-[#fbcf7d]"
+                        : "bg-[#091520]/8 dark:bg-white/10 text-[#3d5163] dark:text-[#cbd5e1]"
+                    }`}
+                  >
+                    {activeExampleLabel ? `Example • ${activeExampleLabel}` : "Request"}
                   </span>
                   <p className="text-xs text-[#091520] dark:text-[#f1f5f9] truncate">
                     {rawText}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setComposerExpanded(true);
-                      if (!isListening) startMic(rawText);
-                    }}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
-                  >
-                    <Mic className="w-3.5 h-3.5" />
-                    Voice
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setComposerExpanded(true)}
-                    className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
-                  >
-                    Edit / New
-                  </button>
+                  {activeExampleLabel ? (
+                    <button
+                      type="button"
+                      onClick={() => switchSession(activeSessionId)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+                    >
+                      Back to My Brief
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setComposerExpanded(true);
+                          if (!isListening) startMic(rawText);
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] border border-[rgba(28,55,73,0.14)] dark:border-white/15 cursor-pointer"
+                      >
+                        <Mic className="w-3.5 h-3.5" />
+                        Voice
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setComposerExpanded(true)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] cursor-pointer"
+                      >
+                        Edit / New
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
             ) : (
-              <div className={!audit ? "workbench-surface rounded-2xl p-5 sm:p-6 shadow-xl space-y-3" : ""}>
+              <div className={!audit ? "workbench-surface rounded-2xl p-5 sm:p-6 shadow-xl space-y-4" : "space-y-2.5"}>
                 {!audit && (
-                  <div className="text-center space-y-1 pb-1">
-                    <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#091520] dark:text-[#f1f5f9]">
-                      What did the client send?
-                    </h1>
-                    <p className="text-xs text-[#3d5163] dark:text-[#cbd5e1]">
-                      Paste a message, speak with Voice Mic, drop a PDF/screenshot, or pick an Example from the sidebar.
-                    </p>
-                  </div>
+                  <h1 className="text-center font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#091520] dark:text-[#f1f5f9]">
+                    What did the client send?
+                  </h1>
                 )}
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    { id: "text", label: "Text / Chat", icon: FileText },
-                    { id: "pdf", label: "Upload PDF", icon: Upload },
-                    { id: "ocr", label: "Screenshot OCR", icon: ImageIcon },
-                  ] as const
-                ).map((mode) => {
-                  const Icon = mode.icon;
-                  return (
-                    <button
-                      key={mode.id}
-                      type="button"
-                      onClick={() => setInputMode(mode.id)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
-                        inputMode === mode.id
-                          ? "bg-[#091520] text-white border-[#091520]"
-                          : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      {mode.label}
-                    </button>
-                  );
-                })}
-                <button
-                  type="button"
-                  onClick={() => (isListening ? stopMic() : startMic(rawText))}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium border btn-ease cursor-pointer ${
-                    isListening
-                      ? "bg-[#c92a35] text-white border-[#c92a35] animate-pulse"
-                      : "bg-white/80 text-[#3d5163] border-[rgba(28,55,73,0.14)] hover:text-[#091520]"
-                  }`}
-                >
-                  {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-                  {isListening ? "Stop Mic" : "Voice Mic"}
-                </button>
-              </div>
-              {audit && (
-                <button
-                  type="button"
-                  onClick={() => setComposerExpanded(false)}
-                  className="text-xs font-medium text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
-                >
-                  Collapse
-                </button>
-              )}
-            </div>
-            {voiceError && (
-              <p className="mb-2 text-xs text-[#c92a35] dark:text-[#fda4af]">{voiceError}</p>
-            )}
 
-            {inputMode !== "text" && (
-              <div className="mb-2.5 rounded-lg border border-dashed border-[#4bc7f4] bg-[#eef6fc]/70 p-4 text-center">
-                <label className="cursor-pointer block">
-                  <span className="text-xs font-semibold text-[#091520] block mb-1">
-                    {inputMode === "pdf"
-                      ? "Choose a client brief PDF (text extracted locally in browser)"
-                      : "Choose a chat/email screenshot (PNG, JPG, WEBP — OCR runs locally)"}
-                  </span>
-                  <input
-                    type="file"
-                    accept={inputMode === "pdf" ? ".pdf,application/pdf,.txt,.md" : "image/*"}
-                    onChange={(e) => void handleFileUpload(e.target.files?.[0])}
-                    className="text-xs text-[#3d5163] file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-[#091520] file:text-white hover:file:bg-[#13293d] cursor-pointer"
+                <input
+                  ref={pdfInputRef}
+                  type="file"
+                  accept=".pdf,application/pdf,.txt,.md"
+                  className="hidden"
+                  onChange={(e) => {
+                    setShowAttachMenu(false);
+                    void handleFileUpload(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <input
+                  ref={ocrInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    setShowAttachMenu(false);
+                    void handleFileUpload(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+
+                <div className="rounded-2xl bg-white dark:bg-[#0d172a] border border-black/12 dark:border-white/15 shadow-sm focus-within:border-[#4bc7f4] transition-colors">
+                  <label htmlFor="client-request-input" className="sr-only">
+                    Client project request
+                  </label>
+                  <textarea
+                    id="client-request-input"
+                    rows={3}
+                    value={rawText}
+                    onChange={(e) => setRawText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                        e.preventDefault();
+                        if (isListening) stopMic();
+                        void runAudit(rawText);
+                      }
+                    }}
+                    placeholder="Paste a client email, WhatsApp chat, or project brief..."
+                    className="w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-sm text-[#091520] dark:text-[#f1f5f9] placeholder:text-[#7c8e9e] dark:placeholder:text-[#94a3b8] focus:outline-none"
                   />
-                </label>
-                {extractStatus && (
-                  <p aria-live="polite" className="mt-2 text-xs font-medium text-[#091520]">
-                    {extractStatus}
+
+                  <div className="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 relative">
+                      <button
+                        type="button"
+                        onClick={() => setShowAttachMenu((v) => !v)}
+                        title="Attach PDF, document, or screenshot"
+                        aria-label="Attach file"
+                        className="w-8 h-8 rounded-full inline-flex items-center justify-center border border-black/12 dark:border-white/15 text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                      >
+                        <Plus className="w-4 h-4" />
+                      </button>
+
+                      {showAttachMenu && (
+                        <div className="absolute left-0 bottom-10 w-52 rounded-xl border border-black/12 dark:border-white/15 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f1f5f9] shadow-xl z-30 py-1 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => pdfInputRef.current?.click()}
+                            className="w-full flex items-center gap-2 px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                          >
+                            <FileText className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
+                            Upload PDF / Document
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => ocrInputRef.current?.click()}
+                            className="w-full flex items-center gap-2 px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                          >
+                            <ImageIcon className="w-3.5 h-3.5 text-[#0f9a6e] dark:text-[#34d399]" />
+                            Upload Screenshot (OCR)
+                          </button>
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => (isListening ? stopMic() : startMic(rawText))}
+                        title={isListening ? "Stop voice dictation" : "Speak with Voice Mic"}
+                        aria-label="Voice dictation"
+                        className={`w-8 h-8 rounded-full inline-flex items-center justify-center border transition-colors cursor-pointer ${
+                          isListening
+                            ? "bg-[#c92a35] text-white border-[#c92a35] animate-pulse"
+                            : "border-black/12 dark:border-white/15 text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/10"
+                        }`}
+                      >
+                        {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                      </button>
+
+                      {extractStatus && (
+                        <span aria-live="polite" className="text-xs font-medium text-[#0284c7] dark:text-[#38bdf8] pl-1">
+                          {extractStatus}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {audit && (
+                        <button
+                          type="button"
+                          onClick={() => setComposerExpanded(false)}
+                          className="text-xs font-medium text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                      {rawText && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRawText("");
+                            setError(null);
+                          }}
+                          title="Clear text"
+                          className="p-1.5 rounded-lg text-[#5a6b7a] hover:text-[#091520] dark:hover:text-white cursor-pointer"
+                        >
+                          <RotateCcw className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={loading || !rawText.trim()}
+                        onClick={() => {
+                          if (isListening) stopMic();
+                          void runAudit(rawText);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#091520] dark:bg-[#38bdf8] text-white dark:text-[#091520] hover:opacity-90 disabled:opacity-40 btn-ease cursor-pointer"
+                      >
+                        {loading ? "Reviewing..." : "Review Brief"}
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {voiceError && (
+                  <p className="text-xs text-[#c92a35] dark:text-[#fda4af]">{voiceError}</p>
+                )}
+
+                {error && (
+                  <p role="alert" className="text-xs font-medium text-[#c92a35] dark:text-[#fda4af]">
+                    {error}
                   </p>
                 )}
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-2.5">
-              <label htmlFor="client-request-input" className="sr-only">
-                Client project request
-              </label>
-              <textarea
-                id="client-request-input"
-                rows={3}
-                value={rawText}
-                onChange={(e) => setRawText(e.target.value)}
-                onKeyDown={(e) => {
-                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-                    e.preventDefault();
-                    void runAudit(rawText);
-                  }
-                }}
-                placeholder="Paste a client email, WhatsApp message, or Slack request here... (Ctrl+Enter to review)"
-                className="flex-1 rounded-lg bg-white border border-[rgba(28,55,73,0.16)] px-3.5 py-2.5 text-sm text-[#091520] placeholder:text-[#6b7c8c] focus:border-[#4bc7f4] focus:outline-none"
-              />
-              <div className="flex sm:flex-col gap-2 shrink-0">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    if (isListening) stopMic();
-                    void runAudit(rawText);
-                  }}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-sm font-semibold bg-[#091520] text-white hover:bg-[#13293d] disabled:opacity-60 btn-ease cursor-pointer"
-                >
-                  {loading ? "Reviewing..." : "Review Brief"}
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRawText("");
-                    setAudit(null);
-                    setError(null);
-                  }}
-                  className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-[rgba(28,55,73,0.15)] text-[#3d5163] hover:bg-slate-50 btn-ease cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" /> Clear
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <p role="alert" className="mt-2 text-xs font-medium text-[#c92a35]">
-                {error}
-              </p>
-            )}
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#5a6b7a]">
               <span>
