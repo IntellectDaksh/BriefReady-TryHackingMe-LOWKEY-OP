@@ -10,6 +10,7 @@ export default function HomePage() {
   const router = useRouter();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [heroBrief, setHeroBrief] = useState('');
+  const [enteringApp, setEnteringApp] = useState(false);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -20,7 +21,10 @@ export default function HomePage() {
   }, []);
 
   const goToApp = () => {
-    window.location.href = '/app';
+    setEnteringApp(true);
+    setTimeout(() => {
+      window.location.href = '/app';
+    }, 900);
   };
 
   const handleGetStarted = () => {
@@ -47,6 +51,20 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen lg:h-screen lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
       <SkyBackdrop />
+
+      {enteringApp && (
+        <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/75 dark:bg-[#0b1120]/85 backdrop-blur-xl transition-opacity duration-300">
+          <div className="flex items-center gap-3">
+            <span className="h-9 w-9 rounded-xl bg-[#091520] dark:bg-white text-white dark:text-[#091520] flex items-center justify-center text-sm font-bold tracking-tight">
+              L
+            </span>
+            <span className="text-lg font-semibold tracking-tight">Opening Workbench...</span>
+          </div>
+          <div className="mt-4 h-1 w-40 overflow-hidden rounded-full bg-black/10 dark:bg-white/15">
+            <div className="h-full w-1/2 rounded-full bg-[#091520] dark:bg-white animate-[pulse_0.9s_ease-in-out_infinite]" />
+          </div>
+        </div>
+      )}
 
       {/* Centered Floating Pill Navigation (div avoids globals.css html.dark header bar) */}
       <div className="fixed top-4 inset-x-0 z-40 pointer-events-none">
