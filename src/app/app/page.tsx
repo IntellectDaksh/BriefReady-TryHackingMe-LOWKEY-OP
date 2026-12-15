@@ -18,6 +18,7 @@ import {
   Moon,
   NotebookPen,
   Palette,
+  PanelLeft,
   PenTool,
   Plus,
   Redo2,
@@ -39,6 +40,7 @@ import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { StudioRulesModal } from "@/components/StudioRulesModal";
+import { WorkspaceSidebar, type SidebarSession } from "@/components/WorkspaceSidebar";
 import { runDeterministicAudit } from "@/lib/briefready/deterministicEngine";
 import { estimateEffort } from "@/lib/briefready/effortEstimator";
 import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
@@ -88,16 +90,12 @@ const SAMPLE_PRESETS = [
   },
 ];
 
-interface ClientSession {
-  id: string;
-  label: string;
-  rawText: string;
-  audit: AuditResult | null;
-}
+type ClientSession = SidebarSession;
 
 const THEME_KEY = "briefready_theme";
 
 export default function HomePage() {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [rawText, setRawText] = useState(SAMPLE_PRESETS[0].text);
   const [inputMode, setInputMode] = useState<"text" | "pdf" | "ocr">("text");
   const [extractStatus, setExtractStatus] = useState<string | null>(null);
@@ -107,9 +105,11 @@ export default function HomePage() {
   const [sessions, setSessions] = useState<ClientSession[]>(() => [
     {
       id: "sess-1",
-      label: "Client 1",
+      label: "Marketing Agency Site",
       rawText: SAMPLE_PRESETS[0].text,
       audit: runDeterministicAudit(SAMPLE_PRESETS[0].text),
+      pinned: true,
+      updatedAt: Date.now(),
     },
   ]);
   const [activeSessionId, setActiveSessionId] = useState("sess-1");
@@ -263,20 +263,38 @@ export default function HomePage() {
   };
 
   const addSession = () => {
-    if (sessions.length >= 5) return;
+    if (sessions.length >= 20) return;
     const id = `sess-${Date.now()}`;
     const nextSess: ClientSession = {
       id,
-      label: `Client ${sessions.length + 1}`,
+      label: `Brief ${sessions.length + 1}`,
       rawText: "",
       audit: null,
+      updatedAt: Date.now(),
     };
-    setSessions((prev) => [...prev, nextSess]);
+    setSessions((prev) => [nextSess, ...prev]);
     setActiveSessionId(id);
     setRawText("");
     setAudit(null);
     setUndoStack([]);
     setRedoStack([]);
+  };
+
+  const togglePinSession = (id: string) => {
+    setSessions((prev) => prev.map((s) => (s.id === id ? { ...s, pinned: !s.pinned } : s)));
+  };
+
+  const deleteSession = (id: string) => {
+    setSessions((prev) => {
+      if (prev.length <= 1) return prev;
+      const next = prev.filter((s) => s.id !== id);
+      if (id === activeSessionId && next[0]) {
+        setActiveSessionId(next[0].id);
+        setRawText(next[0].rawText);
+        setAudit(next[0].audit);
+      }
+      return next;
+    });
   };
 
   const runAudit = async (inputText: string, discipline?: CreativeDiscipline) => {
@@ -441,17 +459,28 @@ export default function HomePage() {
           }`}
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-            <Link href="/" className="flex items-center gap-2.5 shrink-0">
-              <LogoMark size={25} />
-              <div className="flex items-baseline gap-2 whitespace-nowrap">
-                <span className="font-display font-bold text-base tracking-tight text-[#091520]">
-                  BriefReady
-                </span>
-                <span className="hidden xl:inline text-xs text-[#4a5d6e]">
-                  Scope-Lock Redliner
-                </span>
-              </div>
-            </Link>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen((v) => !v)}
+                title={sidebarOpen ? "Dissolve sidebar" : "Open brief history sidebar"}
+                aria-label="Toggle sidebar"
+                className="p-1.5 rounded-lg border border-black/10 dark:border-white/15 bg-white/80 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] hover:bg-black/5 dark:hover:bg-white/15 cursor-pointer"
+              >
+                <PanelLeft className="w-4 h-4" />
+              </button>
+              <Link href="/" className="flex items-center gap-2.5 shrink-0">
+                <LogoMark size={25} />
+                <div className="flex items-baseline gap-2 whitespace-nowrap">
+                  <span className="font-display font-bold text-base tracking-tight text-[#091520]">
+                    BriefReady
+                  </span>
+                  <span className="hidden xl:inline text-xs text-[#4a5d6e]">
+                    Scope-Lock Redliner
+                  </span>
+                </div>
+              </Link>
+            </div>
 
             {audit && (
               <nav aria-label="Workspace sections" className="hidden lg:flex items-center gap-1 text-xs font-medium shrink-0">
@@ -507,35 +536,7 @@ export default function HomePage() {
                 >
                   <Redo2 className="w-3.5 h-3.5" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowTour((v) => !v)}
-                  title="How BriefReady works"
-                  aria-label="Guided onboarding tour"
-                  className="p-1.5 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.14)] cursor-pointer"
-                >
-                  <HelpCircle className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowStudioModal(true)}
-                  title="Studio Lexicon & Effort Calibration"
-                  aria-label="Studio Rules"
-                  className="p-1.5 rounded-lg bg-white/80 border border-[rgba(28,55,73,0.14)] cursor-pointer"
-                >
-                  <Sliders className="w-3.5 h-3.5" />
-                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(true)}
-                className="inline-flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/80 border border-[rgba(28,55,73,0.14)] hover:bg-white cursor-pointer"
-              >
-                <User className="w-3.5 h-3.5 text-[#0284c7]" />
-                <span className="text-[11.5px] font-medium">
-                  {userEmail ? "Synced" : "Sign In"}
-                </span>
-              </button>
               <div className="hidden xl:flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full bg-white/80 border border-[rgba(28,55,73,0.14)]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#0f9a6e]" aria-hidden="true" />
                 <span className="text-[11.5px]">
@@ -580,7 +581,22 @@ export default function HomePage() {
           </div>
         </header>
 
-        <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-16 flex flex-col gap-5 flex-1">
+        <div className="flex flex-1 min-w-0">
+          <WorkspaceSidebar
+            open={sidebarOpen}
+            onClose={() => setSidebarOpen(false)}
+            sessions={sessions}
+            activeSessionId={activeSessionId}
+            onSelect={switchSession}
+            onCreate={addSession}
+            onTogglePin={togglePinSession}
+            onDelete={deleteSession}
+            onOpenStudio={() => setShowStudioModal(true)}
+            onToggleTour={() => setShowTour((v) => !v)}
+            onOpenAuth={() => setShowAuthModal(true)}
+            userEmail={userEmail}
+          />
+          <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 pb-16 flex flex-col gap-5 flex-1 min-w-0">
 
           {showTour && (
             <section className="workbench-surface rounded-xl p-4 text-xs grid grid-cols-1 md:grid-cols-3 gap-3 animate-panel-in">
@@ -598,33 +614,6 @@ export default function HomePage() {
               </div>
             </section>
           )}
-
-          {/* Multi-Client Project Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            {sessions.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => switchSession(s.id)}
-                className={`px-3 py-1 rounded-lg border font-medium btn-ease cursor-pointer ${
-                  s.id === activeSessionId
-                    ? "bg-[#091520] text-white border-[#091520]"
-                    : "workbench-surface text-[#3d5163] hover:text-[#091520]"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-            {sessions.length < 5 && (
-              <button
-                type="button"
-                onClick={addSession}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg workbench-surface text-[#3d5163] hover:text-[#091520] font-medium cursor-pointer"
-              >
-                <Plus className="w-3.5 h-3.5" /> New Inquiry
-              </button>
-            )}
-          </div>
 
           {/* Input Workbench with Drag-and-Drop Overlay */}
           <section
@@ -909,7 +898,8 @@ export default function HomePage() {
               </footer>
             </>
           )}
-        </main>
+          </main>
+        </div>
       </div>
 
       {audit && showFloatingNav && (
