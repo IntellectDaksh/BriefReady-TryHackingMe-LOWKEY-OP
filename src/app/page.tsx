@@ -11,12 +11,15 @@ export default function HomePage() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [heroBrief, setHeroBrief] = useState('');
   const [enteringApp, setEnteringApp] = useState(false);
+  const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem('theme') === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
+      const dark =
+        localStorage.getItem('theme') === 'dark' ||
+        document.documentElement.classList.contains('dark');
+      setIsDark(dark);
+      document.documentElement.classList.toggle('dark', dark);
     } catch {
       // ignore storage errors
     }
@@ -59,7 +62,7 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
-      <SkyBackdrop />
+      <SkyBackdrop isDark={isDark} />
 
       {enteringApp && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-[#0b1120]/88 backdrop-blur-md transition-opacity duration-200">
@@ -100,8 +103,10 @@ export default function HomePage() {
               type="button"
               onClick={(e) => {
                 const applyTheme = () => {
-                  const isDark = document.documentElement.classList.toggle('dark');
-                  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                  const next = !isDark;
+                  setIsDark(next);
+                  document.documentElement.classList.toggle('dark', next);
+                  localStorage.setItem('theme', next ? 'dark' : 'light');
                 };
                 const doc = document as Document & {
                   startViewTransition?: (cb: () => void) => { ready: Promise<void> };
@@ -263,45 +268,6 @@ export default function HomePage() {
           </button>
         </form>
       </main>
-      {/* Dark-mode only Lighthouse on Home page (larger, tucked behind clouds, main beam across night sky) */}
-      <div
-        aria-hidden="true"
-        className="hidden dark:block pointer-events-none fixed bottom-0 right-[4%] sm:right-[10%] z-[1]"
-      >
-        <svg
-          width="240"
-          height="460"
-          viewBox="0 0 240 460"
-          fill="none"
-          className="w-40 sm:w-56 h-auto opacity-85 drop-shadow-[0_0_40px_rgba(253,230,138,0.3)]"
-        >
-          {/* Main sweeping light beam from lighthouse lantern */}
-          <polygon
-            points="120,76 -520,-180 -520,160"
-            fill="url(#lighthouseBeam)"
-            opacity="0.55"
-          />
-          <defs>
-            <linearGradient id="lighthouseBeam" x1="100%" y1="50%" x2="0%" y2="50%">
-              <stop offset="0%" stopColor="#fde68a" stopOpacity="0.7" />
-              <stop offset="100%" stopColor="#fde68a" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          {/* Cliff / base */}
-          <path d="M26 460 L58 390 L182 390 L214 460 Z" fill="#0f172a" />
-          {/* Tower body */}
-          <path d="M88 390 L102 114 L138 114 L152 390 Z" fill="#1e293b" />
-          {/* Subtle stripe */}
-          <path d="M94 268 L146 268 L148 308 L92 308 Z" fill="#334155" />
-          {/* Gallery deck */}
-          <rect x="90" y="104" width="60" height="10" rx="4" fill="#0f172a" />
-          {/* Lantern room glow */}
-          <rect x="100" y="64" width="40" height="40" rx="4" fill="#fde68a" />
-          {/* Roof cap */}
-          <path d="M96 64 L120 34 L144 64 Z" fill="#0f172a" />
-          <circle cx="120" cy="32" r="5" fill="#fde68a" />
-        </svg>
-      </div>
     </div>
   );
 }
