@@ -31,6 +31,7 @@ import {
   Undo2,
   Upload,
   User,
+  X,
 } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
@@ -540,7 +541,7 @@ export default function HomePage() {
 
   return (
     <>
-      <div className={`no-print relative flex flex-col ${!audit ? "h-screen overflow-hidden" : "min-h-screen"}`}>
+      <div className={`no-print relative flex flex-col ${!audit && !examplePreview ? "h-screen overflow-hidden" : "min-h-screen"}`}>
         <SkyBackdrop isDark={isDark} />
 
         <header
@@ -734,20 +735,83 @@ export default function HomePage() {
           <main className={`max-w-7xl w-full mx-auto px-3 sm:px-6 flex flex-col gap-5 flex-1 min-w-0 ${!audit && !examplePreview ? "justify-center py-4 overflow-y-auto" : "pt-5 pb-16"}`}>
 
           {showTour && (
-            <section className="workbench-surface rounded-xl p-4 text-xs grid grid-cols-1 md:grid-cols-3 gap-3 animate-panel-in">
-              <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
-                <div className="font-semibold text-[#091520] mb-0.5">1. Paste Chat / Thread / OCR</div>
-                <p className="text-[#3d5163]">Paste messy WhatsApp/email threads or drop a PDF/screenshot. Voice fillers &amp; Hinglish normalize automatically.</p>
+            <div
+              onClick={() => setShowTour(false)}
+              className="fixed inset-0 z-50 bg-black/30 backdrop-blur-md flex items-center justify-center p-4 animate-panel-in"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-2xl rounded-2xl border border-black/10 dark:border-white/15 bg-white/95 dark:bg-[#0d172a]/95 backdrop-blur-xl shadow-2xl p-6 text-left"
+              >
+                <div className="flex items-center justify-between pb-4 border-b border-black/10 dark:border-white/10">
+                  <div>
+                    <h2 className="text-base font-semibold text-[#091520] dark:text-white">
+                      How Lockin Works
+                    </h2>
+                    <p className="text-xs text-[#4a5d6e] dark:text-[#94a3b8] mt-0.5">
+                      Turn messy client messages into locked, quote-ready scope in 4 steps.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close quick guide"
+                    onClick={() => setShowTour(false)}
+                    className="p-1.5 rounded-lg text-[#4a5d6e] dark:text-[#94a3b8] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 py-5 text-xs">
+                  <div className="p-3.5 rounded-xl border border-black/8 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03]">
+                    <div className="font-semibold text-[#091520] dark:text-white mb-1">
+                      1. Drop Anything In
+                    </div>
+                    <p className="text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
+                      Paste WhatsApp chats or emails, dictate with the Voice Mic, or attach PDFs and screenshots (OCR). Use <strong>Improve</strong> to clean grammar without inventing scope.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl border border-black/8 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03]">
+                    <div className="font-semibold text-[#091520] dark:text-white mb-1">
+                      2. Spot Confirmed vs. Missing
+                    </div>
+                    <p className="text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
+                      Green highlights link to exact client quotes. Yellow and red flags expose vague buzzwords, missing deadlines, and unconfirmed deliverables.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl border border-black/8 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03]">
+                    <div className="font-semibold text-[#091520] dark:text-white mb-1">
+                      3. Ask &amp; Align Fast
+                    </div>
+                    <p className="text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
+                      Copy formatted follow-up questions for WhatsApp, Slack, or Email—or share a live <strong>/intake</strong> link so clients fill gaps directly.
+                    </p>
+                  </div>
+                  <div className="p-3.5 rounded-xl border border-black/8 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.03]">
+                    <div className="font-semibold text-[#091520] dark:text-white mb-1">
+                      4. Quote &amp; Lock SOW
+                    </div>
+                    <p className="text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
+                      Adjust hours and 40/30/30 milestones in Quote &amp; Milestones, calibrate your rates in <strong>Studio Rules</strong>, and export a SHA-256 locked SOW PDF.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-black/10 dark:border-white/10 text-[11px] text-[#4a5d6e] dark:text-[#94a3b8]">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span><kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Ctrl+Enter</kbd> Run audit</span>
+                    <span><kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Double-click</kbd> Rename brief</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowTour(false)}
+                    className="px-4 py-1.5 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold cursor-pointer"
+                  >
+                    Got it
+                  </button>
+                </div>
               </div>
-              <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
-                <div className="font-semibold text-[#091520] mb-0.5">2. Lock Yellow Risks</div>
-                <p className="text-[#3d5163]">Green = confirmed quotes. Yellow/Red = vague or missing. Lock inline answers directly into the brief.</p>
-              </div>
-              <div className="rounded-lg bg-white/60 p-3 border border-[rgba(28,55,73,0.1)]">
-                <div className="font-semibold text-[#091520] mb-0.5">3. Send Intake or Export SOW</div>
-                <p className="text-[#3d5163]">Share a read-only /intake link with clients or export a clean SOW PDF with Acceptance Criteria &amp; Milestones.</p>
-              </div>
-            </section>
+            </div>
           )}
 
           {/* Centered Prompt Box (dissolves smoothly once audit runs) */}
@@ -893,24 +957,36 @@ export default function HomePage() {
                       </button>
 
                       {showAttachMenu && (
-                        <div className="absolute left-0 bottom-10 w-52 rounded-xl border border-black/12 dark:border-white/15 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f1f5f9] shadow-xl z-30 py-1 text-xs">
-                          <button
-                            type="button"
-                            onClick={() => pdfInputRef.current?.click()}
-                            className="w-full flex items-center gap-2 px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                          >
-                            <FileText className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
-                            Upload PDF / Document
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => ocrInputRef.current?.click()}
-                            className="w-full flex items-center gap-2 px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
-                          >
-                            <ImageIcon className="w-3.5 h-3.5 text-[#0f9a6e] dark:text-[#34d399]" />
-                            Upload Screenshot (OCR)
-                          </button>
-                        </div>
+                        <>
+                          <div
+                            className="fixed inset-0 z-20"
+                            onClick={() => setShowAttachMenu(false)}
+                          />
+                          <div className="absolute left-0 bottom-10 w-52 rounded-xl border border-black/12 dark:border-white/15 bg-white dark:bg-[#0d172a] text-[#091520] dark:text-[#f1f5f9] shadow-xl z-30 py-1 text-xs">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowAttachMenu(false);
+                                pdfInputRef.current?.click();
+                              }}
+                              className="w-full flex items-center gap-2 px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                            >
+                              <FileText className="w-3.5 h-3.5 text-[#0284c7] dark:text-[#38bdf8]" />
+                              Upload PDF / Document
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowAttachMenu(false);
+                                ocrInputRef.current?.click();
+                              }}
+                              className="w-full flex items-center gap-2 px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+                            >
+                              <ImageIcon className="w-3.5 h-3.5 text-[#0f9a6e] dark:text-[#34d399]" />
+                              Upload Screenshot (OCR)
+                            </button>
+                          </div>
+                        </>
                       )}
 
                       <button
