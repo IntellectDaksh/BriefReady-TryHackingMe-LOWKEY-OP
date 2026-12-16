@@ -426,7 +426,7 @@ export default function HomePage() {
       </div>
 
       {/* Centered Hero */}
-      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-20 pb-10 sm:pt-0 sm:pb-0 sm:-mt-20 lg:-mt-32">
+      <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-20 pb-10 sm:pt-8 sm:pb-8">
         <div className="relative max-w-4xl">
           {/* Decorative Hand-Drawn Doodles + Interactive Sticker Tags */}
           <div className="pointer-events-none absolute inset-0">
