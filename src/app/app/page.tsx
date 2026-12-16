@@ -385,9 +385,16 @@ export default function HomePage() {
         const ownerToken =
           (typeof window !== "undefined" && localStorage.getItem("briefready_anon_token")) ||
           "anon-local";
+        const sb = getSupabaseBrowserClient();
+        const sessionRes = sb ? await sb.auth.getSession() : null;
+        const accessToken = sessionRes?.data?.session?.access_token;
+        const authHeaders: Record<string, string> = {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        };
         void fetch("/api/rooms", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: authHeaders,
           body: JSON.stringify({
             slug: roomSlug ?? undefined,
             ownerId: userId,
@@ -433,18 +440,27 @@ export default function HomePage() {
     const anonToken =
       (typeof window !== "undefined" && localStorage.getItem("briefready_anon_token")) || "anon-local";
     const profileKey = userId ? `user:${userId}` : `anon:${anonToken}`;
-    void fetch("/api/studio", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        profileKey,
-        ownerId: userId,
-        defaultHourlyRate: next.defaultHourlyRate,
-        customLexicon: next.customLexicon,
-        customExclusions: next.customExclusions,
-        actualEntry,
-      }),
-    }).catch(() => {});
+    const sb = getSupabaseBrowserClient();
+    const saveStudio = async () => {
+      const sessionRes = sb ? await sb.auth.getSession() : null;
+      const accessToken = sessionRes?.data?.session?.access_token;
+      void fetch("/api/studio", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({
+          profileKey,
+          ownerId: userId,
+          defaultHourlyRate: next.defaultHourlyRate,
+          customLexicon: next.customLexicon,
+          customExclusions: next.customExclusions,
+          actualEntry,
+        }),
+      }).catch(() => {});
+    };
+    void saveStudio();
   };
 
   const handleLockSow = async () => {
