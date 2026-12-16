@@ -34,7 +34,6 @@ import {
 } from "lucide-react";
 import { AuthModal } from "@/components/AuthModal";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
-import { LogoMark } from "@/components/LogoMark";
 import { PrintableSow } from "@/components/PrintableSow";
 import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection";
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
@@ -563,7 +562,6 @@ export default function HomePage() {
                 <PanelLeft className="w-4 h-4" />
               </button>
               <Link href="/" className="flex items-center gap-2 shrink-0">
-                <LogoMark size={24} />
                 <span className="font-display font-semibold text-base tracking-tight text-[#091520] dark:text-[#f1f5f9]">
                   Lockin
                 </span>

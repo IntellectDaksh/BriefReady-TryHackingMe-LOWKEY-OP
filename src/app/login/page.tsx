@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Check, Copy, Moon, NotebookPen, Sun } from "lucide-react";
 import { AuthFormCard } from "@/components/AuthFormCard";
-import { LogoMark } from "@/components/LogoMark";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -82,7 +81,6 @@ export default function LoginPage() {
       <div className="w-full max-w-[430px] space-y-4">
         {/* Brand above card (AdSnitch style) */}
         <Link href="/" className="inline-flex items-center gap-2 px-1">
-          <LogoMark size={24} />
           <span className="font-display font-bold text-base text-[#091520] dark:text-[#f1f5f9]">
             Lockin
           </span>

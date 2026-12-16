@@ -4,7 +4,6 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Check, Copy, ExternalLink, Send, ShieldCheck } from "lucide-react";
-import { LogoMark } from "@/components/LogoMark";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { decodeIntakePayload, type IntakePayload } from "@/lib/briefready/intakeCodec";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
@@ -178,7 +177,6 @@ function ClientIntakeContent() {
       <header className="sticky top-0 z-20 border-b border-[rgba(28,55,73,0.1)] bg-[#f7f9ff]/80 backdrop-blur-md">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <LogoMark size={22} />
             <span className="font-display font-bold text-sm text-[#091520]">
               BriefReady Client Intake
             </span>
