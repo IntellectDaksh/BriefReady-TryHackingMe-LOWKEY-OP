@@ -327,7 +327,10 @@ export default function HomePage() {
       <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-20 pb-10 sm:pt-0 sm:pb-0 sm:-mt-20 lg:-mt-32">
         <div className="relative max-w-4xl">
           {/* Decorative Hand-Drawn Doodles + Interactive Sticker Tags */}
-          <div ref={stickerGroupRef} className="transition-transform duration-150 ease-out will-change-transform">
+          <div
+            ref={stickerGroupRef}
+            className="pointer-events-none absolute inset-0 transition-transform duration-150 ease-out will-change-transform"
+          >
             <svg
               aria-hidden="true"
               className="hidden md:block animate-stroke-draw absolute -top-20 -right-28 w-24 h-24 text-amber-400/90 rotate-12 pointer-events-none"
@@ -392,13 +395,13 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[0].text)}
-              className="hidden sm:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 hover:rotate-0 hover:scale-105 transition-transform absolute -top-9 -left-4 lg:-left-8 z-10 cursor-pointer"
+              className="pointer-events-auto hidden sm:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 hover:rotate-0 hover:scale-105 transition-transform absolute -top-9 -left-4 lg:-left-8 z-10 cursor-pointer"
             >
               <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
               WhatsApp &amp; Emails
             </button>
 
-            <div className="hidden sm:block group absolute -top-4 -right-2 lg:-right-4 z-10">
+            <div className="pointer-events-auto hidden sm:block group absolute -top-4 -right-2 lg:-right-4 z-10">
               <button
                 type="button"
                 onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[1].text)}
@@ -417,7 +420,7 @@ export default function HomePage() {
               type="button"
               onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[3].text)}
               style={{ animationDelay: '1.6s' }}
-              className="hidden sm:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 hover:rotate-0 hover:scale-105 transition-transform absolute -bottom-3 -right-2 z-10 cursor-pointer"
+              className="pointer-events-auto hidden sm:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 hover:rotate-0 hover:scale-105 transition-transform absolute -bottom-3 -right-2 z-10 cursor-pointer"
             >
               <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
               Locked SOW PDF
@@ -427,7 +430,7 @@ export default function HomePage() {
               type="button"
               onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[2].text)}
               style={{ animationDelay: '2.2s' }}
-              className="hidden md:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 hover:rotate-0 hover:scale-105 transition-transform absolute top-11 -left-7 z-10 cursor-pointer"
+              className="pointer-events-auto hidden md:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 hover:rotate-0 hover:scale-105 transition-transform absolute top-11 -left-7 z-10 cursor-pointer"
             >
               <span className="h-2 w-2 rounded-full bg-amber-500" />
               Voice Notes
@@ -437,7 +440,7 @@ export default function HomePage() {
               type="button"
               onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[0].text)}
               style={{ animationDelay: '1.1s' }}
-              className="hidden md:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 hover:rotate-0 hover:scale-105 transition-transform absolute -bottom-2 left-16 z-10 cursor-pointer"
+              className="pointer-events-auto hidden md:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 hover:rotate-0 hover:scale-105 transition-transform absolute -bottom-2 left-16 z-10 cursor-pointer"
             >
               <span className="h-2 w-2 rounded-full bg-emerald-500" />
               Quote Builder
