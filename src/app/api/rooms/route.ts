@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseServerClient, getVerifiedUserId } from "@/lib/supabase/server";
 import { makeRoomSlug } from "@/lib/briefready/roomCrypto";
 
 const CreateRoomSchema = z.object({
   slug: z.string().min(4).max(32).optional(),
   ownerId: z.string().uuid().nullable().optional(),
-  ownerToken: z.string().min(4).max(128),
+  ownerToken: z.string().min(8).max(128),
   title: z.string().min(1).max(120).default("Untitled Brief"),
-  discipline: z.string().default("web"),
-  rawRequest: z.string().min(1),
+  discipline: z.string().max(32).default("web"),
+  rawRequest: z.string().min(1).max(50000),
   audit: z.any(),
   hourlyRate: z.number().min(1).max(10000).default(75),
   status: z.enum(["draft", "intake_sent", "client_replied", "locked"]).default("draft"),
@@ -20,9 +20,9 @@ export async function GET(req: Request) {
   if (!sb) return NextResponse.json({ rooms: [], source: "local" });
 
   const { searchParams } = new URL(req.url);
-  const ownerId = searchParams.get("ownerId");
+  const verifiedUserId = await getVerifiedUserId(req);
   const ownerToken = searchParams.get("ownerToken");
-  if (!ownerId && !ownerToken) {
+  if (!verifiedUserId && (!ownerToken || ownerToken.length < 8)) {
     return NextResponse.json({ rooms: [], source: "supabase" });
   }
 
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       .order("updated_at", { ascending: false })
       .limit(20);
 
-    if (ownerId) query = query.eq("owner_id", ownerId);
+    if (verifiedUserId) query = query.eq("owner_id", verifiedUserId);
     else if (ownerToken) query = query.eq("owner_token", ownerToken);
 
     const { data, error } = await query;
@@ -55,12 +55,28 @@ export async function POST(req: Request) {
       return NextResponse.json({ slug, source: "local" });
     }
 
+    const verifiedUserId = await getVerifiedUserId(req);
+    if (parsed.slug) {
+      const { data: existing } = await sb
+        .from("briefready_project_rooms")
+        .select("owner_id, owner_token")
+        .eq("slug", slug)
+        .maybeSingle();
+      if (existing) {
+        const ownsByToken = existing.owner_token === parsed.ownerToken;
+        const ownsByUser = Boolean(verifiedUserId && existing.owner_id === verifiedUserId);
+        if (!ownsByToken && !ownsByUser) {
+          return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        }
+      }
+    }
+
     const { data, error } = await sb
       .from("briefready_project_rooms")
       .upsert(
         {
           slug,
-          owner_id: parsed.ownerId ?? null,
+          owner_id: verifiedUserId ?? null,
           owner_token: parsed.ownerToken,
           title: parsed.title,
           discipline: parsed.discipline,

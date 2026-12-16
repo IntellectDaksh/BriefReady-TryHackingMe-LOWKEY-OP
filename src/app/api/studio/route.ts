@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { getSupabaseServerClient, getVerifiedUserId } from "@/lib/supabase/server";
 
 const SaveProfileSchema = z.object({
   profileKey: z.string().min(3).max(128),
@@ -68,11 +68,12 @@ export async function POST(req: Request) {
     const parsed = SaveProfileSchema.parse(body);
     const sb = getSupabaseServerClient();
     if (!sb) return NextResponse.json({ source: "local" });
+    const verifiedUserId = await getVerifiedUserId(req);
 
     const { error: profErr } = await sb.from("briefready_studio_profiles").upsert(
       {
         profile_key: parsed.profileKey,
-        owner_id: parsed.ownerId ?? null,
+        owner_id: verifiedUserId ?? null,
         default_hourly_rate: parsed.defaultHourlyRate,
         custom_lexicon: parsed.customLexicon,
         custom_exclusions: parsed.customExclusions,

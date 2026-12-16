@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { cleanVoiceOrHinglish } from "@/lib/briefready/transcriptCleaner";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const ImproveSchema = z.object({
   rawText: z.string().trim().min(3, "Enter at least a few words to improve.").max(12000),
@@ -61,6 +62,9 @@ function deterministicPolish(raw: string): string {
 
 export async function POST(req: Request) {
   try {
+    if (!checkRateLimit(`improve:${getClientIp(req)}`, 35, 60_000)) {
+      return NextResponse.json({ error: "Rate limit exceeded. Please wait a moment." }, { status: 429 });
+    }
     const body = await req.json();
     const { rawText } = ImproveSchema.parse(body);
 

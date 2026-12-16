@@ -179,7 +179,10 @@ export default function HomePage() {
       if (savedStudio) setStudioProfile(JSON.parse(savedStudio) as StudioProfile);
       let anonToken = localStorage.getItem("briefready_anon_token");
       if (!anonToken) {
-        anonToken = `anon-${Math.random().toString(36).slice(2, 10)}`;
+        anonToken =
+          typeof crypto !== "undefined" && crypto.randomUUID
+            ? `anon-${crypto.randomUUID()}`
+            : `anon-${Math.random().toString(36).slice(2, 14)}`;
         localStorage.setItem("briefready_anon_token", anonToken);
       }
       const sb = getSupabaseBrowserClient();

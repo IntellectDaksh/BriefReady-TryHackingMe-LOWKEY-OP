@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { runHybridAudit } from "@/lib/briefready/geminiExtractor";
+import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
 const AuditRequestSchema = z.object({
   rawText: z.string().trim().min(3, "Please paste a project request (at least 3 characters).").max(20000),
@@ -9,6 +10,9 @@ const AuditRequestSchema = z.object({
 
 export async function POST(req: Request) {
   try {
+    if (!checkRateLimit(`audit:${getClientIp(req)}`, 35, 60_000)) {
+      return NextResponse.json({ error: "Rate limit exceeded. Please wait a moment." }, { status: 429 });
+    }
     const body = await req.json();
     const { rawText, discipline } = AuditRequestSchema.parse(body);
     const result = await runHybridAudit(rawText, discipline);
