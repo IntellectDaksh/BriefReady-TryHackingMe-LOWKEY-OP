@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   ArrowUp,
@@ -95,6 +96,8 @@ type ClientSession = SidebarSession;
 const THEME_KEY = "lockin_theme";
 
 export default function HomePage() {
+  const router = useRouter();
+  const [authAllowed, setAuthAllowed] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [composerExpanded, setComposerExpanded] = useState(true);
   const [workspaceTab, setWorkspaceTab] = useState<"overview" | "checklist" | "questions" | "quote">("overview");
@@ -185,14 +188,24 @@ export default function HomePage() {
             : `anon-${Math.random().toString(36).slice(2, 14)}`;
         localStorage.setItem("briefready_anon_token", anonToken);
       }
+      const isJudgeDemo = sessionStorage.getItem("lockin_judge_demo") === "1";
       const sb = getSupabaseBrowserClient();
       if (sb) {
         void sb.auth.getUser().then(({ data }) => {
           if (data.user) {
             setUserEmail(data.user.email ?? null);
             setUserId(data.user.id);
+            setAuthAllowed(true);
+          } else if (isJudgeDemo) {
+            setAuthAllowed(true);
+          } else {
+            router.replace("/login");
           }
         });
+      } else if (isJudgeDemo) {
+        setAuthAllowed(true);
+      } else {
+        router.replace("/login");
       }
     } catch {
       // Ignore storage errors
@@ -517,6 +530,14 @@ export default function HomePage() {
       setError(err instanceof Error ? err.message : "Could not extract text from file.");
     }
   };
+
+  if (!authAllowed) {
+    return (
+      <div className="relative min-h-screen overflow-hidden">
+        <SkyBackdrop isDark={isDark} />
+      </div>
+    );
+  }
 
   return (
     <>

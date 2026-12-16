@@ -103,7 +103,12 @@ export default function LoginPage() {
             userEmail={userEmail}
             onAuthChange={(email) => setUserEmail(email)}
             onSuccess={() => router.push("/app")}
-            onEnterDemo={() => router.push("/app")}
+            onEnterDemo={() => {
+              try {
+                sessionStorage.setItem("lockin_judge_demo", "1");
+              } catch {}
+              router.push("/app");
+            }}
           />
         </section>
 

@@ -257,12 +257,16 @@ export default function HomePage() {
 
   const goToApp = useCallback(
     (query = '') => {
+      if (!userInitial) {
+        router.push('/login');
+        return;
+      }
       setEnteringApp(true);
       setTimeout(() => {
         router.push(`/app${query}`);
       }, 220);
     },
-    [router]
+    [router, userInitial]
   );
 
   const handleGetStarted = () => {
@@ -356,7 +360,16 @@ export default function HomePage() {
           <nav className="pointer-events-auto flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-sm text-[12px] sm:text-[13px] font-medium">
             <button
               type="button"
-              onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[1].text)}
+              onClick={() => {
+                try {
+                  localStorage.setItem('lockin_prefill_brief', DISCIPLINE_SAMPLES[1].text);
+                } catch {}
+                if (!userInitial) {
+                  router.push('/login');
+                } else {
+                  goToApp();
+                }
+              }}
               className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer"
             >
               Try Sample
