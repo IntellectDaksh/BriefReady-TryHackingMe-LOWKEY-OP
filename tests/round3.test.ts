@@ -57,4 +57,31 @@ const contractMd = exportContractPacketMarkdown(sampleAudit, 80, [], {
 assert.ok(contractMd.includes(h1));
 assert.ok(contractMd.includes("Client Signature:"));
 
+// 5. Gen-Z / Slang / Subjective Tone Case Studies (Hardened Constraints DB)
+const genZBrief = runDeterministicAudit(
+  "Hi i need a viral hook for trendy reel which is a bit pookified and has a sense of humor and comic timing , all message and viral meme references shouldnt be dated and should be brainrot"
+);
+const unclearText = genZBrief.items
+  .filter((i) => i.status === "unclear")
+  .map((i) => `${i.title} ${i.exactQuote ?? ""}`.toLowerCase())
+  .join(" | ");
+for (const expected of [
+  "viral",
+  "trendy",
+  "pookified",
+  "sense of humor",
+  "comic timing",
+  "meme references",
+  "shouldnt be dated",
+  "brainrot",
+]) {
+  assert.ok(unclearText.includes(expected), `Expected vague phrase to be flagged: ${expected}`);
+}
+
+const aestheticBrief = runDeterministicAudit(
+  "Make it super aesthetic, cutesy, unhinged, and scroll-stopping for gen-z without being cringe"
+);
+const aestheticUnclear = aestheticBrief.items.filter((i) => i.status === "unclear");
+assert.ok(aestheticUnclear.length >= 4, "Expected at least 4 vague slang/tone flags");
+
 console.log("All Round 3 unit tests passed!");
