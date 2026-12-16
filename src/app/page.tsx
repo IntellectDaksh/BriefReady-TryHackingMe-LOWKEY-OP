@@ -1,17 +1,78 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Mic, Moon, Sun, X } from 'lucide-react';
 import { SkyBackdrop } from '@/components/SkyBackdrop';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
+const ROTATING_PLACEHOLDERS = [
+  'Paste a brief: "Make a modern site fast with a contact form"',
+  'Paste a brief: "Need a bold minimalist logo + packaging ASAP"',
+  'Paste a brief: "Edit a 60s viral launch reel in 9:16"',
+  'Paste a brief: "Bro ek clean landing page chahiye jaldi"',
+];
+
+const DISCIPLINE_SAMPLES: { label: string; text: string }[] = [
+  {
+    label: 'Web',
+    text: 'Need a modern website quickly for our cafe with a menu page and contact form. Should look clean on mobile.',
+  },
+  {
+    label: 'Branding',
+    text: 'Hey! Looking for a bold minimalist logo and packaging design for our cold-brew coffee brand. Need it ASAP.',
+  },
+  {
+    label: 'Video',
+    text: 'Edit a 60s viral launch reel for Instagram and YouTube Shorts with captions and upbeat music.',
+  },
+  {
+    label: 'Copy',
+    text: 'Write punchy landing page copy and 3 launch emails for our new productivity app before next week.',
+  },
+];
+
+const VAGUE_TERMS = /\b(asap|quickly|fast|modern|clean|bold|minimalist|pop|viral|nice|good|soon|maybe|etc|stuff|things|jaldi)\b/gi;
+
+function syncFavicon(dark: boolean) {
+  try {
+    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    const bg = dark ? '%23ffffff' : '%23091520';
+    const fg = dark ? '%23091520' : '%23ffffff';
+    link.href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='${bg}'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='${fg}' font-family='sans-serif' font-weight='bold' font-size='18'>L</text></svg>`;
+  } catch {
+    // ignore favicon errors
+  }
+}
+
 export default function HomePage() {
   const router = useRouter();
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const stickerGroupRef = useRef<HTMLDivElement>(null);
+
+  const [userInitial, setUserInitial] = useState<string | null>(null);
   const [heroBrief, setHeroBrief] = useState('');
   const [enteringApp, setEnteringApp] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
+  const [pasteFlash, setPasteFlash] = useState(false);
+  const [inputFocused, setInputFocused] = useState(false);
+  const [sampleHint, setSampleHint] = useState(false);
+  const [isDraggingFile, setIsDraggingFile] = useState(false);
+  const [hasResumeSession, setHasResumeSession] = useState(false);
+  const [warmedApi, setWarmedApi] = useState(false);
+
+  const vagueCount = useMemo(() => {
+    if (!heroBrief.trim()) return 0;
+    const matches = heroBrief.match(VAGUE_TERMS);
+    return matches ? new Set(matches.map((m) => m.toLowerCase())).size : 0;
+  }, [heroBrief]);
 
   useEffect(() => {
     try {
@@ -20,31 +81,90 @@ export default function HomePage() {
         document.documentElement.classList.contains('dark');
       setIsDark(dark);
       document.documentElement.classList.toggle('dark', dark);
+      syncFavicon(dark);
+
+      if (
+        localStorage.getItem('lockin_prefill_brief') ||
+        localStorage.getItem('briefready_sessions_v1')
+      ) {
+        setHasResumeSession(true);
+      }
     } catch {
       // ignore storage errors
     }
+
     router.prefetch('/app');
     router.prefetch('/login');
+
     const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setIsLoggedIn(Boolean(data.session));
-    });
+    if (supabase) {
+      supabase.auth.getSession().then(({ data }) => {
+        const email = data.session?.user?.email;
+        if (email) setUserInitial(email.charAt(0).toUpperCase());
+      });
+    }
+
+    const timer = setInterval(() => {
+      setPlaceholderIdx((i) => (i + 1) % ROTATING_PLACEHOLDERS.length);
+    }, 3200);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [router]);
 
-  const goToApp = () => {
+  // Subtle cursor micro-parallax on sticker cluster
+  useEffect(() => {
+    const fine = window.matchMedia('(pointer: fine)').matches;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!fine || reduced) return;
+    let raf = 0;
+    const onMove = (e: MouseEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (!stickerGroupRef.current) return;
+        const dx = ((e.clientX / window.innerWidth) - 0.5) * -8;
+        const dy = ((e.clientY / window.innerHeight) - 0.5) * -6;
+        stickerGroupRef.current.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+      });
+    };
+    window.addEventListener('mousemove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const goToApp = (query = '') => {
     setEnteringApp(true);
     setTimeout(() => {
-      window.location.href = '/app';
-    }, 500);
+      window.location.href = `/app${query}`;
+    }, 480);
   };
 
   const handleGetStarted = () => {
-    if (isLoggedIn) {
+    if (userInitial) {
       goToApp();
     } else {
       router.push('/login');
     }
+  };
+
+  const prefillAndFlash = (text: string) => {
+    setHeroBrief(text);
+    setSampleHint(true);
+    setTimeout(() => setSampleHint(false), 2200);
+    inputRef.current?.focus();
   };
 
   const handleTryBrief = (e: React.FormEvent) => {
@@ -60,10 +180,55 @@ export default function HomePage() {
     goToApp();
   };
 
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setIsDraggingFile(false);
+    const file = e.dataTransfer.files?.[0];
+    if (!file) return;
+    if (file.type.startsWith('text/') || /\.(txt|md)$/i.test(file.name)) {
+      const content = await file.text();
+      try {
+        localStorage.setItem('lockin_prefill_brief', content.slice(0, 8000));
+      } catch {
+        // ignore
+      }
+      goToApp();
+    } else {
+      try {
+        localStorage.setItem('lockin_prefill_brief', `[Uploaded file: ${file.name}]`);
+      } catch {
+        // ignore
+      }
+      goToApp();
+    }
+  };
+
+  const warmAuditEndpoint = () => {
+    if (warmedApi) return;
+    setWarmedApi(true);
+    fetch('/api/audit', { method: 'OPTIONS' }).catch(() => undefined);
+  };
+
   return (
-    <div className="relative min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden flex flex-col text-[#091520] dark:text-white">
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setIsDraggingFile(true);
+      }}
+      onDragLeave={() => setIsDraggingFile(false)}
+      onDrop={handleDrop}
+      className="relative min-h-screen lg:h-screen overflow-x-hidden lg:overflow-hidden flex flex-col text-[#091520] dark:text-white"
+    >
       <SkyBackdrop isDark={isDark} />
 
+      {/* Drag-and-drop overlay */}
+      {isDraggingFile && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/75 dark:bg-[#0b1120]/85 backdrop-blur-md border-4 border-dashed border-[#091520]/40 dark:border-white/40 m-4 rounded-3xl pointer-events-none">
+          <div className="text-lg font-semibold">Drop client brief or screenshot to audit</div>
+        </div>
+      )}
+
+      {/* Smooth Transition Overlay */}
       {enteringApp && (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white/80 dark:bg-[#0b1120]/88 backdrop-blur-md transition-opacity duration-200">
           <div className="flex items-center gap-3">
@@ -78,24 +243,20 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Centered Floating Pill Navigation (div avoids globals.css html.dark header bar) */}
+      {/* Centered Floating Pill Navigation */}
       <div className="fixed top-3 sm:top-4 inset-x-0 z-40 pointer-events-none">
         <div className="mx-auto max-w-[1400px] px-3 sm:px-6 flex items-center justify-center">
           <nav className="pointer-events-auto flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-sm text-[12px] sm:text-[13px] font-medium">
             <button
               type="button"
-              onClick={() =>
-                setHeroBrief(
-                  'Hey! Looking for a bold minimalist logo and packaging design for our cold-brew coffee brand. Needs to pop on shelves, maybe a few social media templates too. Need it ASAP.'
-                )
-              }
-              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
+              onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[1].text)}
+              className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer"
             >
               Try Sample
             </button>
             <Link
               href="/login"
-              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors"
+              className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all"
             >
               Sign in
             </Link>
@@ -107,6 +268,7 @@ export default function HomePage() {
                   setIsDark(next);
                   document.documentElement.classList.toggle('dark', next);
                   localStorage.setItem('theme', next ? 'dark' : 'light');
+                  syncFavicon(next);
                 };
                 const doc = document as Document & {
                   startViewTransition?: (cb: () => void) => { ready: Promise<void> };
@@ -135,138 +297,291 @@ export default function HomePage() {
                   );
                 });
               }}
-              className="px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer"
             >
-              Theme
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span>Theme</span>
             </button>
             <button
               type="button"
               onClick={handleGetStarted}
-              className="ml-1 px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+              className="ml-0.5 sm:ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold hover:scale-[1.03] active:scale-[0.98] transition-transform cursor-pointer"
             >
-              {isLoggedIn ? 'Open App' : 'Let’s get started'}
+              {userInitial && (
+                <span className="h-4 w-4 rounded-full bg-white/20 dark:bg-black/15 text-[10px] font-bold flex items-center justify-center">
+                  {userInitial}
+                </span>
+              )}
+              <span>{userInitial ? 'Open App' : 'Let’s get started'}</span>
             </button>
           </nav>
         </div>
       </div>
 
-      {/* Centered Hero with Creatie-inspired Decorative Doodles & Sticker Tags */}
+      {/* Centered Hero */}
       <main className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 pt-20 pb-10 sm:pt-0 sm:pb-0 sm:-mt-20 lg:-mt-32">
         <div className="relative max-w-4xl">
-          {/* Larger, Irregular Decorative Hand-Drawn Doodles */}
-          <svg
-            aria-hidden="true"
-            className="hidden md:block absolute -top-20 -right-28 w-24 h-24 text-amber-400/90 rotate-12 pointer-events-none"
-            viewBox="0 0 64 64"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          >
-            <path d="M10 46 C18 20, 32 20, 26 38 C20 52, 38 48, 44 26 C48 10, 58 16, 54 36" />
-          </svg>
+          {/* Decorative Hand-Drawn Doodles + Interactive Sticker Tags */}
+          <div ref={stickerGroupRef} className="transition-transform duration-150 ease-out will-change-transform">
+            <svg
+              aria-hidden="true"
+              className="hidden md:block animate-stroke-draw absolute -top-20 -right-28 w-24 h-24 text-amber-400/90 rotate-12 pointer-events-none"
+              viewBox="0 0 64 64"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            >
+              <path d="M10 46 C18 20, 32 20, 26 38 C20 52, 38 48, 44 26 C48 10, 58 16, 54 36" />
+            </svg>
 
-          <svg
-            aria-hidden="true"
-            className="hidden md:block absolute -bottom-14 -left-28 w-24 h-16 text-lime-400/90 -rotate-12 pointer-events-none"
-            viewBox="0 0 64 48"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          >
-            <path d="M6 24 C16 6, 48 6, 58 24 C48 42, 16 42, 6 24 Z" />
-          </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden md:block animate-stroke-draw absolute -bottom-14 -left-28 w-24 h-16 text-lime-400/90 -rotate-12 pointer-events-none"
+              viewBox="0 0 64 48"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            >
+              <path d="M6 24 C16 6, 48 6, 58 24 C48 42, 16 42, 6 24 Z" />
+            </svg>
 
-          <svg
-            aria-hidden="true"
-            className="hidden md:block absolute top-1/2 -right-32 w-20 h-12 text-pink-400/85 rotate-6 pointer-events-none"
-            viewBox="0 0 56 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          >
-            <path d="M4 22 L16 6 L28 26 L40 8 L52 22" />
-          </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden md:block animate-stroke-draw absolute top-1/2 -right-32 w-20 h-12 text-pink-400/85 rotate-6 pointer-events-none"
+              viewBox="0 0 56 32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3.2"
+              strokeLinecap="round"
+            >
+              <path d="M4 22 L16 6 L28 26 L40 8 L52 22" />
+            </svg>
 
-          <svg
-            aria-hidden="true"
-            className="hidden md:block absolute -top-12 -left-24 w-16 h-16 text-sky-400/85 -rotate-12 pointer-events-none"
-            viewBox="0 0 48 48"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          >
-            <path d="M24 4 L28 18 L42 20 L30 28 L34 42 L24 33 L14 42 L18 28 L6 20 L20 18 Z" />
-          </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden md:block animate-stroke-draw absolute -top-12 -left-24 w-16 h-16 text-sky-400/85 -rotate-12 pointer-events-none"
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            >
+              <path d="M24 4 L28 18 L42 20 L30 28 L34 42 L24 33 L14 42 L18 28 L6 20 L20 18 Z" />
+            </svg>
 
-          <svg
-            aria-hidden="true"
-            className="hidden md:block absolute -bottom-12 right-16 w-20 h-10 text-violet-400/85 rotate-3 pointer-events-none"
-            viewBox="0 0 80 32"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-          >
-            <path d="M4 18 Q16 4 28 18 T52 18 T76 18" />
-          </svg>
+            <svg
+              aria-hidden="true"
+              className="hidden md:block animate-stroke-draw absolute -bottom-12 right-16 w-20 h-10 text-violet-400/85 rotate-3 pointer-events-none"
+              viewBox="0 0 80 32"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+            >
+              <path d="M4 18 Q16 4 28 18 T52 18 T76 18" />
+            </svg>
 
-          {/* Larger, Irregular Tilted Sticker Tags overlapping headline corners */}
-          <span className="hidden sm:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 absolute -top-9 -left-4 lg:-left-8 z-10">
-            <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
-            WhatsApp &amp; Emails
-          </span>
-          <span className="hidden sm:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 absolute -top-4 -right-2 lg:-right-4 z-10">
-            <span className="h-2.5 w-2.5 rounded-full bg-pink-500" />
-            Missing Details
-          </span>
-          <span className="hidden sm:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 absolute -bottom-3 -right-2 z-10">
-            <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
-            Locked SOW PDF
-          </span>
-          <span className="hidden md:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 absolute top-11 -left-7 z-10">
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
-            Voice Notes
-          </span>
-          <span className="hidden md:inline-flex transform-gpu items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 absolute -bottom-2 left-16 z-10">
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
-            Quote Builder
-          </span>
+            {/* Clickable Floating Sticker Tags */}
+            <button
+              type="button"
+              onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[0].text)}
+              className="hidden sm:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-2xl rounded-tl-sm bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-sky-200 dark:border-sky-800 -rotate-6 hover:rotate-0 hover:scale-105 transition-transform absolute -top-9 -left-4 lg:-left-8 z-10 cursor-pointer"
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-sky-500" />
+              WhatsApp &amp; Emails
+            </button>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-[4.8rem] font-bold tracking-tight leading-[1.05] text-[#091520] dark:text-white">
-            Turn vague briefs{' '}
-            <span className="text-[#091520]/55 dark:text-white/60 block sm:inline">
+            <div className="hidden sm:block group absolute -top-4 -right-2 lg:-right-4 z-10">
+              <button
+                type="button"
+                onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[1].text)}
+                style={{ animationDelay: '0.9s' }}
+                className="inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-pink-200 dark:border-pink-800 rotate-6 hover:rotate-0 hover:scale-105 transition-transform cursor-pointer"
+              >
+                <span className="h-2.5 w-2.5 rounded-full bg-pink-500" />
+                Missing Details
+              </button>
+              <div className="pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap px-2.5 py-1 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[11px] font-medium shadow-md">
+                &ldquo;ASAP&rdquo; &rarr; No deadline set
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[3].text)}
+              style={{ animationDelay: '1.6s' }}
+              className="hidden sm:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-xl rounded-br-sm bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[12px] lg:text-[13px] font-semibold shadow-lg border border-violet-200 dark:border-violet-800 rotate-3 hover:rotate-0 hover:scale-105 transition-transform absolute -bottom-3 -right-2 z-10 cursor-pointer"
+            >
+              <span className="h-2.5 w-2.5 rounded-full bg-violet-500" />
+              Locked SOW PDF
+            </button>
+
+            <button
+              type="button"
+              onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[2].text)}
+              style={{ animationDelay: '2.2s' }}
+              className="hidden md:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 rounded-xl rounded-bl-sm bg-amber-100/95 dark:bg-amber-950/90 text-[#091520] dark:text-amber-100 text-[12px] font-semibold shadow-md border border-amber-200 dark:border-amber-800 -rotate-3 hover:rotate-0 hover:scale-105 transition-transform absolute top-11 -left-7 z-10 cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-amber-500" />
+              Voice Notes
+            </button>
+
+            <button
+              type="button"
+              onClick={() => prefillAndFlash(DISCIPLINE_SAMPLES[0].text)}
+              style={{ animationDelay: '1.1s' }}
+              className="hidden md:inline-flex transform-gpu animate-sticker-float items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100/95 dark:bg-emerald-950/90 text-[#091520] dark:text-emerald-100 text-[12px] font-semibold shadow-md border border-emerald-200 dark:border-emerald-800 rotate-2 hover:rotate-0 hover:scale-105 transition-transform absolute -bottom-2 left-16 z-10 cursor-pointer"
+            >
+              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              Quote Builder
+            </button>
+          </div>
+
+          <h1 className="animate-hero-up text-4xl sm:text-6xl lg:text-[4.8rem] font-bold tracking-tight leading-[1.05] text-[#091520] dark:text-white">
+            Turn{' '}
+            <span className="relative inline-block">
+              vague
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 120 12"
+                className="absolute left-0 -bottom-1 w-full h-2.5 text-rose-500/80"
+                fill="none"
+              >
+                <path
+                  d="M2 7 Q12 2 22 7 T42 7 T62 7 T82 7 T102 7 T118 7"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>{' '}
+            briefs{' '}
+            <span className="text-[#091520]/55 hover:text-[#091520]/85 dark:text-white/60 dark:hover:text-white/90 transition-colors duration-300 block sm:inline">
               into locked scope.
             </span>
           </h1>
         </div>
 
-        <p className="mt-3 text-[15px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium">
+        <p
+          style={{ animationDelay: '90ms' }}
+          className="animate-hero-up mt-3 text-[15px] sm:text-[17px] text-[#091520]/80 dark:text-white/80 max-w-xl leading-relaxed font-medium"
+        >
           Paste any messy client message. See what they confirmed, spot what&apos;s missing, and send clear follow-up questions in seconds.
         </p>
 
-        {/* Interactive Try-Now Pill (responsive: stacks cleanly on tiny phones, pill on sm+) */}
+        {/* Interactive Try-Now Pill */}
         <form
           onSubmit={handleTryBrief}
-          className="mt-7 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl sm:rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-md border border-black/15 dark:border-white/20 shadow-xl"
+          style={{ animationDelay: '180ms' }}
+          className={`animate-hero-up mt-7 w-full max-w-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2 rounded-2xl sm:rounded-full bg-white/95 dark:bg-[#0f172a]/90 backdrop-blur-md border shadow-xl transition-all duration-200 ${
+            pasteFlash
+              ? 'border-emerald-500 ring-4 ring-emerald-500/25'
+              : inputFocused
+              ? 'border-black/30 dark:border-white/40 ring-2 ring-black/15 dark:ring-white/25'
+              : 'border-black/15 dark:border-white/20'
+          }`}
         >
-          <input
-            type="text"
-            value={heroBrief}
-            onChange={(e) => setHeroBrief(e.target.value)}
-            placeholder='Paste a brief: e.g. "Need a modern website ASAP with a form"'
-            className="flex-1 bg-transparent px-4 sm:px-5 py-2.5 sm:py-3 text-[14px] sm:text-[15px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="shrink-0 px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[14px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            Check Brief
-          </button>
+          <div className="flex-1 flex items-center gap-1 min-w-0">
+            <input
+              ref={inputRef}
+              type="text"
+              value={heroBrief}
+              onChange={(e) => setHeroBrief(e.target.value)}
+              onFocus={() => setInputFocused(true)}
+              onBlur={() => setInputFocused(false)}
+              onPaste={() => {
+                setPasteFlash(true);
+                setTimeout(() => setPasteFlash(false), 600);
+              }}
+              placeholder={ROTATING_PLACEHOLDERS[placeholderIdx]}
+              className="flex-1 min-w-0 bg-transparent px-3 sm:px-4 py-2.5 sm:py-3 text-[14px] sm:text-[15px] text-[#091520] dark:text-white placeholder:text-[#091520]/45 dark:placeholder:text-white/45 focus:outline-none"
+            />
+            {heroBrief.length > 0 && (
+              <button
+                type="button"
+                aria-label="Clear brief"
+                onClick={() => setHeroBrief('')}
+                className="p-1.5 rounded-full text-[#091520]/45 dark:text-white/45 hover:text-[#091520] dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label="Dictate brief with Voice Mic"
+              onClick={() => goToApp('?mic=1')}
+              className="p-2 rounded-full text-[#091520]/60 dark:text-white/60 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+              title="Open Workbench with Voice Mic"
+            >
+              <Mic className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {vagueCount > 0 ? (
+              <span className="px-2.5 py-1 rounded-full bg-amber-100 dark:bg-amber-950/90 text-amber-800 dark:text-amber-200 text-[11px] font-semibold whitespace-nowrap">
+                {vagueCount} vague {vagueCount === 1 ? 'word' : 'words'}
+              </span>
+            ) : (
+              <span className="hidden md:inline-block px-2 py-1 rounded-md bg-black/5 dark:bg-white/10 text-[11px] font-mono text-[#091520]/55 dark:text-white/55">
+                &#8984;K
+              </span>
+            )}
+            <button
+              type="submit"
+              onMouseEnter={warmAuditEndpoint}
+              className="w-full sm:w-auto px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-[14px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              Check Brief
+            </button>
+          </div>
         </form>
+
+        {/* Discipline Chips + Micro-Feedback + Resume Link */}
+        <div
+          style={{ animationDelay: '250ms' }}
+          className="animate-hero-up mt-3.5 flex flex-wrap items-center justify-center gap-2 text-[12px]"
+        >
+          {DISCIPLINE_SAMPLES.map((sample) => (
+            <button
+              key={sample.label}
+              type="button"
+              onClick={() => prefillAndFlash(sample.text)}
+              className="px-3 py-1 rounded-full bg-white/75 dark:bg-[#0f172a]/75 hover:bg-white dark:hover:bg-[#0f172a] border border-black/10 dark:border-white/15 font-medium text-[#091520]/80 dark:text-white/80 transition-colors cursor-pointer"
+            >
+              {sample.label}
+            </button>
+          ))}
+          {sampleHint && (
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-medium">
+              Sample loaded — hit Check Brief
+            </span>
+          )}
+          {hasResumeSession && !sampleHint && (
+            <button
+              type="button"
+              onClick={() => goToApp()}
+              className="px-3 py-1 rounded-full underline underline-offset-2 text-[#091520]/70 dark:text-white/70 hover:text-[#091520] dark:hover:text-white font-medium cursor-pointer"
+            >
+              Resume last brief
+            </button>
+          )}
+        </div>
+
+        {/* Mobile-first compact sticker row (< sm) */}
+        <div className="mt-4 flex sm:hidden flex-wrap items-center justify-center gap-2">
+          <span className="px-3 py-1 rounded-full bg-sky-100/95 dark:bg-sky-950/90 text-[#091520] dark:text-sky-100 text-[11px] font-semibold">
+            WhatsApp &amp; Emails
+          </span>
+          <span className="px-3 py-1 rounded-full bg-pink-100/95 dark:bg-pink-950/90 text-[#091520] dark:text-pink-100 text-[11px] font-semibold">
+            Missing Details
+          </span>
+          <span className="px-3 py-1 rounded-full bg-violet-100/95 dark:bg-violet-950/90 text-[#091520] dark:text-violet-100 text-[11px] font-semibold">
+            Locked SOW PDF
+          </span>
+        </div>
       </main>
     </div>
   );

@@ -350,3 +350,28 @@ html.dark .divide-\[rgba\(28\,55\,73\,0\.08\)\] > :not(:last-child) {
     display: block !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes heroFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes stickerFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes strokeDraw {
+    from { stroke-dashoffset: 160; }
+    to { stroke-dashoffset: 0; }
+  }
+  .animate-hero-up {
+    animation: heroFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .animate-sticker-float {
+    animation: stickerFloat 4.8s ease-in-out infinite;
+  }
+  .animate-stroke-draw {
+    stroke-dasharray: 160;
+    animation: strokeDraw 0.7s ease-out both;
+  }
+}
