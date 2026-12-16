@@ -76,9 +76,14 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
+      const saved =
+        localStorage.getItem('lockin_theme') ??
+        localStorage.getItem('briefready_theme') ??
+        localStorage.getItem('briefready_theme_v1') ??
+        localStorage.getItem('theme');
       const dark =
-        localStorage.getItem('theme') === 'dark' ||
-        document.documentElement.classList.contains('dark');
+        saved === 'dark' ||
+        (!saved && document.documentElement.classList.contains('dark'));
       setIsDark(dark);
       document.documentElement.classList.toggle('dark', dark);
       syncFavicon(dark);
@@ -267,7 +272,7 @@ export default function HomePage() {
                   const next = !isDark;
                   setIsDark(next);
                   document.documentElement.classList.toggle('dark', next);
-                  localStorage.setItem('theme', next ? 'dark' : 'light');
+                  localStorage.setItem('lockin_theme', next ? 'dark' : 'light');
                   syncFavicon(next);
                 };
                 const doc = document as Document & {

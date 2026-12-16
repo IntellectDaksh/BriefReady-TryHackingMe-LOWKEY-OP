@@ -9,7 +9,7 @@ import { LogoMark } from "@/components/LogoMark";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
-const THEME_KEY = "briefready_theme_v1";
+const THEME_KEY = "lockin_theme";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -19,7 +19,10 @@ export default function LoginPage() {
 
   useEffect(() => {
     try {
-      const dark = localStorage.getItem(THEME_KEY) === "dark";
+      const dark =
+        (localStorage.getItem(THEME_KEY) ??
+          localStorage.getItem("briefready_theme_v1") ??
+          localStorage.getItem("theme")) === "dark";
       setIsDark(dark);
       document.documentElement.classList.toggle("dark", dark);
     } catch {}

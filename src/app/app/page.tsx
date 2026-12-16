@@ -92,7 +92,7 @@ const SAMPLE_PRESETS = [
 
 type ClientSession = SidebarSession;
 
-const THEME_KEY = "briefready_theme";
+const THEME_KEY = "lockin_theme";
 
 export default function HomePage() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -163,7 +163,10 @@ export default function HomePage() {
       if (window.innerWidth < 768) setSidebarOpen(false);
       localStorage.removeItem("briefready_last_audit_v1");
       localStorage.removeItem("briefready_last_audit_v2");
-      const savedTheme = localStorage.getItem(THEME_KEY);
+      const savedTheme =
+        localStorage.getItem(THEME_KEY) ??
+        localStorage.getItem("briefready_theme") ??
+        localStorage.getItem("theme");
       if (savedTheme === "dark") {
         setIsDark(true);
         document.documentElement.classList.add("dark");
