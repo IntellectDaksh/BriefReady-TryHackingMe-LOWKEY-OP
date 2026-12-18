@@ -285,50 +285,76 @@ export default function AboutPage() {
         />
       </div>
 
-      {/* Wide Frosted Glass Navigation Bar */}
-      <div className="fixed top-4 left-0 right-0 z-40 px-4 sm:px-8 flex justify-center pointer-events-none">
-        <nav
-          className={`pointer-events-auto w-full max-w-6xl rounded-full px-4 sm:px-6 h-13 flex items-center justify-between gap-4 text-[13px] font-medium ${GLASS_STRONG}`}
-        >
-          <Link href="/" className="font-bold text-[15px] tracking-tight">
-            Lockinn
-          </Link>
-
-          <div className="hidden md:flex items-center gap-1">
-            <Link href="/" className="px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+      {/* Centered Floating Pill Navigation (Matches Home exactly) */}
+      <div className="fixed top-3 sm:top-4 inset-x-0 z-40 pointer-events-none">
+        <div className="mx-auto max-w-[1400px] px-3 sm:px-6 flex items-center justify-center">
+          <nav className="pointer-events-auto flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-sm text-[12px] sm:text-[13px] font-medium">
+            <Link
+              href="/"
+              className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all"
+            >
               Home
             </Link>
-            <span className="px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-white/15 font-semibold shadow-sm">
+            <span className="px-3.5 sm:px-4 py-1.5 rounded-full bg-black/8 dark:bg-white/15 text-[#091520] dark:text-white font-semibold">
               About
             </span>
-            <a href="#architecture" className="px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
-              Architecture
-            </a>
-            <a href="#dataset" className="px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
-              Dataset
-            </a>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle theme"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            >
-              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            </button>
-            <Link href="/login" className="hidden sm:inline-block px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
-              Sign in
-            </Link>
             <Link
               href="/login"
-              className="px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-xs font-semibold hover:opacity-90 transition-opacity"
+              className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all"
             >
-              Get Started
+              Sign in
             </Link>
-          </div>
-        </nav>
+            <button
+              type="button"
+              onClick={(e) => {
+                const apply = () => {
+                  const next = !isDark;
+                  setIsDark(next);
+                  document.documentElement.classList.toggle('dark', next);
+                  try {
+                    localStorage.setItem('lockin_theme', next ? 'dark' : 'light');
+                  } catch {}
+                };
+                const doc = document as Document & {
+                  startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+                };
+                if (!doc.startViewTransition) {
+                  apply();
+                  return;
+                }
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = rect.left + rect.width / 2;
+                const y = rect.top + rect.height / 2;
+                const endRadius = Math.hypot(
+                  Math.max(x, window.innerWidth - x),
+                  Math.max(y, window.innerHeight - y)
+                );
+                const transition = doc.startViewTransition(apply);
+                transition.ready.then(() => {
+                  document.documentElement.animate(
+                    {
+                      clipPath: [
+                        `circle(0px at ${x}px ${y}px)`,
+                        `circle(${endRadius}px at ${x}px ${y}px)`,
+                      ],
+                    },
+                    { duration: 650, easing: 'ease-in-out', pseudoElement: '::view-transition-new(root)' }
+                  );
+                });
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              <span>Theme</span>
+            </button>
+            <Link
+              href="/login"
+              className="ml-0.5 sm:ml-1 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold hover:scale-[1.03] active:scale-[0.98] transition-transform"
+            >
+              <span>Let’s get started</span>
+            </Link>
+          </nav>
+        </div>
       </div>
 
       {/* Main Content Floating Directly Over SkyBackdrop */}
