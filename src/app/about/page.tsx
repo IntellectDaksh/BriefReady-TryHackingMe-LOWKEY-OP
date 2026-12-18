@@ -28,11 +28,9 @@ import {
 } from 'lucide-react';
 import { SkyBackdrop } from '@/components/SkyBackdrop';
 
-const GLASS =
-  'bg-white/38 dark:bg-[#0c1629]/42 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(9,21,32,0.08),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]';
+const GLASS = 'workbench-surface';
 
-const GLASS_STRONG =
-  'bg-white/48 dark:bg-[#0c1629]/55 backdrop-blur-2xl border border-white/70 dark:border-white/20 shadow-[0_12px_40px_rgba(9,21,32,0.1),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_14px_42px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.16)]';
+const GLASS_STRONG = 'workbench-surface';
 
 function Reveal({
   children,
