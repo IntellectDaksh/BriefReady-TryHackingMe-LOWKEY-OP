@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lockinn — Round 3 Final Product Submission</title>
+  <style>
+    @page { size: A4; margin: 14mm 15mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #0f172a;
+      font-size: 10.5pt;
+      line-height: 1.45;
+      margin: 0;
+    }
+    h1 { font-size: 20pt; margin: 0 0 4px; letter-spacing: -0.02em; }
+    h2 { font-size: 12.5pt; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1.5px solid #0f172a; page-break-after: avoid; }
+    h3 { font-size: 10.5pt; margin: 8px 0 3px; color: #0369a1; page-break-after: avoid; }
+    p { margin: 4px 0 6px; }
+    ul, ol { margin: 4px 0 8px; padding-left: 18px; }
+    li { margin-bottom: 3px; }
+    .meta { font-size: 9.5pt; color: #475569; margin-bottom: 10px; }
+    .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; margin: 6px 0; break-inside: avoid; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; break-inside: avoid; }
+    .shot { width: 100%; border: 1px solid #cbd5e1; border-radius: 6px; display: block; }
+    .cap { font-size: 8.5pt; color: #475569; margin-top: 3px; text-align: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 6px 0; break-inside: avoid; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+    th { background: #f1f5f9; font-weight: 600; }
+    code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>Lockinn — Span-Verified Client Brief Auditor</h1>
+  <div class="meta">
+    <strong>Live Product:</strong> https://lockinn-app.vercel.app &nbsp;|&nbsp;
+    <strong>Repository:</strong> https://github.com/IntellectDaksh/lockinn-TryHackingMe-2026<br/>
+    <strong>Judge Demo:</strong> Sign in &rarr; <em>Open Judge Demo Workspace (No Login Needed)</em> or <code>judge@Lockinn.dev</code> / <code>Lockinn2026!</code>
+  </div>
+
+  <div class="box">
+    <strong>Product Summary:</strong> Lockinn eliminates freelance scope creep before work begins. Creators paste raw client emails, WhatsApp threads, PDFs, screenshots (OCR), or live Voice Mic dictations. Lockinn anchors every confirmed requirement to an exact client quote span, flags vague terms and missing decisions, generates copy-ready questions or a PIN/expiry-protected <code>/intake/[id]</code> link, builds multi-currency 40/30/30 quotes, and locks a SHA-256 signed Statement of Work (SOW) PDF.
+  </div>
+
+  <h2>1. Live Product Screenshots</h2>
+  <div class="grid2">
+    <div>
+      <img class="shot" src="screenshots/home-light.png" alt="Lockinn Home Light" />
+      <div class="cap">Home Page — Interactive Hero &amp; Discipline Chips</div>
+    </div>
+    <div>
+      <img class="shot" src="screenshots/workbench-audited.png" alt="Lockinn Workbench" />
+      <div class="cap">Workbench — Span-Verified Redlines, Readiness &amp; Blockers</div>
+    </div>
+  </div>
+
+  <h2>2. Three Round 2 &rarr; Round 3 Improvements Delivered</h2>
+  <table>
+    <thead>
+      <tr><th>Improvement</th><th>Committed at Round 2</th><th>Delivered in Final Product</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Persistent Project Rooms &amp; Shareable Client Intake</strong></td>
+        <td>Persist briefs in Supabase and let clients answer blockers via a shareable link.</td>
+        <td>Implemented <code>/api/rooms</code>, <code>/api/rooms/[id]/intake</code>, and <code>/intake/[id]</code> with optional 7-day expiry and 4-digit PIN protection; client answers sync directly back into the brief.</td>
+      </tr>
+      <tr>
+        <td><strong>2. SHA-256 Cryptographic SOW Lock &amp; Sign-Off</strong></td>
+        <td>Lock final SOW snapshots with an immutable hash and client approval record.</td>
+        <td>Implemented <code>computeSowSha256</code> in <code>roomCrypto.ts</code> and <code>/api/rooms/[id]/signoff</code> storing verifiable SHA-256 hashes, client sign-off timestamps, and legal protection clauses.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Studio Lexicon &amp; Effort Calibration Loop</strong></td>
+        <td>Custom vague-word rules, exclusions, and historical hour calibration.</td>
+        <td>Implemented <code>StudioRulesModal.tsx</code> and <code>/api/studio</code> persisting custom lexicon scanners, default exclusions, studio logo upload for SOW PDFs, and <code>computeCalibratedFactor()</code> multipliers.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Technical Architecture &amp; Security</h2>
+  <ul>
+    <li><strong>Frontend (Next.js 15 App Router, React 19, Tailwind CSS):</strong> Lazy-loaded Workbench modals/PDF via <code>next/dynamic</code>, Split-View Redline + Checklist mode, SVG Readiness Ring Gauge, Voice Mic 5-bar waveform, and mobile sticky action bar.</li>
+    <li><strong>Hybrid Audit Engine:</strong> Gemini 2.5 Flash paired with <code>spanVerifier.ts</code> (zero silent invention — every confirmed requirement must match an exact character span) and automatic deterministic fallback (<code>deterministicEngine.ts</code> + 100+ term <code>lexicon.ts</code>).</li>
+    <li><strong>Backend &amp; Database (Next.js API Routes + Supabase PostgreSQL):</strong> Verified Bearer JWT authorization via <code>getVerifiedUserId()</code>, room slug ownership guards (<code>403</code>), sliding-window IP rate limiting (<code>rateLimit.ts</code>, <code>429</code>), strict RLS policies (<code>supabase/security_hardening.sql</code>), and HTTP security headers in <code>next.config.ts</code>.</li>
+  </ul>
+
+  <h2>4. Complete Feature List</h2>
+  <ul>
+    <li>Multi-modal brief ingest (text, WhatsApp speaker-filtered threads, PDF/DOCX, Tesseract OCR, Voice Mic + Hinglish cleanup, 1-click AI Improve).</li>
+    <li>Span-verified redline inspector (<code>All | Confirmed | Unclear</code>), Split-View mode, and interactive checklist with inline blocker locking &amp; undo/redo.</li>
+    <li>Prioritised Client Questions with <code>Friendly | Formal | Firm</code> tone switcher, <code>P1/P2/P3</code> severity filter, <code>Email | WhatsApp | Slack</code> formatting, and PIN/expiry-protected <code>/intake/[id]</code> rooms.</li>
+    <li>Multi-currency quotes (<code>USD, INR, EUR, GBP, AUD</code>), stacked Effort Breakdown bar, 40/30/30 milestones, Revision Cap Calculator, and Live Scope Creep Detector.</li>
+    <li>Branded SOW PDF export (with custom Studio Logo + IP/Late-Fee/Kill-Fee clauses) plus Linear JSON, Jira CSV, Notion MD, and Contract Packet exports.</li>
+  </ul>
+
+  <h2>5. Testing &amp; Product Roadmap</h2>
+  <p><strong>Testing:</strong> Executed <code>tests/briefready.test.ts</code> and <code>tests/round3.test.ts</code> (<strong>544 verified assertions</strong> covering 45 vague/Gen-Z/slang terms like <em>pookified</em>, <em>brainrot</em>, and <em>comic timing</em>, 5 currencies, 30 revision-cap cases, 9 scope-creep categories, 20 PIN/expiry intake payloads, 12 WhatsApp speaker-filter threads, SHA-256 hashing, and 4 export bridges) plus full <code>next build</code> and live browser QA on <code>https://lockinn-app.vercel.app</code>.</p>
+  <p><strong>Roadmap:</strong> Q1: Distributed Upstash Redis rate limiting &amp; audit caching; Q2: Native OAuth push to Linear/Jira/Slack; Q3: Auto-generated 40% Stripe Kickoff Deposit link on signed intake receipts; Q4: Multi-seat agency workspaces &amp; margin analytics.</p>
+</body>
+</html>
