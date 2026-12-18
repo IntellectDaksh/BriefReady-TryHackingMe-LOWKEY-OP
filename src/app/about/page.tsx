@@ -551,7 +551,7 @@ export default function AboutPage() {
           </section>
         </Reveal>
 
-        {/* 4. The Solution (3 Connected Frosted Workflow Cards) */}
+        {/* 4. The Solution (3 Rich Connected Frosted Workflow Cards) */}
         <Reveal>
           <section className="space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -561,83 +561,174 @@ export default function AboutPage() {
                   Deterministic scope verification, from messy brief to signed contract.
                 </p>
               </div>
-              <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
-                {['01 Intake & Audio', '02 3-Agent Council', '03 Clarify & Lock'].map((tag) => (
-                  <span key={tag} className={`px-3 py-1 rounded-full ${GLASS}`}>
+              <div className="inline-flex flex-wrap items-center gap-0.5 p-1 rounded-full workbench-surface text-[11px] font-medium">
+                {['01 Intake & Audio', '02 3-Agent Council', '03 Clarify & Lock'].map((tag, i) => (
+                  <span
+                    key={tag}
+                    className={`px-3 py-1 rounded-full ${
+                      i === 2
+                        ? 'bg-white/85 dark:bg-white/15 font-semibold shadow-sm text-[#091520] dark:text-white'
+                        : 'text-[#3d5163] dark:text-slate-300'
+                    }`}
+                  >
                     {tag}
                   </span>
                 ))}
               </div>
             </div>
 
-            <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            <div className="relative grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
               {/* Connector Arrows between Workflow Cards */}
               <div
                 aria-hidden="true"
-                className="hidden md:flex items-center justify-center absolute top-1/2 left-[32.2%] -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/75 dark:bg-[#0f172a]/85 border border-white/80 dark:border-white/20 shadow-sm pointer-events-none"
+                className="hidden md:flex items-center justify-center absolute top-1/2 left-[32.5%] -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/85 dark:bg-[#0f172a]/90 border border-white/80 dark:border-white/20 shadow-sm pointer-events-none"
               >
                 <ChevronRight className="w-3.5 h-3.5 text-[#091520]/70 dark:text-white/75" />
               </div>
               <div
                 aria-hidden="true"
-                className="hidden md:flex items-center justify-center absolute top-1/2 left-[66.5%] -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/75 dark:bg-[#0f172a]/85 border border-white/80 dark:border-white/20 shadow-sm pointer-events-none"
+                className="hidden md:flex items-center justify-center absolute top-1/2 left-[66.6%] -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/85 dark:bg-[#0f172a]/90 border border-white/80 dark:border-white/20 shadow-sm pointer-events-none"
               >
                 <ChevronRight className="w-3.5 h-3.5 text-[#091520]/70 dark:text-white/75" />
               </div>
 
-              {/* CAPTURE */}
-              <div className={`rounded-2xl p-6 space-y-3 ${GLASS}`}>
-                <Send className="w-5 h-5 text-[#091520] dark:text-white" />
-                <h3 className="text-sm font-bold tracking-wide uppercase">Capture</h3>
-                <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                  Intake from live Discord/Meet calls, Hindi/Hinglish voice notes, Slack, WhatsApp, PDFs, DOCX, and OCR screenshots.
-                </p>
-                <div className="flex flex-wrap gap-1.5 pt-1 text-[10.5px] font-mono">
-                  {['WhatsApp', 'Voice', 'Call', 'PDF', 'OCR'].map((c) => (
-                    <span
-                      key={c}
-                      className="px-2 py-0.5 rounded-md bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/15"
-                    >
-                      {c}
+              {/* 01 / CAPTURE */}
+              <div className={`rounded-2xl p-6 flex flex-col justify-between gap-4 ${GLASS}`}>
+                <div className="space-y-2.5">
+                  <Send className="w-5 h-5 text-[#091520] dark:text-white" />
+                  <h3 className="text-xs font-mono font-bold tracking-wider uppercase text-[#091520] dark:text-white">
+                    01 / Capture
+                  </h3>
+                  <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                    Intake from live Discord/Meet calls, Hindi/Hinglish voice notes, Slack, WhatsApp, PDFs, DOCX, and OCR screenshots.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {/* Mini Voice Call Waveform Card */}
+                  <div className="rounded-xl px-3 py-2 bg-white/65 dark:bg-white/8 border border-white/75 dark:border-white/15 flex items-center justify-between gap-2 text-[10.5px]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold shrink-0">
+                      <AudioLines className="w-3.5 h-3.5 text-[#0284c7] dark:text-sky-400" />
+                      Voice Call (03:42)
                     </span>
-                  ))}
+                    <span className="inline-flex items-center gap-0.5 h-3.5" aria-hidden="true">
+                      {[4, 10, 6, 13, 8, 12, 5, 9, 14, 7, 11, 5, 8, 4].map((h, idx) => (
+                        <span
+                          key={idx}
+                          className="w-[2px] rounded-full bg-[#091520]/30 dark:bg-white/35"
+                          style={{ height: `${h}px` }}
+                        />
+                      ))}
+                    </span>
+                  </div>
+
+                  {/* Mini WhatsApp Quote Card */}
+                  <div className="rounded-xl px-3 py-2 bg-white/65 dark:bg-white/8 border border-white/75 dark:border-white/15 space-y-0.5 text-[10.5px]">
+                    <div className="font-semibold text-emerald-700 dark:text-emerald-300">
+                      WhatsApp &middot; 10:14 AM
+                    </div>
+                    <div className="text-[#2c3f50] dark:text-slate-200 truncate">
+                      &ldquo;need a modern website quickly...&rdquo;
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1 pt-0.5 text-[10px] font-mono">
+                    {['WhatsApp', 'Discord/Meet', 'Voice Notes', 'PDF/DOCX', 'OCR'].map((c) => (
+                      <span
+                        key={c}
+                        className="px-2 py-0.5 rounded-md bg-white/60 dark:bg-white/10 border border-white/65 dark:border-white/15"
+                      >
+                        {c}
+                      </span>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* AUDIT & RESOLVE */}
-              <div className={`rounded-2xl p-6 space-y-3 ${GLASS_STRONG}`}>
-                <ShieldCheck className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
-                <h3 className="text-sm font-bold tracking-wide uppercase">Audit &amp; Resolve</h3>
-                <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                  Hybrid engine flags gaps, slang, and budget contradictions, then runs Extractor, Skeptic, and Judge in sequence.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowAuditPreview((v) => !v)}
-                  className="w-full text-left px-3 py-2 rounded-xl bg-white/60 dark:bg-white/10 border border-white/70 dark:border-white/15 text-[11px] font-semibold flex items-center justify-between cursor-pointer hover:bg-white/75 dark:hover:bg-white/15 transition-colors"
-                >
-                  <span>Sample council verdict</span>
-                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${showAuditPreview ? 'rotate-90' : ''}`} />
-                </button>
-                {showAuditPreview && (
-                  <div className="p-2.5 rounded-xl bg-white/60 dark:bg-black/25 text-[11px] space-y-1">
-                    <div><strong className="text-emerald-700 dark:text-emerald-300">Extractor:</strong> &ldquo;contact form&rdquo; verified.</div>
-                    <div><strong className="text-amber-700 dark:text-amber-300">Skeptic:</strong> &ldquo;modern&rdquo; &amp; &ldquo;ASAP&rdquo; unclear.</div>
-                    <div><strong className="text-sky-700 dark:text-sky-300">Judge:</strong> Hold quote until P1 answered.</div>
+              {/* 02 / AUDIT & RESOLVE */}
+              <div className={`rounded-2xl p-6 flex flex-col justify-between gap-4 ${GLASS_STRONG}`}>
+                <div className="space-y-2.5">
+                  <ShieldCheck className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
+                  <h3 className="text-xs font-mono font-bold tracking-wider uppercase text-[#091520] dark:text-white">
+                    02 / Audit &amp; Resolve
+                  </h3>
+                  <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                    Hybrid engine flags gaps, slang, and budget contradictions, then runs Extractor, Skeptic, and Judge in sequence.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-white/65 dark:bg-white/8 border border-white/75 dark:border-white/15 p-3 space-y-2.5">
+                  <div className="text-[11px] font-bold">3-Agent Evaluation</div>
+                  <div className="space-y-1.5 text-[11px]">
+                    <div className="flex items-center gap-2">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span><strong>Extractor:</strong> verified spans anchored</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <span><strong>Skeptic:</strong> vague &amp; KYC gaps flagged</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#0284c7] dark:text-sky-400 shrink-0" />
+                      <span><strong>Judge:</strong> Safe-to-Quote verdict</span>
+                    </div>
                   </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => setShowAuditPreview((v) => !v)}
+                    className="w-full pt-2 border-t border-black/8 dark:border-white/10 text-left text-[11px] font-semibold flex items-center justify-between cursor-pointer hover:text-[#0284c7] dark:hover:text-sky-400 transition-colors"
+                  >
+                    <span>Sample council verdict</span>
+                    <ChevronRight className={`w-3.5 h-3.5 transition-transform ${showAuditPreview ? 'rotate-90' : ''}`} />
+                  </button>
+                  {showAuditPreview && (
+                    <div className="pt-1.5 text-[10.5px] text-[#2c3f50] dark:text-slate-200 space-y-1 border-t border-black/8 dark:border-white/10">
+                      <div>&ldquo;contact form&rdquo; confirmed. &ldquo;modern&rdquo; and &ldquo;ASAP&rdquo; downgraded to Unclear.</div>
+                      <div className="font-semibold text-[#0284c7] dark:text-sky-400">Hold quote until 3 P1 blockers are answered.</div>
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* LOCK */}
-              <div className={`rounded-2xl p-6 space-y-3 ${GLASS}`}>
-                <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <h3 className="text-sm font-bold tracking-wide uppercase">Lock</h3>
-                <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                  Generate quote-verified SOW PDFs with studio branding, IP/late-fee/kill-fee clauses, 5 currencies, and SHA-256 hash.
-                </p>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/20 text-[10.5px] font-semibold">
-                  <Sparkles className="w-3 h-3" />
-                  Immutable SHA-256 sign-off
+              {/* 03 / LOCK */}
+              <div className={`rounded-2xl p-6 flex flex-col justify-between gap-4 ${GLASS}`}>
+                <div className="space-y-2.5">
+                  <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  <h3 className="text-xs font-mono font-bold tracking-wider uppercase text-[#091520] dark:text-white">
+                    03 / Lock
+                  </h3>
+                  <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                    Generate quote-verified SOW PDFs with studio branding, IP/late-fee/kill-fee clauses, 5 currencies, and SHA-256 hash.
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-white/65 dark:bg-white/8 border border-white/75 dark:border-white/15 p-3 flex items-start gap-3">
+                  <div className="w-12 h-15 rounded-lg bg-white dark:bg-[#0f172a] border border-black/10 dark:border-white/15 p-1.5 flex flex-col gap-1 shrink-0 shadow-sm">
+                    <div className="h-1 rounded bg-emerald-500/70 w-3/4" />
+                    <div className="h-1 rounded bg-black/15 dark:bg-white/20 w-full" />
+                    <div className="h-1 rounded bg-black/15 dark:bg-white/20 w-5/6" />
+                    <div className="h-1 rounded bg-black/15 dark:bg-white/20 w-2/3" />
+                    <div className="mt-auto flex justify-end">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                    </div>
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[11px] font-bold truncate">SOW_verified.pdf</span>
+                      <FileDown className="w-3.5 h-3.5 text-[#3d5163] dark:text-slate-300 shrink-0" />
+                    </div>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/20 text-[9.5px] font-semibold">
+                      <Sparkles className="w-2.5 h-2.5" />
+                      Immutable SHA-256 sign-off
+                    </span>
+                    <div className="flex flex-wrap gap-1 text-[9.5px]">
+                      <span className="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/10">IP Clauses Included</span>
+                      <span className="px-1.5 py-0.5 rounded bg-black/[0.05] dark:bg-white/10">5 Currencies</span>
+                    </div>
+                    <div className="font-mono text-[9.5px] text-[#5a6b7a] dark:text-slate-400">
+                      SHA-256: 8b2f9a... &middot; Signed
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
