@@ -82,33 +82,6 @@ flowchart LR
 
 ---
 
-## Local Setup (Clone & Run)
-
-```bash
-git clone https://github.com/IntellectDaksh/lockinn-TryHackingMe-2026.git
-cd lockinn-TryHackingMe-2026
-npm install
-```
-
-Create `.env.local`:
-```env
-GEMINI_API_KEY=your_gemini_api_key
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
-```
-
-Run tests, build, and start locally:
-```bash
-npx tsx tests/briefready.test.ts
-npx tsx tests/round3.test.ts
-npm run dev
-```
-
-*(Apply `supabase/security_hardening.sql` in the Supabase SQL Editor to enable strict RLS policies on your project tables.)*
-
----
-
 ## Product Roadmap
 1. **Q1 — Distributed Caching & Auth**: Move rate limiting and audit caching to Upstash Redis across edge/serverless nodes; add magic-link client verification on `/intake/[id]`.
 2. **Q2 — Native Integrations**: Direct OAuth push to Linear, Jira, Notion, and Slack webhooks when a room transitions to `locked`.
