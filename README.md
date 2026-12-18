@@ -40,39 +40,44 @@ Lockinn stops scope creep before work begins. Paste messy emails, WhatsApp threa
 ## Technical Architecture & Security
 
 ```mermaid
+%%{init: {'theme': 'base', 'themeVariables': {'background': 'transparent', 'primaryColor': '#0d172a', 'primaryTextColor': '#f1f5f9', 'primaryBorderColor': '#38bdf8', 'lineColor': '#64748b', 'edgeLabelBackground': '#0d1117', 'fontSize': '13px'}}}%%
 flowchart LR
-  subgraph IN["01 / Intake & Gateway"]
-    direction TB
-    IN_SRC["WhatsApp / Email / PDF / OCR\nHindi Voice / Live Call WebM"]
-    GW["Next.js 15 API Gateway\nJWT · Rate Limit (35/m) · 403 Guard"]
-    IN_SRC -->|/api/transcribe · /api/audit| GW
-  end
+  IN["Client Input\nWhatsApp · Email · PDF · OCR\nHindi Voice · Call WebM"]
+  TR["/api/transcribe\nGemini Audio"]
+  GW["Next.js 15 Gateway\nJWT · Rate Limit (35/m)\nOwner 403 Guard"]
 
-  subgraph CORE["02 / Hybrid Engine & Council"]
-    direction TB
-    GEM["Gemini 2.5 Flash\n(geminiExtractor.ts)"]
-    DET["Deterministic Rules + 146 Lexicon\n(deterministicEngine.ts · lexicon.ts)"]
-    AG["3-Agent Council\nExtractor → Skeptic → Judge"]
-    SPN["Exact Span Verifier\n(spanVerifier.ts · [start, end])"]
-    GEM -.->|Fallback| DET
-    GEM --> AG
-    DET --> AG
-    AG --> SPN
-  end
+  GEM["Gemini 2.5 Flash\ngeminiExtractor.ts"]
+  DET["Deterministic Engine\n146-Term Lexicon\ndeterministicEngine.ts"]
+  AG["3-Agent Council\nExtractor → Skeptic → Judge"]
+  SPN["Exact Span Verifier\nspanVerifier.ts\n[start, end]"]
 
-  subgraph SAFE["03 / Safety, DB & Exports"]
-    direction TB
-    CF["Conflict Hold Gate\nPIN + 7d Expiry · Human Review"]
-    DB[("Supabase Postgres + RLS\nSHA-256 Sign-Off Ledger")]
-    EXP["7 Exports & FX\nSOW PDF · Word · JSON · Linear/Jira/Notion"]
-    CF --> DB
-    CF --> EXP
-  end
+  CF["Conflict Hold Gate\nMulti-Turn Clash Check\nPIN + 7d Expiry"]
+  DB[("Supabase Postgres\nRLS Policies\nSHA-256 Sign-Off")]
+  EXP["7 Export Bridges\nSOW PDF · Word · JSON\nLinear · Jira · Notion"]
 
+  IN --> TR --> GW
+  IN -->|/api/audit| GW
   GW --> GEM
   GW --> DET
+  GEM -.->|Fallback| DET
+  GEM --> AG
+  DET --> AG
+  AG --> SPN
   SPN --> CF
-  CF -.->|/api/rooms/:id/intake| IN_SRC
+  CF -->|/api/rooms| DB
+  CF --> EXP
+  CF -.->|Client Intake| IN
+
+  classDef blue fill:#0c1e35,stroke:#38bdf8,stroke-width:1.5px,color:#e2e8f0;
+  classDef green fill:#0b261f,stroke:#34d399,stroke-width:1.5px,color:#e2e8f0;
+  classDef amber fill:#2a1f0b,stroke:#fbbf24,stroke-width:1.5px,color:#e2e8f0;
+  classDef rose fill:#2c1218,stroke:#fb7185,stroke-width:1.5px,color:#e2e8f0;
+
+  class IN,TR,GW blue;
+  class GEM,AG blue;
+  class DET amber;
+  class SPN,DB,EXP green;
+  class CF rose;
 ```
 
 ### API Endpoints (All 8 Production Routes)
