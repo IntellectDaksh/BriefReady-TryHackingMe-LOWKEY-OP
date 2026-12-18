@@ -27,9 +27,9 @@ Lockinn stops scope creep before work begins. Paste messy emails, WhatsApp threa
 |---|---|
 | ![Lockinn Home Light](docs/screenshots/home-light.png) | ![Lockinn Home Dark](docs/screenshots/home-dark.png) |
 
-| Audited Workbench (`/app`) | Interactive Overview (`/about`) |
-|---|---|
-| ![Lockinn Audited Workbench](docs/screenshots/workbench-audited.png) | ![Lockinn About Overview](docs/screenshots/about-hero.png) |
+| Audited Workbench (`/app`) |
+|---|
+| ![Lockinn Audited Workbench](docs/screenshots/workbench-audited.png) |
 
 | Live 6-Column System Architecture Mesh (`/about#architecture`) |
 |---|
@@ -40,97 +40,39 @@ Lockinn stops scope creep before work begins. Paste messy emails, WhatsApp threa
 ## Technical Architecture & Security
 
 ```mermaid
-flowchart TB
-  subgraph L1["01 / Ingress & Multi-Channel Intake Hub"]
-    IN_CHAT["WhatsApp / Email Threads\n(threadParser.ts)"]
-    IN_MIC["Voice Dictation\n(useVoiceDictation.ts)"]
-    IN_CALL["Live Call WebM Blobs\n(Record Call Tab Audio)"]
-    IN_FILE["PDF / DOCX / TXT Parser\n(fileExtractors.ts)"]
-    IN_HI["Hindi / Hinglish Cleaner\n(transcriptCleaner.ts)"]
-    IN_OCR["Tesseract OCR\n(Screenshot Brief Reader)"]
+flowchart LR
+  subgraph IN["01 / Intake & Gateway"]
+    direction TB
+    IN_SRC["WhatsApp / Email / PDF / OCR\nHindi Voice / Live Call WebM"]
+    GW["Next.js 15 API Gateway\nJWT · Rate Limit (35/m) · 403 Guard"]
+    IN_SRC -->|/api/transcribe · /api/audit| GW
   end
 
-  subgraph L2["02 / Next.js 15 Edge Router & API Gateway"]
-    GW_JWT["JWT Bearer Verifier\n(getVerifiedUserId)"]
-    GW_RL["Sliding-Window Rate Limiter\n(rateLimit.ts · 35 req/min)"]
-    GW_OWN["Owner Access Guard\n(403 Forbidden on Mismatch)"]
-    GW_HDR["HTTP Security Headers\n(next.config.ts · HSTS / XFO / CSP)"]
-    GW_RT["Route Dispatcher\n(8 App Router Endpoints)"]
+  subgraph CORE["02 / Hybrid Engine & Council"]
+    direction TB
+    GEM["Gemini 2.5 Flash\n(geminiExtractor.ts)"]
+    DET["Deterministic Rules + 146 Lexicon\n(deterministicEngine.ts · lexicon.ts)"]
+    AG["3-Agent Council\nExtractor → Skeptic → Judge"]
+    SPN["Exact Span Verifier\n(spanVerifier.ts · [start, end])"]
+    GEM -.->|Fallback| DET
+    GEM --> AG
+    DET --> AG
+    AG --> SPN
   end
 
-  subgraph L3["03 / Hybrid AI Reasoning Core"]
-    AI_GEM["Gemini 2.5 Flash Extractor\n(geminiExtractor.ts)"]
-    AI_DET["Deterministic Rule Engine\n(deterministicEngine.ts)"]
-    AI_LEX["146-Term Lexicon\n(lexicon.ts · Slang & Hinglish)"]
-    AI_SHD["Scope Shield Rules\n(scopeShield.ts)"]
-    AI_DEP["Dependency Graph\n(dependencyGraph.ts)"]
-    AI_EFF["Effort Estimator\n(effortEstimator.ts)"]
+  subgraph SAFE["03 / Safety, DB & Exports"]
+    direction TB
+    CF["Conflict Hold Gate\nPIN + 7d Expiry · Human Review"]
+    DB[("Supabase Postgres + RLS\nSHA-256 Sign-Off Ledger")]
+    EXP["7 Exports & FX\nSOW PDF · Word · JSON · Linear/Jira/Notion"]
+    CF --> DB
+    CF --> EXP
   end
 
-  subgraph L4["04 / 3-Agent Council & Span Verification Mesh"]
-    AG_EXT["Extractor Agent\n(councilEngine.ts · Verbatim Facts)"]
-    AG_SKP["Skeptic Agent\n(councilEngine.ts · Risks & KYC)"]
-    AG_JDG["Judge Agent\n(councilEngine.ts · Quote Verdict)"]
-    VER_SPN["Exact Span Matcher\n(spanVerifier.ts · [start, end])"]
-    VER_OPT["Option Suggestions\n(suggestedOptions.ts)"]
-    VER_DIF["Reply Version Diff\n(replyDiff.ts · v1 vs v2)"]
-  end
-
-  subgraph L5["05 / Conflict Hold & Safety Gate"]
-    CF_CLASH["Multi-Turn Clash Detector\n(e.g. $500 vs $300)"]
-    CF_EDIT["Superseded Edit Tracker\n(Mid-Thread Updates)"]
-    CF_PIN["PIN & 7-Day Expiry Lock\n(intakeCodec.ts)"]
-    CF_CHG["Change-Order Shield\n(changeOrder.ts)"]
-    CF_HUM["Human Approval Gate\n(Nothing Auto-Sent)"]
-  end
-
-  subgraph L6["06 / Persistence, Cryptography & Export Layer"]
-    DB_PG[("Supabase PostgreSQL\nProject Rooms & Studio Profiles")]
-    DB_RLS["Row Level Security (RLS)\n(supabase/security_hardening.sql)"]
-    CR_SHA["SHA-256 Sign-Off Ledger\n(roomCrypto.ts)"]
-    EX_PDF["Branded SOW PDF Compiler\n(exportSowPdf.ts · jsPDF)"]
-    EX_FX["Multi-Currency Converter\n(currency.ts · USD/INR/EUR/GBP/AUD)"]
-    EX_BR["Task Bridges & Exports\n(taskBridges.ts · Linear/Jira/Notion/Word/JSON)"]
-  end
-
-  %% Ingress -> API Gateway
-  IN_CALL -->|POST /api/transcribe| GW_JWT
-  IN_CHAT --> GW_JWT
-  IN_MIC --> IN_HI --> GW_JWT
-  IN_FILE --> GW_JWT
-  IN_OCR --> GW_JWT
-
-  %% Gateway Pipeline
-  GW_JWT --> GW_RL --> GW_OWN --> GW_HDR --> GW_RT
-
-  %% Gateway -> Hybrid Engine
-  GW_RT -->|POST /api/audit| AI_GEM
-  GW_RT -->|POST /api/audit| AI_DET
-  GW_RT -->|POST /api/improve| AI_GEM
-  AI_DET --> AI_LEX --> AI_SHD --> AI_DEP --> AI_EFF
-  AI_GEM -.->|Timeout / Quota Fallback| AI_DET
-
-  %% Hybrid Engine -> Council & Verification
-  AI_GEM --> AG_EXT
-  AI_EFF --> AG_EXT
-  AG_EXT --> AG_SKP --> AG_JDG --> VER_SPN
-  VER_SPN --> VER_OPT
-  VER_SPN --> VER_DIF
-
-  %% Verification -> Safety Gate
-  VER_SPN --> CF_CLASH --> CF_EDIT --> CF_PIN --> CF_CHG --> CF_HUM
-
-  %% Safety Gate -> Persistence & Exports
-  CF_HUM -->|GET/POST /api/rooms| DB_PG
-  CF_HUM -->|POST /api/rooms/:id/signoff| CR_SHA
-  CR_SHA --> DB_PG
-  DB_PG --- DB_RLS
-  CF_HUM --> EX_PDF
-  CF_HUM --> EX_FX
-  CF_HUM --> EX_BR
-
-  %% Feedback Return Loop
-  CF_PIN -.->|Client Replies via /api/rooms/:id/intake| IN_CHAT
+  GW --> GEM
+  GW --> DET
+  SPN --> CF
+  CF -.->|/api/rooms/:id/intake| IN_SRC
 ```
 
 ### API Endpoints (All 8 Production Routes)
