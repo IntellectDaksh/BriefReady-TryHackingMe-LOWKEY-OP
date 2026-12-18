@@ -136,3 +136,42 @@ export function filterClientOnlyThread(rawText: string): {
     removedCount,
   };
 }
+
+export interface ConflictFinding {
+  kind: "budget" | "timeline";
+  values: string[];
+  message: string;
+}
+
+export function detectMultiTurnConflicts(rawText: string): ConflictFinding[] {
+  const conflicts: ConflictFinding[] = [];
+  const moneyMatches = Array.from(
+    new Set(
+      (rawText.match(/(?:\$|₹|€|£)\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*\s*(?:usd|inr|eur|gbp)\b/gi) ?? [])
+        .map((m) => m.replace(/\s+/g, "").toLowerCase())
+    )
+  );
+  if (moneyMatches.length >= 2) {
+    conflicts.push({
+      kind: "budget",
+      values: moneyMatches,
+      message: `Conflicting budget figures detected (${moneyMatches.join(" vs ")}). Confirm one budget before sharing.`,
+    });
+  }
+
+  const deadlineMatches = Array.from(
+    new Set(
+      (rawText.match(/\b(?:by\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow|next\s+week|next\s+month|eod|end\s+of\s+week)|in\s+\d+\s+(?:days?|weeks?|months?))\b/gi) ?? [])
+        .map((m) => m.toLowerCase().trim())
+    )
+  );
+  if (deadlineMatches.length >= 2) {
+    conflicts.push({
+      kind: "timeline",
+      values: deadlineMatches,
+      message: `Conflicting timelines detected (${deadlineMatches.join(" vs ")}). Confirm one target date before sharing.`,
+    });
+  }
+
+  return conflicts;
+}

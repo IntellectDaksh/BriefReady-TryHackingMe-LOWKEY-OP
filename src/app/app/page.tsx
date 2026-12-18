@@ -151,13 +151,27 @@ export default function HomePage() {
       recorder.ondataavailable = (e) => {
         if (e.data.size > 0) chunks.push(e.data);
       };
-      recorder.onstop = () => {
+      recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(chunks, { type: "audio/webm" });
         const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
-        setRawText((prev) =>
-          `${prev ? prev + "\n\n" : ""}[Recorded call audio captured (${sizeMb} MB, WebM) — paste or dictate key call points to audit.]`
-        );
+        try {
+          const fd = new FormData();
+          fd.append("audio", blob, "call.webm");
+          const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+          const data = await res.json();
+          if (res.ok && data?.transcript) {
+            setRawText((prev) => `${prev ? prev + "\n\n" : ""}${data.transcript}`);
+          } else {
+            setRawText((prev) =>
+              `${prev ? prev + "\n\n" : ""}[Recorded call audio (${sizeMb} MB, WebM) — ${data?.error || "paste key call points to audit."}]`
+            );
+          }
+        } catch {
+          setRawText((prev) =>
+            `${prev ? prev + "\n\n" : ""}[Recorded call audio (${sizeMb} MB, WebM) — paste or dictate key call points to audit.]`
+          );
+        }
       };
       recorder.start();
       setRecordingCall(true);

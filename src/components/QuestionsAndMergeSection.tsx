@@ -7,9 +7,10 @@ import {
   formatChangeOrderText,
   generateChangeOrder,
 } from "@/lib/briefready/changeOrder";
-import { downloadSowPdf } from "@/lib/briefready/exportSowPdf";
+import { downloadBriefJson, downloadBriefWord, downloadSowPdf } from "@/lib/briefready/exportSowPdf";
 import { buildIntakeUrl } from "@/lib/briefready/intakeCodec";
 import { mergeClientReply } from "@/lib/briefready/replyDiff";
+import { detectMultiTurnConflicts } from "@/lib/briefready/threadParser";
 import type { AuditResult, ClientQuestion } from "@/lib/briefready/types";
 
 interface Props {
@@ -81,6 +82,8 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
       ? audit.questions
       : audit.questions.filter((q) => q.priority === severityFilter);
   const visibleQuestions = showAllQuestions ? filteredQuestions : filteredQuestions.slice(0, 5);
+  const conflicts = useMemo(() => detectMultiTurnConflicts(audit.rawText), [audit.rawText]);
+  const [overrideConflictHold, setOverrideConflictHold] = useState(false);
 
   const livePreview = useMemo(() => {
     if (!replyInput.trim()) return null;
@@ -232,11 +235,12 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
           />
           <button
             type="button"
+            disabled={conflicts.length > 0 && !overrideConflictHold}
             onClick={handleShareIntake}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/85 text-[#091520] border border-[rgba(28,55,73,0.16)] hover:bg-[#eef6fc] btn-ease cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white/85 text-[#091520] border border-[rgba(28,55,73,0.16)] hover:bg-[#eef6fc] disabled:opacity-45 disabled:cursor-not-allowed btn-ease cursor-pointer"
           >
             {copiedIntake ? <Check className="w-3.5 h-3.5 text-[#0f9a6e]" /> : <Link2 className="w-3.5 h-3.5" />}
-            {copiedIntake ? "Intake Link Copied" : "Share Client Intake Link"}
+            {copiedIntake ? "Intake Link Copied" : conflicts.length > 0 && !overrideConflictHold ? "Hold: Conflict" : "Share Client Intake Link"}
           </button>
           <div className="inline-flex rounded-lg p-0.5 bg-white/75 border border-[rgba(28,55,73,0.14)] text-[11px]">
             {(["friendly", "formal", "firm"] as const).map((t) => (
@@ -276,8 +280,51 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
               ? `Copied for ${copyChannel === "whatsapp" ? "WhatsApp" : copyChannel === "slack" ? "Slack" : "Email"}`
               : "Copy Questions"}
           </button>
+          <a
+            href={`https://mail.google.com/mail/?view=cm&su=${encodeURIComponent(`Quick clarifications before we finalize your ${audit.discipline} quote`)}&body=${encodeURIComponent(activeMessageText)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/85 text-[#091520] border border-[rgba(28,55,73,0.16)] hover:bg-[#eef6fc] transition-colors"
+          >
+            Gmail
+          </a>
+          <a
+            href={`mailto:?subject=${encodeURIComponent(`Quick clarifications before we finalize your ${audit.discipline} quote`)}&body=${encodeURIComponent(activeMessageText)}`}
+            className="inline-flex items-center px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/85 text-[#091520] border border-[rgba(28,55,73,0.16)] hover:bg-[#eef6fc] transition-colors"
+          >
+            Mail
+          </a>
+          <button
+            type="button"
+            onClick={() => downloadBriefJson(audit)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/85 text-[#091520] border border-[rgba(28,55,73,0.16)] hover:bg-[#eef6fc] cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5" /> JSON
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadBriefWord(audit)}
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/85 text-[#091520] border border-[rgba(28,55,73,0.16)] hover:bg-[#eef6fc] cursor-pointer"
+          >
+            <FileDown className="w-3.5 h-3.5" /> Word
+          </button>
         </div>
       </div>
+
+      {conflicts.length > 0 && (
+        <div className="mx-4 mt-3 rounded-lg bg-[#b7741a]/12 border border-[#b7741a]/30 px-3.5 py-2.5 text-xs text-[#9a5b0c] dark:text-[#fbcf7d] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <strong>Conflict Hold:</strong> {conflicts.map((c) => c.message).join(" ")}
+          </div>
+          <button
+            type="button"
+            onClick={() => setOverrideConflictHold((v) => !v)}
+            className="underline font-semibold cursor-pointer shrink-0"
+          >
+            {overrideConflictHold ? "Re-lock Share" : "Override & Unlock Share"}
+          </button>
+        </div>
+      )}
 
       {/* Severity Filter Bar */}
       <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2.5 text-[11px]">

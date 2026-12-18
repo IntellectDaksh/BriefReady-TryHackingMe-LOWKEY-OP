@@ -213,8 +213,57 @@ export function downloadSowPdf(audit: AuditResult): void {
     );
   }
 
-  doc.save("briefready_Scope_of_Work.pdf");
+  doc.save("lockinn_Scope_of_Work.pdf");
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("briefready:sow-exported"));
   }
+}
+
+export function downloadBriefJson(audit: AuditResult): void {
+  const payload = {
+    schema: "lockinn.brief.v1",
+    generatedAt: new Date().toISOString(),
+    discipline: audit.discipline,
+    projectGoal: audit.projectGoal,
+    summary: audit.summary,
+    items: audit.items,
+    questions: audit.questions,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "lockinn_validated_brief.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function downloadBriefWord(audit: AuditResult): void {
+  const esc = (s: string) =>
+    s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const confirmed = audit.items
+    .filter((i) => i.status === "confirmed")
+    .map((i) => `<li><strong>${esc(i.title)}</strong>: ${esc(i.detail)}${i.exactQuote ? ` <em>(&ldquo;${esc(i.exactQuote)}&rdquo;)</em>` : ""}</li>`)
+    .join("");
+  const open = audit.items
+    .filter((i) => i.status !== "confirmed")
+    .map((i) => `<li><strong>[${i.status.toUpperCase()}] ${esc(i.title)}</strong>: ${esc(i.detail)}</li>`)
+    .join("");
+  const qs = audit.questions
+    .map((q) => `<li><strong>${esc(q.topic)}</strong>: ${esc(q.question)}</li>`)
+    .join("");
+  const html = `<html><head><meta charset="utf-8"><title>Lockinn Scope Brief</title></head><body style="font-family:Segoe UI,sans-serif;line-height:1.5;">
+    <h1>Lockinn — Scope of Work &amp; Brief Audit</h1>
+    <p><strong>Goal:</strong> ${esc(audit.projectGoal)}</p>
+    <h2>Confirmed Scope</h2><ul>${confirmed || "<li>None confirmed yet.</li>"}</ul>
+    <h2>Open Risks &amp; Missing Details</h2><ul>${open || "<li>None.</li>"}</ul>
+    <h2>Client Follow-Up Questions</h2><ol>${qs || "<li>None.</li>"}</ol>
+  </body></html>`;
+  const blob = new Blob([html], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "lockinn_scope_brief.doc";
+  a.click();
+  URL.revokeObjectURL(url);
 }
