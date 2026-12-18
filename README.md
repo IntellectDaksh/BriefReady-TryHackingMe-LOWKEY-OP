@@ -40,44 +40,13 @@ Lockinn stops scope creep before work begins. Paste messy emails, WhatsApp threa
 ## Technical Architecture & Security
 
 ```mermaid
-%%{init: {'theme': 'base', 'themeVariables': {'background': 'transparent', 'primaryColor': '#0d172a', 'primaryTextColor': '#f1f5f9', 'primaryBorderColor': '#38bdf8', 'lineColor': '#64748b', 'edgeLabelBackground': '#0d1117', 'fontSize': '13px'}}}%%
 flowchart LR
-  IN["Client Input\nWhatsApp · Email · PDF · OCR\nHindi Voice · Call WebM"]
-  TR["/api/transcribe\nGemini Audio"]
-  GW["Next.js 15 Gateway\nJWT · Rate Limit (35/m)\nOwner 403 Guard"]
-
-  GEM["Gemini 2.5 Flash\ngeminiExtractor.ts"]
-  DET["Deterministic Engine\n146-Term Lexicon\ndeterministicEngine.ts"]
-  AG["3-Agent Council\nExtractor → Skeptic → Judge"]
-  SPN["Exact Span Verifier\nspanVerifier.ts\n[start, end]"]
-
-  CF["Conflict Hold Gate\nMulti-Turn Clash Check\nPIN + 7d Expiry"]
-  DB[("Supabase Postgres\nRLS Policies\nSHA-256 Sign-Off")]
-  EXP["7 Export Bridges\nSOW PDF · Word · JSON\nLinear · Jira · Notion"]
-
-  IN --> TR --> GW
-  IN -->|/api/audit| GW
-  GW --> GEM
-  GW --> DET
-  GEM -.->|Fallback| DET
-  GEM --> AG
-  DET --> AG
-  AG --> SPN
-  SPN --> CF
-  CF -->|/api/rooms| DB
-  CF --> EXP
-  CF -.->|Client Intake| IN
-
-  classDef blue fill:#0c1e35,stroke:#38bdf8,stroke-width:1.5px,color:#e2e8f0;
-  classDef green fill:#0b261f,stroke:#34d399,stroke-width:1.5px,color:#e2e8f0;
-  classDef amber fill:#2a1f0b,stroke:#fbbf24,stroke-width:1.5px,color:#e2e8f0;
-  classDef rose fill:#2c1218,stroke:#fb7185,stroke-width:1.5px,color:#e2e8f0;
-
-  class IN,TR,GW blue;
-  class GEM,AG blue;
-  class DET amber;
-  class SPN,DB,EXP green;
-  class CF rose;
+  U[Client / Freelancer Browser] -->|Next.js App Router| UI["/ Home, /login, /app, /intake/[id]"]
+  UI -->|Bearer JWT + Rate-Limited JSON| API["Next.js API Routes (/api/*)"]
+  API -->|Strict Span Verifier| ENG["Hybrid Audit Engine\n(Gemini 2.5 Flash + Deterministic Lexicon)"]
+  API -->|Service Role + Verified JWT| SB[(Supabase PostgreSQL + RLS)]
+  UI -->|Browser OAuth / Email Auth| SBA[Supabase Auth]
+  UI -->|Client-Side Export| EXP["SOW PDF (jsPDF), Linear JSON,\nJira CSV, Notion MD, Contract Packet"]
 ```
 
 ### API Endpoints (All 8 Production Routes)
