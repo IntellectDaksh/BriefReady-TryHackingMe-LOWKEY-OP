@@ -272,7 +272,7 @@ export function WorkspaceSidebar({
             className="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[12.5px] text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <Sliders className="w-3.5 h-3.5 text-[#5a6b7a] dark:text-[#94a3b8]" />
-            <span>Studio rules</span>
+            <span>Studio settings</span>
           </button>
           <button
             type="button"
