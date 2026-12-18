@@ -100,3 +100,39 @@ export function parseMessageThread(rawText: string): ParsedThread {
     effectiveText: cleanedTurns.filter(Boolean).join(". "),
   };
 }
+
+const WHATSAPP_TIMESTAMP_SPEAKER_RE =
+  /^(?:\[?\d{1,2}[:.]\d{2}(?:\s*[ap]m)?(?:,\s*|\s*-\s*)|\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?,?\s*\d{1,2}[:.]\d{2}(?:\s*[ap]m)?\s*-\s*)([A-Za-z][A-Za-z0-9 ._-]{1,28}?)\]:?\s+(.+)$/i;
+
+export function filterClientOnlyThread(rawText: string): {
+  detected: boolean;
+  filteredText: string;
+  removedCount: number;
+} {
+  const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const clientLines: string[] = [];
+  let removedCount = 0;
+  let matchedAny = false;
+
+  for (const line of lines) {
+    const m = WHATSAPP_TIMESTAMP_SPEAKER_RE.exec(line) || TURN_LINE_RE.exec(line);
+    if (m) {
+      matchedAny = true;
+      const speaker = m[1].trim().toLowerCase();
+      const body = m[2].trim();
+      if (speaker === "me" || speaker === "you" || speaker === "freelancer" || speaker === "studio") {
+        removedCount += 1;
+      } else {
+        clientLines.push(body);
+      }
+    } else {
+      clientLines.push(line);
+    }
+  }
+
+  return {
+    detected: matchedAny && removedCount > 0,
+    filteredText: matchedAny ? clientLines.join("\n") : rawText,
+    removedCount,
+  };
+}

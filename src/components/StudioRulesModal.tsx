@@ -246,6 +246,57 @@ export function StudioRulesModal({
             </div>
           )}
         </section>
+
+        {/* 4. Studio Logo for Branded SOW PDF */}
+        <section className="space-y-2 pt-3 border-t border-black/10 dark:border-white/10">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h3 className="text-xs font-semibold text-[#091520] dark:text-[#f1f5f9]">
+                Studio Logo (SOW Cover Branding)
+              </h3>
+              <p className="text-[11px] text-[#4a5d6e] dark:text-[#94a3b8]">
+                Optional PNG/JPG shown on exported SOW PDF headers.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              {profile.studioLogoDataUrl && (
+                <>
+                  <img
+                    src={profile.studioLogoDataUrl}
+                    alt="Studio logo"
+                    className="h-7 w-auto rounded border border-black/10 dark:border-white/15 bg-white p-0.5"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => onSaveProfile({ ...profile, studioLogoDataUrl: undefined })}
+                    className="text-[11px] text-[#c92a35] dark:text-[#fb7185] hover:underline cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                </>
+              )}
+              <label className="px-3 py-1.5 rounded-lg text-xs font-semibold border border-black/15 dark:border-white/15 bg-black/5 dark:bg-white/10 text-[#091520] dark:text-[#f1f5f9] hover:bg-black/10 cursor-pointer">
+                Upload Logo
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") {
+                        onSaveProfile({ ...profile, studioLogoDataUrl: reader.result });
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+        </section>
       </div>
     </div>
   );

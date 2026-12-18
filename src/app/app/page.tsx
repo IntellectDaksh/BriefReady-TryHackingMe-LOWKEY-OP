@@ -55,7 +55,7 @@ import {
   scanCustomLexicon,
   type StudioProfile,
 } from "@/lib/briefready/studioProfile";
-import { parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
+import { filterClientOnlyThread, parseMessageThread, type ParsedThread } from "@/lib/briefready/threadParser";
 import { cleanVoiceOrHinglish } from "@/lib/briefready/transcriptCleaner";
 import { useVoiceDictation } from "@/lib/briefready/useVoiceDictation";
 import { DISCIPLINE_LABELS, type AuditResult, type CreativeDiscipline } from "@/lib/briefready/types";
@@ -126,6 +126,8 @@ export default function HomePage() {
     },
   ]);
   const [activeSessionId, setActiveSessionId] = useState("sess-1");
+  const [splitView, setSplitView] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [undoStack, setUndoStack] = useState<AuditResult[]>([]);
   const [redoStack, setRedoStack] = useState<AuditResult[]>([]);
   const [cleanupNotes, setCleanupNotes] = useState<string[]>([]);
@@ -354,10 +356,15 @@ export default function HomePage() {
     setActiveItemId(null);
 
     const { cleaned, notes } = cleanVoiceOrHinglish(trimmed);
-    setCleanupNotes(notes);
-    const parsedThread = parseMessageThread(cleaned);
+    const speakerFiltered = filterClientOnlyThread(cleaned);
+    setCleanupNotes(
+      speakerFiltered.detected
+        ? [...notes, `Filtered ${speakerFiltered.removedCount} freelancer line(s)`]
+        : notes
+    );
+    const parsedThread = parseMessageThread(speakerFiltered.filteredText);
     setThreadInfo(parsedThread.isThread ? parsedThread : null);
-    const auditInput = parsedThread.isThread ? parsedThread.effectiveText : cleaned;
+    const auditInput = parsedThread.isThread ? parsedThread.effectiveText : speakerFiltered.filteredText;
 
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 12000);
@@ -631,12 +638,26 @@ export default function HomePage() {
                 );
                 return (
                   <span
-                    className={`hidden md:inline-flex items-center whitespace-nowrap font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                    className={`hidden md:inline-flex items-center gap-1.5 whitespace-nowrap font-mono text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
                       readinessPct >= 85
                         ? "text-[#0f9a6e] bg-[#0f9a6e]/10 border-[#0f9a6e]/25"
                         : "text-[#9a5b0c] bg-[#b7741a]/12 border-[#b7741a]/25"
                     }`}
                   >
+                    <svg viewBox="0 0 20 20" className="w-3.5 h-3.5 -rotate-90" aria-hidden="true">
+                      <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2.5" />
+                      <circle
+                        cx="10"
+                        cy="10"
+                        r="7"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeDasharray={44}
+                        strokeDashoffset={44 - (44 * readinessPct) / 100}
+                        className="transition-all duration-500"
+                      />
+                    </svg>
                     {readinessPct}% Ready
                   </span>
                 );
@@ -1003,6 +1024,17 @@ export default function HomePage() {
                       >
                         {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                       </button>
+                      {isListening && (
+                        <div className="flex items-center gap-0.5 h-5 px-1" aria-label="Listening audio">
+                          {[0, 1, 2, 3, 4].map((bar) => (
+                            <span
+                              key={bar}
+                              style={{ animationDelay: `${bar * 0.12}s` }}
+                              className="w-0.5 h-4 rounded-full bg-[#c92a35] animate-mic-wave"
+                            />
+                          ))}
+                        </div>
+                      )}
 
                       <button
                         type="button"
@@ -1081,7 +1113,21 @@ export default function HomePage() {
                 </span>
               )}
               <span>Tip: Press Ctrl+Enter to run audit</span>
+              <button
+                type="button"
+                onClick={() => setShowShortcuts((v) => !v)}
+                className="underline underline-offset-2 hover:text-[#091520] dark:hover:text-white cursor-pointer"
+              >
+                {showShortcuts ? "Hide shortcuts" : "Shortcuts"}
+              </button>
             </div>
+            {showShortcuts && (
+              <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[11px] text-[#4a5d6e] dark:text-[#94a3b8]">
+                <span><kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Ctrl+Enter</kbd> Run Audit</span>
+                <span><kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Double-click</kbd> Rename brief</span>
+                <span><kbd className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 font-mono">Drop File</kbd> PDF / Image OCR</span>
+              </div>
+            )}
 
             {threadInfo?.isThread && (
               <div className="mt-2.5 rounded-lg bg-[#eef6fc]/80 border border-[rgba(28,55,73,0.12)] px-3 py-2 text-xs flex flex-wrap items-center gap-2">
@@ -1134,7 +1180,20 @@ export default function HomePage() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-[#3d5163] dark:text-[#cbd5e1]">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#3d5163] dark:text-[#cbd5e1]">
+                  {workspaceTab === "overview" && (
+                    <button
+                      type="button"
+                      onClick={() => setSplitView((v) => !v)}
+                      className={`hidden lg:inline-flex items-center px-2.5 py-1 rounded-full font-semibold border cursor-pointer transition-colors ${
+                        splitView
+                          ? "bg-[#091520] text-white border-[#091520] dark:bg-white dark:text-[#091520]"
+                          : "bg-white/75 dark:bg-white/10 border-black/10 dark:border-white/15"
+                      }`}
+                    >
+                      {splitView ? "Single View" : "Split View"}
+                    </button>
+                  )}
                   <span className="px-2.5 py-1 rounded-full bg-[#0f9a6e]/12 text-[#0f9a6e] dark:text-[#34d399] font-medium">
                     {audit.summary.confirmedCount} Confirmed
                   </span>
@@ -1149,15 +1208,29 @@ export default function HomePage() {
 
               {workspaceTab === "overview" && (
                 <div className="flex flex-col gap-4">
-                  <RedlineSourcePane
-                    rawText={audit.rawText}
-                    items={audit.items}
-                    activeItemId={activeItemId}
-                    onSelectItem={(id) => {
-                      setActiveItemId(id);
-                      setWorkspaceTab("checklist");
-                    }}
-                  />
+                  <div className={splitView ? "grid grid-cols-1 lg:grid-cols-2 gap-4 items-start" : ""}>
+                    <RedlineSourcePane
+                      rawText={audit.rawText}
+                      items={audit.items}
+                      activeItemId={activeItemId}
+                      onSelectItem={(id) => {
+                        setActiveItemId(id);
+                        if (!splitView) setWorkspaceTab("checklist");
+                      }}
+                    />
+                    {splitView && (
+                      <BriefEditorPane
+                        audit={audit}
+                        hourlyRate={studioProfile.defaultHourlyRate}
+                        customExclusions={studioProfile.customExclusions}
+                        activeItemId={activeItemId}
+                        onSelectItem={setActiveItemId}
+                        onChangeAudit={updateAuditWithHistory}
+                        onSyncRawText={setRawText}
+                        onSwitchDiscipline={(d) => void runAudit(rawText, d)}
+                      />
+                    )}
+                  </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="workbench-surface rounded-xl p-4 sm:p-5 space-y-2.5">
@@ -1379,7 +1452,26 @@ export default function HomePage() {
         </div>
       )}
 
-      {audit && <PrintableSow audit={audit} />}
+      {audit && (
+        <div className="no-print md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-black/10 dark:border-white/15 bg-white/90 dark:bg-[#0b1120]/90 backdrop-blur-md px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <button
+            type="button"
+            onClick={() => setWorkspaceTab("questions")}
+            className="flex-1 py-2 rounded-lg border border-black/15 dark:border-white/15 font-semibold text-[#091520] dark:text-white cursor-pointer"
+          >
+            Questions ({audit.questions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadSowPdf(audit)}
+            className="flex-1 py-2 rounded-lg bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold cursor-pointer"
+          >
+            Export SOW
+          </button>
+        </div>
+      )}
+
+      {audit && <PrintableSow audit={audit} studioLogoDataUrl={studioProfile.studioLogoDataUrl} />}
       <AuthModal
         open={showAuthModal}
         onClose={() => setShowAuthModal(false)}

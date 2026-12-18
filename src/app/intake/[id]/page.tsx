@@ -36,6 +36,9 @@ function ClientIntakeContent() {
   const [clientEmail, setClientEmail] = useState("");
   const [signing, setSigning] = useState(false);
   const [signError, setSignError] = useState<string | null>(null);
+  const [pinInput, setPinInput] = useState("");
+  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [pinError, setPinError] = useState(false);
 
   useEffect(() => {
     if (urlPayload || !roomSlug) {
@@ -169,6 +172,64 @@ function ClientIntakeContent() {
       setSigning(false);
     }
   };
+
+  const isExpired = Boolean(
+    urlPayload?.expiresAt && new Date(urlPayload.expiresAt).getTime() < Date.now()
+  );
+  const requiresPin = Boolean(urlPayload?.pin && !pinUnlocked);
+
+  if (isExpired) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center p-6">
+        <SkyBackdrop isDark={false} />
+        <div className="relative z-10 max-w-md w-full rounded-2xl bg-white/90 border border-black/10 p-6 text-center shadow-lg">
+          <h1 className="text-lg font-bold text-[#091520]">Intake Link Expired</h1>
+          <p className="text-xs text-[#4a5d6e] mt-2">
+            This confidential client intake link has expired. Ask your creator to generate a fresh link.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (requiresPin) {
+    return (
+      <div className="min-h-screen relative flex items-center justify-center p-6">
+        <SkyBackdrop isDark={false} />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (pinInput.trim() === urlPayload?.pin) {
+              setPinUnlocked(true);
+              setPinError(false);
+            } else {
+              setPinError(true);
+            }
+          }}
+          className="relative z-10 max-w-sm w-full rounded-2xl bg-white/90 border border-black/10 p-6 text-center shadow-lg space-y-3"
+        >
+          <h1 className="text-base font-bold text-[#091520]">Enter 4-Digit Access PIN</h1>
+          <p className="text-xs text-[#4a5d6e]">This project brief is protected by a PIN.</p>
+          <input
+            type="password"
+            maxLength={4}
+            inputMode="numeric"
+            value={pinInput}
+            onChange={(e) => setPinInput(e.target.value)}
+            placeholder="••••"
+            className="w-full text-center tracking-[0.5em] text-lg font-mono rounded-xl border border-black/15 px-3 py-2 outline-none focus:border-[#091520]"
+          />
+          {pinError && <p className="text-xs text-[#c92a35]">Incorrect PIN. Try again.</p>}
+          <button
+            type="submit"
+            className="w-full py-2 rounded-xl bg-[#091520] text-white text-xs font-semibold cursor-pointer"
+          >
+            Unlock Brief
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen relative flex flex-col">

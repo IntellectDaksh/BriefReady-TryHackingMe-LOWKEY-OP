@@ -1,8 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { CURRENCY_META, formatMoney, type CurrencyCode } from "@/lib/briefready/currency";
 import { estimateEffort } from "@/lib/briefready/effortEstimator";
-import { buildQuoteAndMilestones } from "@/lib/briefready/scopeShield";
+import {
+  buildQuoteAndMilestones,
+  detectOutOfScopeCreep,
+  suggestRevisionCap,
+} from "@/lib/briefready/scopeShield";
 import type { AuditResult, RequirementCategory } from "@/lib/briefready/types";
 
 interface Props {
@@ -41,7 +46,11 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
     .slice(0, 4);
   const effort = estimateEffort(audit);
   const [hourlyRate, setHourlyRate] = useState(50);
+  const [currency, setCurrency] = useState<CurrencyCode>("USD");
+  const [creepInput, setCreepInput] = useState("");
   const quote = buildQuoteAndMilestones(effort.totalMultiplier, 12, hourlyRate);
+  const revisionCap = suggestRevisionCap(audit.discipline, quote.maxHours, hourlyRate);
+  const creepCheck = creepInput.trim() ? detectOutOfScopeCreep(audit, creepInput, hourlyRate) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -192,32 +201,98 @@ export function ScopeReadinessPanel({ audit, onSelectItem }: Props) {
           </div>
         )}
 
-        {/* Milestone & Quote Range Builder */}
-        <div className="pt-2 border-t border-[rgba(28,55,73,0.1)] space-y-1.5 text-[11.5px]">
-          <div className="flex items-center justify-between gap-2">
+        {/* Milestone & Quote Range Builder + Multi-Currency + Breakdown Bar + Revision Cap + Scope Creep */}
+        <div className="pt-2 border-t border-[rgba(28,55,73,0.1)] space-y-2 text-[11.5px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-semibold text-[#091520]">Quote &amp; Milestones</span>
-            <label className="inline-flex items-center gap-1 text-[11px] text-[#3d5163]">
-              Rate $/hr:
-              <input
-                type="number"
-                min={10}
-                max={500}
-                value={hourlyRate}
-                onChange={(e) => setHourlyRate(Math.max(10, Number(e.target.value) || 50))}
-                className="w-12 rounded px-1.5 py-0.5 bg-white/80 border border-[rgba(28,55,73,0.16)] font-mono text-[11px] text-[#091520]"
-              />
-            </label>
+            <div className="flex items-center gap-1.5">
+              <select
+                aria-label="Currency"
+                value={currency}
+                onChange={(e) => setCurrency(e.target.value as CurrencyCode)}
+                className="rounded px-1.5 py-0.5 bg-white/80 border border-[rgba(28,55,73,0.16)] font-mono text-[10.5px] text-[#091520] cursor-pointer"
+              >
+                {(Object.keys(CURRENCY_META) as CurrencyCode[]).map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+              <label className="inline-flex items-center gap-1 text-[11px] text-[#3d5163]">
+                Rate/hr:
+                <input
+                  type="number"
+                  min={10}
+                  max={500}
+                  value={hourlyRate}
+                  onChange={(e) => setHourlyRate(Math.max(10, Number(e.target.value) || 50))}
+                  className="w-12 rounded px-1.5 py-0.5 bg-white/80 border border-[rgba(28,55,73,0.16)] font-mono text-[11px] text-[#091520]"
+                />
+              </label>
+            </div>
           </div>
+
           <div className="font-mono text-[11px] text-[#0f9a6e] font-semibold">
-            {quote.minHours}–{quote.maxHours} hrs • ${quote.minCost.toLocaleString()}–${quote.maxCost.toLocaleString()}
+            {quote.minHours}–{quote.maxHours} hrs &bull; {formatMoney(quote.minCost, currency)}–{formatMoney(quote.maxCost, currency)}
           </div>
+
+          {/* Interactive Quote Breakdown Bar (Discovery / Build / Revisions / Buffer) */}
+          <div className="space-y-1">
+            <div className="h-2 w-full rounded-full overflow-hidden flex border border-[rgba(28,55,73,0.1)]">
+              <div className="bg-[#0284c7]" style={{ width: "15%" }} title="Discovery 15%" />
+              <div className="bg-[#0f9a6e]" style={{ width: "60%" }} title="Build 60%" />
+              <div className="bg-[#b7741a]" style={{ width: "15%" }} title="Revisions 15%" />
+              <div className="bg-[#64748b]" style={{ width: "10%" }} title="Buffer 10%" />
+            </div>
+            <div className="flex justify-between text-[9.5px] text-[#5a6b7a]">
+              <span>15% Discovery</span>
+              <span>60% Build</span>
+              <span>15% Revisions</span>
+              <span>10% Buffer</span>
+            </div>
+          </div>
+
           <div className="grid grid-cols-3 gap-1 text-[10px] text-[#5a6b7a]">
             {quote.milestones.map((m) => (
               <div key={m.label} className="rounded bg-white/55 px-1.5 py-1 border border-[rgba(28,55,73,0.08)]">
-                <div className="font-semibold text-[#091520]">{m.pct}%</div>
+                <div className="font-semibold text-[#091520]">{m.pct}% &bull; {formatMoney(m.amountMin, currency)}</div>
                 <div className="truncate">{m.label}</div>
               </div>
             ))}
+          </div>
+
+          {/* Revision Cap Calculator */}
+          <div className="rounded-lg bg-white/60 px-2.5 py-1.5 border border-[rgba(28,55,73,0.08)] text-[10.5px] text-[#3d5163]">
+            <span className="font-semibold text-[#091520]">Revision Cap:</span> {revisionCap.rounds} rounds included &bull; +{formatMoney(revisionCap.overageRate, currency)}/hr extra
+          </div>
+
+          {/* Live Scope Creep Detector */}
+          <div className="pt-1.5 border-t border-[rgba(28,55,73,0.08)] space-y-1.5">
+            <label className="block text-[10.5px] font-semibold text-[#3d5163]">
+              Live Scope Creep Detector
+            </label>
+            <input
+              type="text"
+              value={creepInput}
+              onChange={(e) => setCreepInput(e.target.value)}
+              placeholder='Paste mid-project ask (e.g. "Also add Stripe + admin")'
+              className="w-full rounded-lg px-2.5 py-1.5 bg-white/80 border border-[rgba(28,55,73,0.14)] text-[11px] text-[#091520] outline-none"
+            />
+            {creepCheck && (
+              creepCheck.asks.length === 0 ? (
+                <p className="text-[10.5px] text-[#0f9a6e]">No new out-of-scope asks detected.</p>
+              ) : (
+                <div className="rounded-lg bg-[#c92a35]/8 border border-[#c92a35]/20 p-2 space-y-1 text-[10.5px]">
+                  <div className="font-semibold text-[#c92a35]">
+                    +{creepCheck.totalExtraHours} hrs &bull; +{formatMoney(creepCheck.totalExtraCost, currency)} extra
+                  </div>
+                  {creepCheck.asks.map((a) => (
+                    <div key={a.phrase} className="flex justify-between text-[#3d5163]">
+                      <span>{a.phrase}</span>
+                      <span className="font-mono">+{a.extraHours}h ({formatMoney(a.extraCost, currency)})</span>
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
           </div>
         </div>
       </div>

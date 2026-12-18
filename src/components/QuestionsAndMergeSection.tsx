@@ -39,6 +39,10 @@ const PRIORITY_META: Record<1 | 2 | 3, { label: string; dotClass: string; textCl
 export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }: Props) {
   const [copiedQuestions, setCopiedQuestions] = useState(false);
   const [copyChannel, setCopyChannel] = useState<"email" | "whatsapp" | "slack">("email");
+  const [tone, setTone] = useState<"friendly" | "formal" | "firm">("friendly");
+  const [severityFilter, setSeverityFilter] = useState<"all" | 1 | 2 | 3>("all");
+  const [intakeExpiry, setIntakeExpiry] = useState(false);
+  const [intakePin, setIntakePin] = useState("");
   const [copiedIntake, setCopiedIntake] = useState(false);
   const [showAllQuestions, setShowAllQuestions] = useState(false);
   const [bottomTab, setBottomTab] = useState<"reply" | "change_order">("reply");
@@ -72,7 +76,11 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
     setTimeout(() => setCopiedSingleId(null), 1500);
   };
 
-  const visibleQuestions = showAllQuestions ? audit.questions : audit.questions.slice(0, 5);
+  const filteredQuestions =
+    severityFilter === "all"
+      ? audit.questions
+      : audit.questions.filter((q) => q.priority === severityFilter);
+  const visibleQuestions = showAllQuestions ? filteredQuestions : filteredQuestions.slice(0, 5);
 
   const livePreview = useMemo(() => {
     if (!replyInput.trim()) return null;
@@ -93,16 +101,23 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
   };
 
   const formatQuestionsText = () => {
+    const toneIntro =
+      tone === "formal"
+        ? "Thank you for sharing the project details. Prior to issuing a formal quotation and timeline, please confirm the following items:"
+        : tone === "firm"
+        ? "To prevent scope delays or extra charges later, we need these exact details locked before work or quoting begins:"
+        : "Thanks for sharing your project request! Before we lock the final scope, timeline, and quote, could you confirm these quick details?";
+
     if (copyChannel === "email") {
       const lines = [
         `Subject: Quick clarifications before we finalize your ${audit.discipline} quote`,
         ``,
         `Hi there,`,
         ``,
-        `Thanks for sharing your project request! Before we lock the final scope, timeline, and quote, could you confirm these quick details?`,
+        toneIntro,
         ``,
       ];
-      audit.questions.forEach((q, idx) => {
+      filteredQuestions.forEach((q, idx) => {
         lines.push(`${idx + 1}. ${q.topic}`);
         lines.push(`   ${q.question}`);
         if (q.options.length > 0) {
@@ -115,25 +130,27 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
     }
     if (copyChannel === "whatsapp") {
       const lines = [
-        `Hey! Quick questions before we lock the quote & timeline ðŸ‘‡`,
+        tone === "firm"
+          ? `Hey! Please confirm these before we lock the quote & start:`
+          : `Hey! Quick questions before we lock the quote & timeline:`,
         ``,
       ];
-      audit.questions.forEach((q, idx) => {
+      filteredQuestions.forEach((q, idx) => {
         lines.push(`*${idx + 1}. ${q.topic}*`);
         lines.push(q.question);
         if (q.options.length > 0) {
-          q.options.forEach((opt) => lines.push(`â€¢ ${opt}`));
+          q.options.forEach((opt) => lines.push(`• ${opt}`));
         }
         lines.push(``);
       });
       return lines.join("\n").trim();
     }
     const lines = [
-      `> *Scope Clarifications Needed (${audit.questions.length})*`,
+      `> *Scope Clarifications Needed (${filteredQuestions.length})*`,
       ``,
     ];
-    audit.questions.forEach((q, idx) => {
-      lines.push(`â€¢ *${idx + 1}. ${q.topic}*`);
+    filteredQuestions.forEach((q, idx) => {
+      lines.push(`• *${idx + 1}. ${q.topic}*`);
       lines.push(`  ${q.question}`);
       if (q.options.length > 0) {
         lines.push(`  _${q.options.join("  /  ")}_`);
@@ -153,7 +170,10 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
 
   const handleShareIntake = async () => {
     const origin = typeof window !== "undefined" ? window.location.origin : "";
-    const url = buildIntakeUrl(audit, origin);
+    const url = buildIntakeUrl(audit, origin, {
+      expiresInDays: intakeExpiry ? 7 : undefined,
+      pin: /^\d{4}$/.test(intakePin) ? intakePin : undefined,
+    });
     await navigator.clipboard.writeText(url);
     setCopiedIntake(true);
     setTimeout(() => setCopiedIntake(false), 2200);
@@ -191,6 +211,25 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <label className="inline-flex items-center gap-1 text-[11px] text-[#3d5163] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={intakeExpiry}
+              onChange={(e) => setIntakeExpiry(e.target.checked)}
+              className="rounded"
+            />
+            7d expiry
+          </label>
+          <input
+            type="text"
+            maxLength={4}
+            inputMode="numeric"
+            value={intakePin}
+            onChange={(e) => setIntakePin(e.target.value.replace(/\D/g, "").slice(0, 4))}
+            placeholder="PIN"
+            title="Optional 4-digit PIN for intake link"
+            className="w-12 rounded-md px-1.5 py-1 text-[11px] font-mono bg-white/80 border border-[rgba(28,55,73,0.16)] text-[#091520] outline-none"
+          />
           <button
             type="button"
             onClick={handleShareIntake}
@@ -199,6 +238,20 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
             {copiedIntake ? <Check className="w-3.5 h-3.5 text-[#0f9a6e]" /> : <Link2 className="w-3.5 h-3.5" />}
             {copiedIntake ? "Intake Link Copied" : "Share Client Intake Link"}
           </button>
+          <div className="inline-flex rounded-lg p-0.5 bg-white/75 border border-[rgba(28,55,73,0.14)] text-[11px]">
+            {(["friendly", "formal", "firm"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => setTone(t)}
+                className={`px-2 py-1 rounded-md font-medium capitalize btn-ease cursor-pointer ${
+                  tone === t ? "bg-[#091520] text-white" : "text-[#3d5163] hover:text-[#091520]"
+                }`}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
           <div className="inline-flex rounded-lg p-0.5 bg-white/75 border border-[rgba(28,55,73,0.14)] text-[11px]">
             {(["email", "whatsapp", "slack"] as const).map((ch) => (
               <button
@@ -218,10 +271,38 @@ export function QuestionsAndMergeSection({ audit, onChangeAudit, onSelectItem }:
             onClick={handleCopyQuestions}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#c8f1ff]/65 text-[#091520] border border-[#4bc7f4]/50 hover:bg-[#c8f1ff] btn-ease cursor-pointer"
           >
-            {copiedQuestions ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedQuestions ? "Copied Questions" : "Copy Questions"}
+            {copiedQuestions ? <Check className="w-3.5 h-3.5 text-[#0f9a6e]" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedQuestions
+              ? `Copied for ${copyChannel === "whatsapp" ? "WhatsApp" : copyChannel === "slack" ? "Slack" : "Email"}`
+              : "Copy Questions"}
           </button>
         </div>
+      </div>
+
+      {/* Severity Filter Bar */}
+      <div className="flex flex-wrap items-center gap-1.5 px-4 pt-2.5 text-[11px]">
+        <span className="text-[#5a6b7a] font-medium mr-1">Severity:</span>
+        {(
+          [
+            { id: "all", label: "All" },
+            { id: 1, label: "P1 Blocker" },
+            { id: 2, label: "P2 Scope" },
+            { id: 3, label: "P3 Nice-to-Have" },
+          ] as const
+        ).map((sev) => (
+          <button
+            key={String(sev.id)}
+            type="button"
+            onClick={() => setSeverityFilter(sev.id)}
+            className={`px-2.5 py-0.5 rounded-full font-semibold border cursor-pointer transition-colors ${
+              severityFilter === sev.id
+                ? "bg-[#091520] text-white border-[#091520]"
+                : "bg-white/70 text-[#3d5163] border-black/10 hover:bg-white"
+            }`}
+          >
+            {sev.label}
+          </button>
+        ))}
       </div>
 
       {/* Live Formatted Channel Preview (Updates Immediately on Email / WhatsApp / Slack Switch) */}

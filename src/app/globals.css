@@ -374,4 +374,35 @@ html.dark .divide-\[rgba\(28\,55\,73\,0\.08\)\] > :not(:last-child) {
     stroke-dasharray: 160;
     animation: strokeDraw 0.7s ease-out both;
   }
+  @keyframes micWave {
+    0%, 100% { transform: scaleY(0.35); }
+    50% { transform: scaleY(1); }
+  }
+  .animate-mic-wave {
+    animation: micWave 0.75s ease-in-out infinite;
+    transform-origin: center;
+  }
+  @keyframes stickerOrbit {
+    0%, 100% { transform: translateY(0px) rotate(var(--tw-rotate, 0deg)); }
+    50% { transform: translateY(-4px) rotate(calc(var(--tw-rotate, 0deg) + 1.2deg)); }
+  }
+  .animate-sticker-orbit {
+    animation: stickerOrbit 5.5s ease-in-out infinite;
+  }
+}
+
+/* Dark-mode translucent thin scrollbar polish */
+html.dark ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
 }

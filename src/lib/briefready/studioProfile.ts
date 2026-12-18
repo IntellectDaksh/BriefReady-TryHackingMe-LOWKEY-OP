@@ -21,6 +21,7 @@ export interface StudioProfile {
   customLexicon: StudioLexiconRule[];
   customExclusions: string[];
   effortActuals: EffortActualEntry[];
+  studioLogoDataUrl?: string;
 }
 
 export const DEFAULT_STUDIO_PROFILE: StudioProfile = {

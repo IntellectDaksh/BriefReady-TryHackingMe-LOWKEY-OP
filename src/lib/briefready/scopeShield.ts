@@ -1,4 +1,4 @@
-import type { AuditResult, BriefItem } from "./types";
+import type { AuditResult, BriefItem, CreativeDiscipline } from "./types";
 
 export interface AcceptanceCriterion {
   deliverableTitle: string;
@@ -69,4 +69,64 @@ export function buildQuoteAndMilestones(
       { label: "Final Handoff", pct: 30, amountMin: Math.round(minCost * 0.3), amountMax: Math.round(maxCost * 0.3) },
     ],
   };
+}
+
+export function suggestRevisionCap(
+  discipline: CreativeDiscipline,
+  totalHours: number,
+  hourlyRate = 75
+): { rounds: number; overageRate: number; summary: string } {
+  const baseRounds = discipline === "video" || discipline === "branding" ? 2 : totalHours >= 24 ? 3 : 2;
+  const overageRate = Math.round(hourlyRate * 1.15);
+  return {
+    rounds: baseRounds,
+    overageRate,
+    summary: `${baseRounds} revision rounds included; additional rounds billed at $${overageRate}/hr.`,
+  };
+}
+
+export const STANDARD_CONTRACT_CLAUSES = {
+  ipOwnership:
+    "IP & Ownership: Full commercial rights transfer to Client only upon 100% receipt of final milestone payment. Pre-existing studio tools remain Studio property.",
+  lateFee:
+    "Late Payment & Pause: Invoices due within 7 days. Balances overdue by 10+ days incur a 1.5%/month fee and pause active delivery timelines.",
+  killFee:
+    "Cancellation / Kill Fee: If Client cancels after kickoff, all completed milestones plus a 25% kill fee on remaining balance apply.",
+} as const;
+
+export function detectOutOfScopeCreep(
+  baseline: AuditResult,
+  followupText: string,
+  hourlyRate = 75
+): {
+  asks: Array<{ phrase: string; extraHours: number; extraCost: number }>;
+  totalExtraHours: number;
+  totalExtraCost: number;
+} {
+  const baseLower = baseline.rawText.toLowerCase();
+  const candidates: Array<{ pattern: RegExp; label: string; hours: number }> = [
+    { pattern: /\b(admin|dashboard|portal|cms)\b/i, label: "Admin / CMS Dashboard", hours: 8 },
+    { pattern: /\b(stripe|payment|checkout|billing|subscription)\b/i, label: "Payment / Checkout Integration", hours: 6 },
+    { pattern: /\b(auth|login|signup|oauth|sso)\b/i, label: "User Authentication", hours: 5 },
+    { pattern: /\b(animation|motion|3d|lottie|parallax)\b/i, label: "Custom Motion / Animation", hours: 4 },
+    { pattern: /\b(seo|analytics|pixel|tracking)\b/i, label: "SEO & Analytics Setup", hours: 3 },
+    { pattern: /\b(social|instagram|reel|tiktok|youtube|shorts)\b/i, label: "Extra Social Deliverables", hours: 4 },
+    { pattern: /\b(packaging|print|label|box|merch)\b/i, label: "Print / Packaging Production", hours: 6 },
+    { pattern: /\b(multi[- ]?language|i18n|translation|rtl)\b/i, label: "Multi-language Support", hours: 5 },
+    { pattern: /\b(rush|tomorrow|tonight|weekend|urgent)\b/i, label: "Rush Turnaround Surcharge", hours: 4 },
+  ];
+
+  const asks: Array<{ phrase: string; extraHours: number; extraCost: number }> = [];
+  for (const c of candidates) {
+    if (c.pattern.test(followupText) && !c.pattern.test(baseLower)) {
+      asks.push({
+        phrase: c.label,
+        extraHours: c.hours,
+        extraCost: Math.round(c.hours * hourlyRate),
+      });
+    }
+  }
+  const totalExtraHours = asks.reduce((s, a) => s + a.extraHours, 0);
+  const totalExtraCost = asks.reduce((s, a) => s + a.extraCost, 0);
+  return { asks, totalExtraHours, totalExtraCost };
 }

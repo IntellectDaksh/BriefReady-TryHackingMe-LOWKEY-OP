@@ -5,6 +5,8 @@ export interface IntakePayload {
   goal: string;
   discipline: CreativeDiscipline;
   questions: Array<Pick<ClientQuestion, "id" | "topic" | "question" | "options" | "priority">>;
+  expiresAt?: string;
+  pin?: string;
 }
 
 function toBase64Url(str: string): string {
@@ -24,7 +26,11 @@ function fromBase64Url(b64: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-export function buildIntakeUrl(audit: AuditResult, origin = ""): string {
+export function buildIntakeUrl(
+  audit: AuditResult,
+  origin = "",
+  opts?: { expiresInDays?: number; pin?: string }
+): string {
   const id = Math.random().toString(36).slice(2, 8);
   const payload: IntakePayload = {
     id,
@@ -37,6 +43,10 @@ export function buildIntakeUrl(audit: AuditResult, origin = ""): string {
       options: q.options,
       priority: q.priority,
     })),
+    ...(opts?.expiresInDays
+      ? { expiresAt: new Date(Date.now() + opts.expiresInDays * 86_400_000).toISOString() }
+      : {}),
+    ...(opts?.pin && /^\d{4}$/.test(opts.pin) ? { pin: opts.pin } : {}),
   };
   const encoded = toBase64Url(JSON.stringify(payload));
   return `${origin}/intake/${id}?d=${encoded}`;
