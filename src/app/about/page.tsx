@@ -27,6 +27,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { SkyBackdrop } from '@/components/SkyBackdrop';
+import { SystemArchitectureMesh } from '@/components/SystemArchitectureMesh';
 
 const GLASS = 'workbench-surface';
 
@@ -356,7 +357,7 @@ export default function AboutPage() {
       </div>
 
       {/* Main Content Floating Directly Over SkyBackdrop */}
-      <main className="relative z-20 max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-24 space-y-16">
+      <main className="relative z-20 max-w-[1380px] mx-auto px-4 sm:px-8 pt-28 pb-24 space-y-16">
         {/* 1. Hero (Open over sky, frosted verifier visual on right) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
@@ -629,72 +630,10 @@ export default function AboutPage() {
           </section>
         </Reveal>
 
-        {/* 5. System Architecture (6 Frosted Nodes + 8 API Route Tiles) */}
+        {/* 5. System Architecture (Layered 6-Column Schematic Mesh) */}
         <Reveal>
-          <section id="architecture" className="scroll-mt-24 space-y-5">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">System Architecture</h2>
-              <p className="text-sm text-[#1e3246] dark:text-slate-200 mt-1">
-                Next.js 15 / React 19 / TypeScript / Gemini 2.5 Flash / Supabase PostgreSQL / Tesseract OCR
-              </p>
-            </div>
-
-            <div className="relative">
-              {/* Horizontal Spine Linking All 6 Architecture Nodes */}
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute top-[46px] left-[8%] right-[8%] h-[2px] bg-gradient-to-r from-[#0284c7]/35 via-[#091520]/25 to-emerald-500/45 dark:from-sky-400/45 dark:via-white/25 dark:to-emerald-400/50 z-0 pointer-events-none"
-              />
-              <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                {ARCH_NODES.map((node, i) => {
-                  const Icon = node.icon;
-                  return (
-                    <div
-                      key={node.title}
-                      className={`rounded-2xl p-4 text-center space-y-2 relative ${GLASS_STRONG}`}
-                    >
-                      <div className="mx-auto w-9 h-9 rounded-xl bg-white/75 dark:bg-white/12 border border-white/80 dark:border-white/20 flex items-center justify-center shadow-sm">
-                        <Icon className="w-4 h-4 text-[#0284c7] dark:text-sky-400" />
-                      </div>
-                      <div className="text-xs font-bold leading-snug">{node.title}</div>
-                      <div className="text-[10.5px] text-[#3d5163] dark:text-slate-300 leading-tight">
-                        {node.sub}
-                      </div>
-                      <div className="text-[10px] font-mono opacity-45">0{i + 1}</div>
-                      {i < ARCH_NODES.length - 1 && (
-                        <span
-                          aria-hidden="true"
-                          className="hidden lg:flex items-center justify-center absolute top-[40px] -right-[10px] w-3.5 h-3.5 rounded-full bg-white/90 dark:bg-[#0f172a] border border-black/15 dark:border-white/25 z-20"
-                        >
-                          <ChevronRight className="w-2.5 h-2.5 text-[#091520]/70 dark:text-white/75" />
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Branch Linkage into 2-Column API Routes */}
-            <div aria-hidden="true" className="hidden md:flex justify-center -my-3">
-              <div className="flex flex-col items-center">
-                <div className="w-[2px] h-4 bg-[#091520]/20 dark:bg-white/25" />
-                <div className="w-[52%] min-w-[320px] h-3 border-t-2 border-x-2 border-[#091520]/15 dark:border-white/20 rounded-t-xl" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {API_ROUTES.map((r) => (
-                <div key={r.route} className={`rounded-xl px-4 py-3 ${GLASS}`}>
-                  <div className="font-mono text-xs font-bold text-[#0284c7] dark:text-sky-400">
-                    {r.route}
-                  </div>
-                  <div className="text-[11.5px] text-[#2c3f50] dark:text-slate-200 mt-0.5 leading-relaxed">
-                    {r.desc}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <section id="architecture" className="scroll-mt-24">
+            <SystemArchitectureMesh />
           </section>
         </Reveal>
 
