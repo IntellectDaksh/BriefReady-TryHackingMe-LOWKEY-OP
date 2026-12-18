@@ -2,19 +2,18 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
-import {
-  CheckCircle2,
-  FileDown,
-  Lock,
-  MessageSquare,
-  Moon,
-  ShieldCheck,
-  Sun,
-  Target,
-} from 'lucide-react';
+import { CheckCircle2, FileDown, Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
 import { SkyBackdrop } from '@/components/SkyBackdrop';
 
-function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+function Reveal({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -28,7 +27,7 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
           obs.disconnect();
         }
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     obs.observe(el);
     return () => obs.disconnect();
@@ -39,7 +38,7 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-700 ease-out will-change-transform ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
       } ${className}`}
     >
       {children}
@@ -47,25 +46,118 @@ function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; 
   );
 }
 
-const FORMATS = [
-  { label: 'Text & Threads', value: 'Emails, Slack/WhatsApp threads with timestamp speaker filter (auto-removes freelancer lines) up to 50,000 chars UTF-8.' },
-  { label: 'Voice & Live Calls', value: 'Browser Voice Mic (Web Speech API) + Discord/Meet/Zoom tab recording transcribed server-side via Gemini 2.5 Flash.' },
-  { label: 'Files & OCR', value: 'PDF, DOCX, TXT extraction plus Tesseract OCR on screenshots and photos of handwritten or chat briefs.' },
-  { label: 'Multi-Language', value: 'English, Hinglish, and Devanagari Hindi normalization with 1-click zero-invention AI Improve.' },
-  { label: 'Exports & Locks', value: 'Studio-branded SOW PDF (with IP/late-fee/kill-fee clauses), Validated JSON (.json), Word (.doc), Linear JSON, Jira CSV, Notion MD, Contract Packet MD.' },
+const STEPS = [
+  {
+    id: 'input',
+    num: '01',
+    title: 'Paste, dictate, or record',
+    summary:
+      'Drop messy WhatsApp threads, emails, PDFs, OCR screenshots, Hindi or Hinglish voice notes, or record a live call right inside the browser.',
+    sampleLabel: 'Raw client message',
+    sample: (
+      <p className="text-[15px] leading-relaxed text-[#091520] dark:text-[#f1f5f9]">
+        Build a{' '}
+        <mark className="bg-amber-200/90 dark:bg-amber-400/25 text-[#091520] dark:text-amber-100 px-1.5 py-0.5 rounded-md">
+          modern
+        </mark>{' '}
+        website{' '}
+        <mark className="bg-rose-200/90 dark:bg-rose-400/25 text-[#091520] dark:text-rose-100 px-1.5 py-0.5 rounded-md">
+          quickly
+        </mark>
+        . Needs a{' '}
+        <mark className="bg-emerald-200/90 dark:bg-emerald-400/25 text-[#091520] dark:text-emerald-100 px-1.5 py-0.5 rounded-md font-medium">
+          contact form
+        </mark>
+        .
+      </p>
+    ),
+    badges: [
+      { label: 'Contact form: Confirmed', tone: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300' },
+      { label: 'modern: Unclear', tone: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
+      { label: 'Page count: Missing', tone: 'bg-rose-500/15 text-rose-800 dark:text-rose-300' },
+    ],
+  },
+  {
+    id: 'council',
+    num: '02',
+    title: 'Three AI agents debate the brief',
+    summary:
+      'Instead of trusting a single prompt, Lockinn runs Extractor, Skeptic, and Judge in sequence so invented promises get challenged before you quote.',
+    sampleLabel: 'Council debate summary',
+    sample: (
+      <div className="space-y-2.5 text-[13px]">
+        <div className="flex items-start gap-3 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+          <span className="font-semibold text-emerald-800 dark:text-emerald-300 w-20 shrink-0">Extractor</span>
+          <span className="text-[#2c3f50] dark:text-[#e2e8f0]">Verified exact span &ldquo;contact form&rdquo; as a deliverable.</span>
+        </div>
+        <div className="flex items-start gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <span className="font-semibold text-amber-800 dark:text-amber-300 w-20 shrink-0">Skeptic</span>
+          <span className="text-[#2c3f50] dark:text-[#e2e8f0]">Flagged &ldquo;modern&rdquo; and &ldquo;quickly&rdquo; plus missing budget cap and page count.</span>
+        </div>
+        <div className="flex items-start gap-3 p-3 rounded-xl bg-sky-500/10 border border-sky-500/20">
+          <span className="font-semibold text-sky-800 dark:text-sky-300 w-20 shrink-0">Judge</span>
+          <span className="text-[#2c3f50] dark:text-[#e2e8f0]">Blocked final quote until the client answers the 3 critical blockers.</span>
+        </div>
+      </div>
+    ),
+    badges: [
+      { label: 'Zero silent invention', tone: 'bg-sky-500/15 text-sky-800 dark:text-sky-300' },
+      { label: 'Conflict Hold enabled', tone: 'bg-amber-500/15 text-amber-800 dark:text-amber-300' },
+    ],
+  },
+  {
+    id: 'lock',
+    num: '03',
+    title: 'Clarify, price, and lock the SOW',
+    summary:
+      'Send ranked questions via WhatsApp, Slack, or Gmail, or share a PIN-protected intake link. Convert quotes across 5 currencies and lock the final SOW with SHA-256.',
+    sampleLabel: 'Ready to export',
+    sample: (
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+        <div className="flex items-center gap-2.5 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
+          <span>Signed and hashed with SHA-256</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {['PDF', 'Word', 'JSON', 'Linear', 'Jira', 'Notion'].map((fmt) => (
+            <span
+              key={fmt}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#0f172a]/80 border border-black/10 dark:border-white/15 font-mono text-[11px]"
+            >
+              <FileDown className="w-3 h-3" />
+              {fmt}
+            </span>
+          ))}
+        </div>
+      </div>
+    ),
+    badges: [
+      { label: '5 currencies supported', tone: 'bg-black/5 dark:bg-white/10 text-[#091520] dark:text-[#e2e8f0]' },
+      { label: 'IP & kill-fee clauses included', tone: 'bg-black/5 dark:bg-white/10 text-[#091520] dark:text-[#e2e8f0]' },
+    ],
+  },
 ];
 
 const PIPELINE = [
-  { step: '01', name: 'Ingest & Clean', detail: 'Removes voice fillers, normalizes Hindi/Hinglish, strips freelancer replies, and detects superseded mid-thread edits.' },
-  { step: '02', name: 'Hybrid Audit', detail: 'Runs Gemini 2.5 Flash + 100+ term deterministic lexicon (including modern Gen-Z/slang terms like pookified, brainrot, comic timing).' },
-  { step: '03', name: 'Span Verifier', detail: 'Every Confirmed item must match an exact character span in the raw request. Unsupported claims downgrade automatically.' },
-  { step: '04', name: '3-Agent Council', detail: 'Extractor gathers facts, Skeptic attacks risks, Judge issues the Safe-to-Quote verdict.' },
-  { step: '05', name: 'Conflict Hold', detail: 'Blocks /intake link sharing whenever contradictory budgets ($500 vs $300) or timelines appear in the same thread.' },
-  { step: '06', name: 'Lock & Persist', detail: 'Supabase PostgreSQL + RLS saves project rooms, PIN/expiry intake links, and immutable SHA-256 SOW sign-offs.' },
+  { step: '01', name: 'Ingest & Clean', detail: 'Removes voice fillers, normalizes Hindi and Hinglish, filters freelancer replies, and detects superseded edits.' },
+  { step: '02', name: 'Hybrid Audit', detail: 'Combines Gemini 2.5 Flash with a 100+ term deterministic lexicon covering vague adjectives and modern slang.' },
+  { step: '03', name: 'Span Verifier', detail: 'Every Confirmed item must match exact characters in the raw message. Unsupported claims downgrade to Unclear.' },
+  { step: '04', name: '3-Agent Council', detail: 'Extractor gathers facts, Skeptic flags risks, Judge decides whether the brief is safe to quote.' },
+  { step: '05', name: 'Conflict Hold', detail: 'Stops intake sharing whenever contradictory budgets or deadlines appear in the same client thread.' },
+  { step: '06', name: 'Lock & Persist', detail: 'Supabase PostgreSQL with Row Level Security stores rooms, PIN-protected links, and SHA-256 sign-offs.' },
+];
+
+const FORMATS = [
+  { label: 'Text & Threads', value: 'Emails, Slack or WhatsApp threads with timestamp speaker filtering, up to 50,000 characters UTF-8.' },
+  { label: 'Voice & Live Calls', value: 'Browser Voice Mic plus Discord, Meet, or Zoom tab recording transcribed server-side by Gemini 2.5 Flash.' },
+  { label: 'Files & OCR', value: 'PDF, DOCX, and TXT extraction plus Tesseract OCR for screenshots and photos of handwritten notes.' },
+  { label: 'Multi-Language', value: 'English, Hinglish, and Devanagari Hindi normalization with one-click AI clarity rewrite.' },
+  { label: 'Exports & Locks', value: 'Studio-branded SOW PDF, validated JSON, Word document, Linear JSON, Jira CSV, Notion Markdown, and contract packet.' },
 ];
 
 export default function AboutPage() {
   const [isDark, setIsDark] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
 
   useEffect(() => {
     try {
@@ -79,13 +171,24 @@ export default function AboutPage() {
     } catch {}
   }, []);
 
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    document.documentElement.classList.toggle('dark', next);
+    try {
+      localStorage.setItem('lockin_theme', next ? 'dark' : 'light');
+    } catch {}
+  };
+
+  const current = STEPS[activeStep];
+
   return (
-    <div className="relative min-h-screen flex flex-col text-[#091520] dark:text-white overflow-x-hidden">
+    <div className="relative min-h-screen flex flex-col text-[#091520] dark:text-[#f8fafc] overflow-x-clip">
       <SkyBackdrop isDark={isDark} />
 
-      {/* Sticky Floating Pill Navigation */}
-      <div className="sticky top-3 z-40 px-4 flex justify-center pointer-events-none">
-        <nav className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 shadow-sm text-[13px] font-medium">
+      {/* Fixed Floating Pill Navigation */}
+      <div className="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
+        <nav className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-lg text-[13px] font-medium">
           <Link href="/" className="px-4 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
             Home
           </Link>
@@ -97,12 +200,7 @@ export default function AboutPage() {
           </Link>
           <button
             type="button"
-            onClick={() => {
-              const next = !isDark;
-              setIsDark(next);
-              document.documentElement.classList.toggle('dark', next);
-              localStorage.setItem('lockin_theme', next ? 'dark' : 'light');
-            }}
+            onClick={toggleTheme}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
             {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
@@ -111,17 +209,14 @@ export default function AboutPage() {
         </nav>
       </div>
 
-      <main className="relative z-20 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-12 pb-24 space-y-20">
-        {/* Section 00: Hero */}
-        <section className="text-center space-y-5 pt-4">
-          <div className="inline-block text-[11px] font-mono uppercase tracking-[0.18em] text-[#091520]/65 dark:text-white/65">
-            About Lockinn
-          </div>
-          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05]">
-            A vague request is not a brief.
+      <main className="relative z-20 max-w-5xl w-full mx-auto px-4 sm:px-6 pt-28 pb-24 space-y-16">
+        {/* Hero */}
+        <section className="text-center space-y-5 max-w-3xl mx-auto">
+          <h1 className="text-4xl sm:text-6xl font-bold tracking-tight leading-[1.05] text-[#091520] dark:text-white">
+            Know what you are agreeing to before you quote.
           </h1>
-          <p className="text-base sm:text-lg text-[#091520]/80 dark:text-white/80 max-w-2xl mx-auto leading-relaxed">
-            Paste a messy email, WhatsApp thread, screenshot, Hindi voice note, or live call recording. Lockinn separates verbatim client facts from missing decisions before you quote or write a single line of work.
+          <p className="text-base sm:text-lg text-[#1e3246] dark:text-slate-200 leading-relaxed max-w-2xl mx-auto">
+            Paste a messy email, WhatsApp thread, screenshot, Hindi voice note, or call recording. Lockinn extracts exact client quotes, flags missing decisions, and locks the final scope before work begins.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
@@ -131,257 +226,178 @@ export default function AboutPage() {
               Open Workbench
             </Link>
             <a
-              href="#how-it-works"
-              className="px-6 py-3 rounded-full bg-white/80 dark:bg-[#0f172a]/80 backdrop-blur-md border border-black/15 dark:border-white/20 text-sm font-semibold hover:bg-white dark:hover:bg-[#0f172a] transition-colors"
+              href="#walkthrough"
+              className="px-6 py-3 rounded-full bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/15 dark:border-white/20 text-sm font-semibold hover:bg-white dark:hover:bg-[#0f172a] transition-colors"
             >
-              Scroll Walkthrough
+              See how it works
             </a>
           </div>
         </section>
 
-        {/* Section 01: The Problem (Annotated Quote) */}
+        {/* Annotated Problem Example */}
         <Reveal>
-          <section className="rounded-3xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-7 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-8 space-y-4">
-              <div className="text-xs font-mono uppercase tracking-widest text-[#b7741a] font-semibold">
-                01 / The Problem
-              </div>
-              <p className="text-3xl sm:text-5xl font-bold tracking-tight leading-tight">
+          <section className="rounded-3xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 p-7 sm:p-10 shadow-xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <p className="text-2xl sm:text-4xl font-bold tracking-tight leading-[1.25] text-[#091520] dark:text-white">
                 &ldquo;Build a{' '}
-                <span className="relative inline-block px-1">
+                <mark className="bg-amber-200/95 dark:bg-amber-400/25 text-[#091520] dark:text-amber-100 px-2 py-0.5 rounded-lg underline decoration-amber-500/80 decoration-2 underline-offset-4">
                   modern
-                  <span className="absolute -inset-x-1 -inset-y-0.5 rounded-full border-2 border-[#b7741a]/80 -rotate-1 pointer-events-none" />
-                </span>{' '}
+                </mark>{' '}
                 website{' '}
-                <span className="relative inline-block px-1">
+                <mark className="bg-rose-200/95 dark:bg-rose-400/25 text-[#091520] dark:text-rose-100 px-2 py-0.5 rounded-lg underline decoration-rose-500/80 decoration-2 underline-offset-4">
                   quickly
-                  <span className="absolute -inset-x-1 -inset-y-0.5 rounded-full border-2 border-[#c92a35]/80 rotate-1 pointer-events-none" />
-                </span>
+                </mark>
                 &rdquo;
               </p>
-              <p className="text-sm sm:text-base text-[#3d5163] dark:text-[#cbd5e1] max-w-xl">
+              <p className="text-sm sm:text-[15px] text-[#3d5163] dark:text-slate-300 leading-relaxed max-w-xl">
                 A client sends one line. You say yes. Two weeks later they expected ten pages, Stripe checkout, an admin KYC panel, and unlimited revisions.
               </p>
             </div>
-            <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/15 pt-5 lg:pt-0 lg:pl-7 space-y-2.5 text-sm italic text-[#3d5163] dark:text-[#cbd5e1]">
-              <div>How many pages?</div>
-              <div>What should it actually do?</div>
-              <div>Who writes the copy &amp; assets?</div>
-              <div>What calendar date is &ldquo;quickly&rdquo;?</div>
-              <div>What is the exact budget cap?</div>
+            <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-black/10 dark:border-white/12 pt-5 lg:pt-0 lg:pl-7 space-y-2.5 text-sm text-[#2c3f50] dark:text-slate-200">
+              <div className="font-semibold text-[#091520] dark:text-white pb-1">Questions hidden inside that line</div>
+              <div>How many pages and screens are included?</div>
+              <div>What exact features must ship in phase one?</div>
+              <div>Who writes the copy and supplies assets?</div>
+              <div>What calendar date counts as &ldquo;quickly&rdquo;?</div>
+              <div>What is the total budget cap?</div>
             </div>
           </section>
         </Reveal>
 
-        {/* Section 02: Three Core Modules */}
+        {/* Interactive Walkthrough */}
         <Reveal>
-          <section className="space-y-6">
-            <div className="text-center space-y-2">
-              <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#091520]/65 dark:text-white/65">
-                02 / Three Core Modules
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                Clarity at every step.
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              <div className="rounded-2xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-6 shadow-md space-y-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[#0f9a6e]/12 text-[#0f9a6e] flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold">EvidenceGuard</h3>
-                <div className="text-xs font-semibold text-[#0f9a6e]">Trust the evidence</div>
-                <p className="text-xs sm:text-sm text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
-                  Traces every confirmed requirement back to an exact character span in the client&apos;s own words. No quote, no confirmation.
+          <section
+            id="walkthrough"
+            className="scroll-mt-24 rounded-3xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 p-6 sm:p-9 shadow-xl space-y-6"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">How Lockinn works</h2>
+                <p className="text-sm text-[#3d5163] dark:text-slate-300 mt-1">
+                  Click through the three stages from raw client message to signed scope.
                 </p>
               </div>
-
-              <div className="rounded-2xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-6 shadow-md space-y-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[#b7741a]/12 text-[#b7741a] flex items-center justify-center">
-                  <Target className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold">ScopeRadar</h3>
-                <div className="text-xs font-semibold text-[#b7741a]">Discover what is missing</div>
-                <p className="text-xs sm:text-sm text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
-                  Catches vague adjectives, Gen-Z slang, missing deadlines, conflicting budgets, and unpriced compliance or KYC scope.
-                </p>
-              </div>
-
-              <div className="rounded-2xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-6 shadow-md space-y-2.5">
-                <div className="h-9 w-9 rounded-xl bg-[#0284c7]/12 text-[#0284c7] dark:text-sky-400 flex items-center justify-center">
-                  <MessageSquare className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold">ClarifyLoop</h3>
-                <div className="text-xs font-semibold text-[#0284c7] dark:text-sky-400">Resolve uncertainty</div>
-                <p className="text-xs sm:text-sm text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
-                  Ranks questions P1/P2/P3, adapts tone (Friendly/Formal/Firm), and turns client answers from <code>/intake/[id]</code> into locked requirements.
-                </p>
+              <div className="inline-flex p-1 rounded-full bg-black/5 dark:bg-white/10 border border-black/10 dark:border-white/10 self-start">
+                {STEPS.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => setActiveStep(idx)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      activeStep === idx
+                        ? 'bg-[#091520] dark:bg-white text-white dark:text-[#091520] shadow-sm'
+                        : 'text-[#3d5163] dark:text-slate-300 hover:text-[#091520] dark:hover:text-white'
+                    }`}
+                  >
+                    {s.num} {s.id === 'input' ? 'Input' : s.id === 'council' ? 'AI Council' : 'Lock'}
+                  </button>
+                ))}
               </div>
             </div>
-          </section>
-        </Reveal>
 
-        {/* Section 03: Alternating Scroll Walkthrough */}
-        <section id="how-it-works" className="space-y-10 scroll-mt-20">
-          <Reveal>
-            <div className="text-center space-y-2">
-              <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#091520]/65 dark:text-white/65">
-                03 / How It Works
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                From messy chat to locked SOW.
-              </h2>
-            </div>
-          </Reveal>
-
-          <Reveal delay={50}>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-5 space-y-2">
-                <div className="text-4xl font-mono font-bold text-[#091520]/25 dark:text-white/25">01</div>
-                <h3 className="text-xl font-bold">Paste, dictate, or record</h3>
-                <p className="text-sm text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
-                  Drop raw WhatsApp threads, emails, PDFs, OCR screenshots, Hindi/Hinglish voice notes, or hit <strong>Record Call</strong> to transcribe a Discord/Meet call directly via Gemini.
-                </p>
-              </div>
-              <div className="md:col-span-7 rounded-2xl bg-white/90 dark:bg-[#0f172a]/90 border border-black/10 dark:border-white/15 p-5 shadow-lg text-xs space-y-2.5">
-                <div className="font-mono text-[10.5px] uppercase text-[#5a6b7a]">Sample Client Input</div>
-                <p className="text-sm leading-relaxed">
-                  Build a{' '}
-                  <span className="bg-amber-200/70 dark:bg-amber-500/25 px-1 rounded">modern</span>{' '}
-                  website{' '}
-                  <span className="bg-amber-200/70 dark:bg-amber-500/25 px-1 rounded">quickly</span>. Needs a{' '}
-                  <span className="bg-emerald-200/70 dark:bg-emerald-500/25 px-1 rounded font-medium">contact form</span>.
-                </p>
-                <div className="flex flex-wrap gap-2 pt-1 text-[11px] font-semibold">
-                  <span className="px-2 py-0.5 rounded-full bg-[#0f9a6e]/15 text-[#0f9a6e]">Contact form • Confirmed</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#b7741a]/15 text-[#9a5b0c] dark:text-amber-300">modern • Unclear</span>
-                  <span className="px-2 py-0.5 rounded-full bg-[#c92a35]/15 text-[#c92a35]">Page count • Missing</span>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pt-2">
+              <div className="md:col-span-5 space-y-3">
+                <div className="font-mono text-sm font-bold text-[#0284c7] dark:text-sky-400">
+                  Step {current.num}
                 </div>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={80}>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-7 md:order-1 order-2 rounded-2xl bg-white/90 dark:bg-[#0f172a]/90 border border-black/10 dark:border-white/15 p-5 shadow-lg grid grid-cols-3 gap-2.5 text-xs">
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                  <div className="font-bold text-[#0f9a6e]">Extractor</div>
-                  <div className="text-[11px] mt-1 text-[#3d5163] dark:text-[#cbd5e1]">Anchored &ldquo;contact form&rdquo;</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
-                  <div className="font-bold text-[#b7741a]">Skeptic</div>
-                  <div className="text-[11px] mt-1 text-[#3d5163] dark:text-[#cbd5e1]">Flags &ldquo;modern&rdquo; &amp; &ldquo;quickly&rdquo;</div>
-                </div>
-                <div className="p-2.5 rounded-xl bg-sky-500/10 border border-sky-500/20">
-                  <div className="font-bold text-[#0284c7] dark:text-sky-400">Judge</div>
-                  <div className="text-[11px] mt-1 text-[#3d5163] dark:text-[#cbd5e1]">Hold quote until resolved</div>
-                </div>
-              </div>
-              <div className="md:col-span-5 md:order-2 order-1 space-y-2">
-                <div className="text-4xl font-mono font-bold text-[#091520]/25 dark:text-white/25">02</div>
-                <h3 className="text-xl font-bold">Three AI agents debate the brief</h3>
-                <p className="text-sm text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
-                  Instead of blindly trusting one model, Lockinn runs Extractor, Skeptic, and Judge in sequence so unverified guesses get challenged before you ever price the job.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100}>
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-5 space-y-2">
-                <div className="text-4xl font-mono font-bold text-[#091520]/25 dark:text-white/25">03</div>
-                <h3 className="text-xl font-bold">Align, quote &amp; lock with SHA-256</h3>
-                <p className="text-sm text-[#3d5163] dark:text-[#cbd5e1] leading-relaxed">
-                  Send copy-ready questions via Gmail, Mail, WhatsApp, or Slack—or share a PIN-protected <code>/intake/[id]</code> link. Then convert quotes across 5 currencies, catch live scope creep, and lock a signed SOW PDF.
-                </p>
-              </div>
-              <div className="md:col-span-7 rounded-2xl bg-white/90 dark:bg-[#0f172a]/90 border border-black/10 dark:border-white/15 p-5 shadow-lg flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="flex items-center gap-2 font-semibold text-[#0f9a6e]">
-                  <CheckCircle2 className="w-4 h-4" />
-                  SHA-256 SOW Locked
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {['PDF', 'JSON', 'Word', 'Linear', 'Jira', 'Notion'].map((fmt) => (
-                    <span key={fmt} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 font-mono text-[11px]">
-                      <FileDown className="w-3 h-3" /> {fmt}
+                <h3 className="text-xl sm:text-2xl font-bold tracking-tight">{current.title}</h3>
+                <p className="text-sm text-[#3d5163] dark:text-slate-300 leading-relaxed">{current.summary}</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {current.badges.map((b) => (
+                    <span key={b.label} className={`px-2.5 py-1 rounded-full text-[11px] font-semibold ${b.tone}`}>
+                      {b.label}
                     </span>
                   ))}
                 </div>
               </div>
-            </div>
-          </Reveal>
-        </section>
 
-        {/* Section 04: Trust & Verification */}
-        <Reveal>
-          <section className="space-y-5">
-            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#091520]/65 dark:text-white/65">
-              04 / Trust &amp; Verification
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="rounded-2xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-6 shadow-lg space-y-3 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 font-bold text-base">
-                  <CheckCircle2 className="w-5 h-5 text-[#0f9a6e]" />
-                  Quote Verification Only
+              <div className="md:col-span-7 rounded-2xl bg-[#f8fafc] dark:bg-[#0b1324] border border-black/10 dark:border-white/12 p-5 sm:p-6 space-y-3">
+                <div className="text-[11px] font-mono uppercase tracking-wider text-[#5a6b7a] dark:text-slate-400">
+                  {current.sampleLabel}
                 </div>
-                <p className="text-[#3d5163] dark:text-[#cbd5e1]">
-                  Every confirmed requirement must match exact words inside the client message. Anything invented or unsupported is automatically downgraded to <strong>Unclear</strong>.
-                </p>
-                <div className="rounded-xl p-3 bg-black/[0.03] dark:bg-white/[0.04] space-y-2 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono">&ldquo;contact form&rdquo;</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#0f9a6e]/15 text-[#0f9a6e] font-semibold">Confirmed</span>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono">&ldquo;Includes 8 custom pages&rdquo;</span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#b7741a]/15 text-[#9a5b0c] dark:text-amber-300 font-semibold">Unclear</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="rounded-2xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-6 shadow-lg space-y-3 text-xs sm:text-sm">
-                <div className="flex items-center gap-2 font-bold text-base">
-                  <Lock className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
-                  Security &amp; Human Sign-Off
-                </div>
-                <ul className="space-y-2 text-[#3d5163] dark:text-[#cbd5e1]">
-                  <li>&bull; <strong>Supabase JWT + RLS</strong>: Private rooms isolate data per user.</li>
-                  <li>&bull; <strong>Multi-Turn Conflict Hold</strong>: Contradictory budgets block sharing.</li>
-                  <li>&bull; <strong>Nothing auto-sent</strong>: You review and click before any email or link leaves Lockinn.</li>
-                </ul>
+                {current.sample}
               </div>
             </div>
           </section>
         </Reveal>
 
-        {/* Section 05: Pipeline & Supported Formats */}
+        {/* Trust & Verification */}
+        <Reveal>
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-3xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 p-7 shadow-xl space-y-4">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-lg font-bold">Verified quotes only</h3>
+              </div>
+              <p className="text-sm text-[#3d5163] dark:text-slate-300 leading-relaxed">
+                Every confirmed requirement must match exact words inside the client message. Anything assumed or unsupported is automatically downgraded to Unclear.
+              </p>
+              <div className="rounded-xl p-3.5 bg-black/[0.03] dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono">&ldquo;contact form&rdquo;</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-semibold">
+                    Confirmed
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono">&ldquo;Includes 8 custom pages&rdquo;</span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold">
+                    Unclear
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-3xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 p-7 shadow-xl space-y-4">
+              <div className="flex items-center gap-2.5">
+                <Lock className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
+                <h3 className="text-lg font-bold">Privacy and human control</h3>
+              </div>
+              <div className="space-y-3 text-sm text-[#3d5163] dark:text-slate-300 leading-relaxed">
+                <p>
+                  <strong className="text-[#091520] dark:text-white">Private project rooms:</strong> Supabase JWT authentication and Row Level Security isolate each user&apos;s data.
+                </p>
+                <p>
+                  <strong className="text-[#091520] dark:text-white">Multi-turn conflict hold:</strong> Contradictory budgets or timelines stop client intake links from being shared until resolved.
+                </p>
+                <p>
+                  <strong className="text-[#091520] dark:text-white">Nothing sent automatically:</strong> You review and approve every question, link, and SOW PDF before sharing.
+                </p>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+
+        {/* Pipeline & Formats */}
         <Reveal>
           <section className="space-y-5">
-            <div className="text-xs font-mono uppercase tracking-[0.18em] text-[#091520]/65 dark:text-white/65">
-              05 / Under The Hood
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-center">
+              Under the hood
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {PIPELINE.map((p) => (
-                <div key={p.step} className="rounded-xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-4">
-                  <div className="text-[10.5px] font-mono font-bold text-[#0284c7] dark:text-sky-400">{p.step}</div>
-                  <div className="text-sm font-bold mt-0.5">{p.name}</div>
-                  <p className="text-xs text-[#3d5163] dark:text-[#cbd5e1] mt-1 leading-relaxed">{p.detail}</p>
+                <div
+                  key={p.step}
+                  className="rounded-2xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 p-5 shadow-md"
+                >
+                  <div className="text-xs font-mono font-bold text-[#0284c7] dark:text-sky-400">{p.step}</div>
+                  <div className="text-sm font-bold mt-1">{p.name}</div>
+                  <p className="text-xs text-[#3d5163] dark:text-slate-300 mt-1.5 leading-relaxed">{p.detail}</p>
                 </div>
               ))}
             </div>
 
-            <div className="rounded-2xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 overflow-hidden shadow-lg">
-              <div className="px-5 py-3 border-b border-black/10 dark:border-white/10 text-sm font-semibold">
-                Supported Input &amp; Export Formats
+            <div className="rounded-3xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 overflow-hidden shadow-xl">
+              <div className="px-6 py-4 border-b border-black/10 dark:border-white/10 text-sm font-bold">
+                Supported input and export formats
               </div>
               <div className="divide-y divide-black/10 dark:divide-white/10">
                 {FORMATS.map((f) => (
-                  <div key={f.label} className="grid grid-cols-1 sm:grid-cols-12 gap-2 px-5 py-3">
+                  <div key={f.label} className="grid grid-cols-1 sm:grid-cols-12 gap-2 px-6 py-3.5">
                     <div className="sm:col-span-3 font-mono text-xs font-semibold text-[#0284c7] dark:text-sky-400">
                       {f.label}
                     </div>
-                    <div className="sm:col-span-9 text-xs sm:text-[13px] text-[#3d5163] dark:text-[#cbd5e1]">
+                    <div className="sm:col-span-9 text-xs sm:text-[13px] text-[#3d5163] dark:text-slate-300">
                       {f.value}
                     </div>
                   </div>
@@ -393,25 +409,19 @@ export default function AboutPage() {
 
         {/* Closing CTA */}
         <Reveal>
-          <section className="text-center rounded-3xl bg-white/85 dark:bg-[#0f172a]/85 backdrop-blur-md border border-black/10 dark:border-white/15 p-8 shadow-xl space-y-4">
+          <section className="text-center rounded-3xl bg-white/88 dark:bg-[#0f172a]/88 backdrop-blur-xl border border-black/10 dark:border-white/15 p-9 shadow-xl space-y-4">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Stop guessing what the client meant.
             </h2>
-            <p className="text-sm text-[#3d5163] dark:text-[#cbd5e1] max-w-md mx-auto">
-              Open the Workbench with the Judge Demo or sign in to save rooms, custom rules, and locked SOWs.
+            <p className="text-sm text-[#3d5163] dark:text-slate-300 max-w-md mx-auto">
+              Audit your next client brief in seconds with exact quote verification and ready-to-send questions.
             </p>
-            <div className="flex flex-wrap justify-center gap-3">
+            <div className="pt-1">
               <Link
                 href="/login"
-                className="px-7 py-3 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-sm font-semibold shadow-lg hover:opacity-90 transition-opacity"
+                className="inline-flex items-center px-7 py-3 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-sm font-semibold shadow-lg hover:opacity-90 transition-opacity"
               >
-                Try Lockinn Now
-              </Link>
-              <Link
-                href="/"
-                className="px-6 py-3 rounded-full border border-black/15 dark:border-white/20 text-sm font-semibold hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              >
-                Back to Home
+                Open Workbench
               </Link>
             </div>
           </section>
