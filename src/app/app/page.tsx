@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -33,14 +34,14 @@ import {
   User,
   X,
 } from "lucide-react";
-import { AuthModal } from "@/components/AuthModal";
+const AuthModal = dynamic(() => import("@/components/AuthModal").then((m) => m.AuthModal), { ssr: false });
 import { BriefEditorPane } from "@/components/BriefEditorPane";
-import { PrintableSow } from "@/components/PrintableSow";
+const PrintableSow = dynamic(() => import("@/components/PrintableSow").then((m) => m.PrintableSow), { ssr: false });
 import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection";
 import { RedlineSourcePane } from "@/components/RedlineSourcePane";
 import { ScopeReadinessPanel } from "@/components/ScopeReadinessPanel";
 import { SkyBackdrop } from "@/components/SkyBackdrop";
-import { StudioRulesModal } from "@/components/StudioRulesModal";
+const StudioRulesModal = dynamic(() => import("@/components/StudioRulesModal").then((m) => m.StudioRulesModal), { ssr: false });
 import { WorkspaceSidebar, type SidebarSession } from "@/components/WorkspaceSidebar";
 import { runDeterministicAudit } from "@/lib/briefready/deterministicEngine";
 import { estimateEffort } from "@/lib/briefready/effortEstimator";

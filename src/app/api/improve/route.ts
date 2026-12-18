@@ -3,6 +3,8 @@ import { z } from "zod";
 import { cleanVoiceOrHinglish } from "@/lib/briefready/transcriptCleaner";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 
+export const maxDuration = 25;
+
 const ImproveSchema = z.object({
   rawText: z.string().trim().min(3, "Enter at least a few words to improve.").max(12000),
 });
