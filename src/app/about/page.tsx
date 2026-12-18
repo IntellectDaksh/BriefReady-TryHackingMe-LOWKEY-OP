@@ -3,25 +3,45 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
+  Activity,
+  AudioLines,
+  BarChart3,
   CheckCircle2,
+  ChevronRight,
+  Cpu,
   FileDown,
+  FileText,
+  GitBranch,
+  Layers,
+  Link2,
   Lock,
+  MessageSquareWarning,
+  Mic,
   Moon,
+  Send,
+  ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Sun,
+  TrendingUp,
+  Wallet,
 } from 'lucide-react';
 import { SkyBackdrop } from '@/components/SkyBackdrop';
+
+const GLASS =
+  'bg-white/38 dark:bg-[#0c1629]/42 backdrop-blur-2xl border border-white/60 dark:border-white/15 shadow-[0_8px_32px_rgba(9,21,32,0.08),inset_0_1px_0_rgba(255,255,255,0.75)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.12)]';
+
+const GLASS_STRONG =
+  'bg-white/48 dark:bg-[#0c1629]/55 backdrop-blur-2xl border border-white/70 dark:border-white/20 shadow-[0_12px_40px_rgba(9,21,32,0.1),inset_0_1px_0_rgba(255,255,255,0.85)] dark:shadow-[0_14px_42px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.16)]';
 
 function Reveal({
   children,
   className = '',
   delay = 0,
-  direction = 'up',
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
-  direction?: 'up' | 'left' | 'right';
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
@@ -42,19 +62,12 @@ function Reveal({
     return () => obs.disconnect();
   }, []);
 
-  const hiddenTransform =
-    direction === 'left'
-      ? '-translate-x-6'
-      : direction === 'right'
-        ? 'translate-x-6'
-        : 'translate-y-6';
-
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delay}ms` }}
       className={`motion-safe:transition-all motion-safe:duration-700 motion-safe:ease-out will-change-transform ${
-        visible ? 'opacity-100 translate-x-0 translate-y-0' : `opacity-0 ${hiddenTransform}`
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'
       } ${className}`}
     >
       {children}
@@ -63,250 +76,160 @@ function Reveal({
 }
 
 const METRICS = [
-  { value: '146', label: 'Lexicon trigger entries' },
-  { value: '221', label: 'Benchmark briefs tested' },
-  { value: '22', label: 'Engine modules in TypeScript' },
-  { value: '8', label: 'Server-side API routes' },
-  { value: '544', label: 'Verified test assertions' },
+  { value: '146', label: 'Scope Triggers', icon: ShieldAlert },
+  { value: '221', label: 'Benchmark Briefs', icon: TrendingUp },
+  { value: '22', label: 'Engine Modules', icon: Cpu },
+  { value: '8', label: 'API Routes', icon: GitBranch },
+  { value: '544', label: 'Test Assertions', icon: BarChart3 },
 ];
 
-const COMPARISON = [
+const PROBLEMS = [
   {
-    area: 'Initial message',
-    before: 'Skim a vague one-liner and quote off assumptions.',
-    after: 'Every Confirmed item maps to an exact verbatim quote.',
-  },
-  {
-    area: 'Slang & ambiguity',
-    before: 'Miss words like ASAP, modern, pookified, or brainrot.',
-    after: '146 deterministic rules catch vague phrasing immediately.',
-  },
-  {
-    area: 'Calls & Hindi voice',
-    before: 'Manual note-taking across Hinglish audio and chats.',
-    after: 'Speaker filter + browser mic + Gemini 2.5 Flash call transcription.',
-  },
-  {
-    area: 'Budget conflicts',
-    before: 'Quote $500 from turn 1 and miss $300 in turn 3.',
-    after: 'Multi-Turn Conflict Hold blocks client link sharing.',
-  },
-  {
-    area: 'Pricing & creep',
-    before: 'Flat guess with unlimited unpaid revision rounds.',
-    after: 'Calibrated hours, revision cap, 5 currencies, live creep detector.',
-  },
-  {
-    area: 'Sign-off proof',
-    before: 'Approval buried inside random WhatsApp replies.',
-    after: 'PIN-protected /intake link, studio SOW PDF, SHA-256 hash.',
-  },
-];
-
-const STAGES = [
-  {
-    id: 'intake',
     code: '01',
-    label: 'Intake & Audio',
-    title: 'Capture briefs from any messy channel',
-    summary:
-      'Paste raw emails, Slack or WhatsApp threads, upload PDF/DOCX/TXT files, run Tesseract OCR on screenshots, dictate in English or Hindi/Hinglish, or click Record Call to transcribe a Discord, Meet, or Zoom tab directly via Gemini 2.5 Flash.',
-    points: [
-      'WhatsApp/email timestamp parser strips freelancer replies automatically.',
-      'Mid-thread edit detector catches superseded budgets and changed dates.',
-      'One-click AI Improve tightens clarity without inventing scope.',
-      'Includes built-in Web, Branding, Video, Copy, and Payment App + KYC examples.',
-    ],
-    previewLabel: 'Raw thread parsed',
-    preview: (
-      <div className="space-y-3 text-xs sm:text-sm">
-        <div className="p-3.5 rounded-xl bg-black/[0.04] dark:bg-white/[0.05] border border-black/10 dark:border-white/10 font-mono text-xs leading-relaxed">
-          <div className="opacity-45 line-through">
-            [10:12 AM, You]: I can send a rough quote tonight.
-          </div>
-          <div className="mt-1.5">
-            [10:14 AM, Client]: Need a{' '}
-            <mark className="bg-amber-200/90 dark:bg-amber-400/25 text-[#091520] dark:text-amber-100 px-1 rounded">
-              modern
-            </mark>{' '}
-            site{' '}
-            <mark className="bg-rose-200/90 dark:bg-rose-400/25 text-[#091520] dark:text-rose-100 px-1 rounded">
-              ASAP
-            </mark>
-            . Contact form and maybe KYC payments later.
-          </div>
-        </div>
-        <div className="grid grid-cols-3 gap-2 text-xs">
-          <div className="p-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/25">
-            <div className="font-semibold text-emerald-800 dark:text-emerald-300">Confirmed</div>
-            <div className="mt-0.5 text-[#2c3f50] dark:text-slate-200">Contact form</div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-amber-500/12 border border-amber-500/25">
-            <div className="font-semibold text-amber-800 dark:text-amber-300">Unclear</div>
-            <div className="mt-0.5 text-[#2c3f50] dark:text-slate-200">modern, ASAP</div>
-          </div>
-          <div className="p-2.5 rounded-xl bg-rose-500/12 border border-rose-500/25">
-            <div className="font-semibold text-rose-800 dark:text-rose-300">Missing</div>
-            <div className="mt-0.5 text-[#2c3f50] dark:text-slate-200">Budget, date, pages</div>
-          </div>
-        </div>
-      </div>
-    ),
+    title: 'Slang & Ambiguity',
+    desc: 'Unverified client phrasing like "ASAP", "modern", "pookified", "brainrot", or "pocket-friendly".',
+    icon: MessageSquareWarning,
   },
   {
-    id: 'council',
     code: '02',
-    label: '3-Agent Council',
-    title: 'Three AI perspectives debate before you quote',
-    summary:
-      'Instead of trusting one agreeable prompt, Lockinn runs Extractor, Skeptic, and Judge in sequence alongside deterministic character-span verification. Anything unsupported by exact client text downgrades to Unclear automatically.',
-    points: [
-      'Extractor isolates verbatim deliverables, budgets, and timelines.',
-      'Skeptic flags subjective terms, slang, unpriced integrations, and KYC gaps.',
-      'Judge calculates readiness and issues the Safe-to-Quote verdict.',
-      'Rule-based engine guarantees output even if external AI quotas fail.',
-    ],
-    previewLabel: 'Sequential council verdict',
-    preview: (
-      <div className="space-y-2.5 text-xs sm:text-[13px]">
-        <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex gap-3">
-          <span className="font-mono font-bold text-emerald-800 dark:text-emerald-300 w-20 shrink-0">
-            Extractor
-          </span>
-          <span className="text-[#2c3f50] dark:text-slate-200">
-            Anchored &ldquo;Contact form&rdquo; (exact span verified). Zero budget figure found.
-          </span>
-        </div>
-        <div className="p-3 rounded-xl bg-amber-500/12 border border-amber-500/25 flex gap-3">
-          <span className="font-mono font-bold text-amber-800 dark:text-amber-300 w-20 shrink-0">
-            Skeptic
-          </span>
-          <span className="text-[#2c3f50] dark:text-slate-200">
-            &ldquo;KYC payments later&rdquo; hides compliance scope. &ldquo;modern&rdquo; lacks visual refs.
-          </span>
-        </div>
-        <div className="p-3 rounded-xl bg-sky-500/12 border border-sky-500/25 flex gap-3">
-          <span className="font-mono font-bold text-sky-800 dark:text-sky-300 w-20 shrink-0">
-            Judge
-          </span>
-          <span className="text-[#2c3f50] dark:text-slate-200">
-            Hold fixed quote (38% ready). Send 3 P1 blocker questions first.
-          </span>
-        </div>
-      </div>
-    ),
+    title: 'Fragmented Channels',
+    desc: 'Decisions split across WhatsApp threads, Slack replies, emails, PDFs, and screenshots.',
+    icon: Link2,
   },
   {
-    id: 'lock',
     code: '03',
-    label: 'Clarify & Lock',
-    title: 'Align questions, price across currencies, and lock SOW',
-    summary:
-      'Group questions by severity (P1 Blocker, P2 Scope, P3 Nice-to-Have), toggle tone (Friendly, Formal, Firm), send via Gmail/WhatsApp/Slack or PIN-protected /intake/[id] link, convert quotes across 5 currencies, and export studio-branded SOW PDFs locked with SHA-256.',
-    points: [
-      'Editable popup composer formats copy-ready questions with proper paragraphs.',
-      'Studio Settings stores hourly rate, effort accuracy, custom words, exclusions, and logo.',
-      'IP ownership, late-fee, and kill-fee clauses merge into every SOW PDF.',
-      'Export to PDF, Word (.doc), Brief JSON, Linear JSON, Jira CSV, Notion MD, Contract Packet.',
-    ],
-    previewLabel: 'Locked output & exports',
-    preview: (
-      <div className="space-y-3 text-xs">
-        <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            SHA-256 SOW Sign-Off Locked
-          </span>
-          <span className="font-mono opacity-75">e94f...2a81</span>
-        </div>
-        <div className="flex flex-wrap gap-1.5">
-          {['SOW PDF', 'Word (.doc)', 'Brief JSON', 'Linear JSON', 'Jira CSV', 'Notion MD'].map(
-            (fmt) => (
-              <span
-                key={fmt}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/10 dark:border-white/12 font-mono text-[11px]"
-              >
-                <FileDown className="w-3 h-3 text-[#0284c7] dark:text-sky-400" />
-                {fmt}
-              </span>
-            )
-          )}
-        </div>
-        <div className="font-mono text-[11px] text-[#3d5163] dark:text-slate-300">
-          Live currencies: USD / INR / EUR / GBP / AUD
-        </div>
-      </div>
-    ),
+    title: 'Budget Conflicts',
+    desc: 'Hidden contradictions such as $500 in turn 1 versus $300 in turn 3 before quoting.',
+    icon: Wallet,
   },
+  {
+    code: '04',
+    title: 'Scope Creep',
+    desc: 'Uncapped revisions, extra pages, and hidden KYC or payment compliance asks.',
+    icon: Lock,
+  },
+  {
+    code: '05',
+    title: 'Voice & Audio',
+    desc: 'Hindi and Hinglish voice notes and live calls with spoken promises never logged.',
+    icon: AudioLines,
+  },
+  {
+    code: '06',
+    title: 'Unverifiable Sign-offs',
+    desc: 'Buried chat approvals with zero tamper-evident proof of agreed deliverables.',
+    icon: FileText,
+  },
+];
+
+const ARCH_NODES = [
+  { title: 'Client Input', sub: 'Chat, Voice, PDF, OCR', icon: Mic },
+  { title: 'Next.js API Router', sub: '8 routes + JWT auth', icon: Layers },
+  { title: 'Hybrid Engine', sub: 'Gemini 2.5 + 146 rules', icon: Cpu },
+  { title: 'Span Verifier', sub: 'Exact quote + 3 agents', icon: ShieldCheck },
+  { title: 'Conflict Hold', sub: 'Multi-turn safety gate', icon: ShieldAlert },
+  { title: 'Supabase & SOW', sub: 'RLS, SHA-256, 7 exports', icon: CheckCircle2 },
 ];
 
 const API_ROUTES = [
-  { route: 'POST /api/audit', purpose: 'Runs hybrid Gemini + 146-term deterministic audit, span verification, and council debate.' },
-  { route: 'POST /api/improve', purpose: 'Tightens grammar and structure of raw client briefs without inventing scope.' },
-  { route: 'POST /api/transcribe', purpose: 'Server-side Gemini audio transcription for recorded WebM call blobs.' },
-  { route: 'GET/POST /api/studio', purpose: 'Persists hourly rate, effort accuracy, custom lexicon, exclusions, and studio logo.' },
-  { route: 'GET/POST /api/rooms', purpose: 'Creates and lists JWT-authenticated, RLS-isolated project rooms.' },
-  { route: 'GET/PATCH/DELETE /api/rooms/[id]', purpose: 'Loads, updates, or deletes an owner-verified project room.' },
-  { route: 'GET/POST /api/rooms/[id]/intake', purpose: 'Serves PIN/expiry-gated client intake links and merges answers back.' },
-  { route: 'POST /api/rooms/[id]/signoff', purpose: 'Writes immutable SHA-256 SOW sign-off receipt for approved scope.' },
+  {
+    route: 'POST /api/audit',
+    desc: 'Runs hybrid Gemini 2.5 Flash + 146-term deterministic audit, span verification, and council debate.',
+  },
+  {
+    route: 'POST /api/improve',
+    desc: 'Tightens grammar and structure of raw client briefs without inventing unstated requirements.',
+  },
+  {
+    route: 'POST /api/transcribe',
+    desc: 'Server-side Gemini audio transcription for recorded WebM call blobs from Discord, Meet, or Zoom.',
+  },
+  {
+    route: 'GET/POST /api/studio',
+    desc: 'Persists default hourly rate, effort accuracy, custom warning words, PDF exclusions, and logo.',
+  },
+  {
+    route: 'GET/POST /api/rooms',
+    desc: 'Creates and lists JWT-authenticated, RLS-isolated project rooms per user account.',
+  },
+  {
+    route: 'GET/PATCH/DELETE /api/rooms/[id]',
+    desc: 'Loads, updates, or deletes an owner-verified project room and revision history.',
+  },
+  {
+    route: 'GET/POST /api/rooms/[id]/intake',
+    desc: 'Serves PIN- and expiry-gated client intake links and merges submitted replies back safely.',
+  },
+  {
+    route: 'POST /api/rooms/[id]/signoff',
+    desc: 'Writes immutable SHA-256 SOW sign-off hash receipts for approved scope locks.',
+  },
+];
+
+const VERIFICATION_ROWS = [
+  { label: 'Exact-span quote match', badge: 'Confirmed only', tone: 'bg-emerald-500/18 text-emerald-800 dark:text-emerald-300 border-emerald-500/25' },
+  { label: 'Row Level Security (RLS)', badge: 'Per-user isolated', tone: 'bg-sky-500/18 text-sky-800 dark:text-sky-300 border-sky-500/25' },
+  { label: 'JWT Bearer authentication', badge: 'Server verified', tone: 'bg-indigo-500/18 text-indigo-800 dark:text-indigo-300 border-indigo-500/25' },
+  { label: 'Multi-turn Conflict Hold', badge: 'Blocks bad links', tone: 'bg-amber-500/18 text-amber-800 dark:text-amber-300 border-amber-500/25' },
+  { label: 'Tamper-proof sign-offs', badge: 'SHA-256 hash', tone: 'bg-rose-500/18 text-rose-800 dark:text-rose-300 border-rose-500/25' },
 ];
 
 const DATASET_BARS = [
-  { name: 'Benchmark brief suite (tests/benchmark_library.ts)', count: 221, pct: 100, note: 'Web, Branding, Video, Copy, Payment App & KYC' },
-  { name: 'Vagueness & slang lexicon (src/lib/briefready/lexicon.ts)', count: 146, pct: 66, note: 'Ambiguous adjectives, deadlines, Gen-Z slang, Hinglish' },
-  { name: 'Verified test assertions (tests/round3.test.ts + briefready.test.ts)', count: 544, pct: 100, note: 'Span checks, conflict holds, exclusions, edge cases' },
+  { name: 'Benchmark briefs (tests/benchmark_library.ts)', count: '221', pct: 82 },
+  { name: 'Vagueness & slang lexicon (lexicon.ts)', count: '146', pct: 64 },
+  { name: 'Verified test assertions (round3 + briefready)', count: '544', pct: 96 },
 ];
 
-const FEATURE_GROUPS = [
+const FEATURE_COLS = [
   {
-    title: 'Capture & Input',
+    title: 'Capture & Audio',
     items: [
-      'Paste raw emails, Slack, and WhatsApp exports (50,000 chars)',
-      'Timestamp speaker splitter strips freelancer replies',
-      'Live browser Voice Mic with 5-bar waveform visualizer',
-      'Record Call tab audio + Gemini server-side transcription',
-      'PDF, DOCX, TXT parsing + Tesseract OCR screenshots',
-      'English, Hinglish, and Devanagari Hindi normalization',
+      'Emails, Slack, WhatsApp (50k chars)',
+      'Timestamp speaker reply filter',
+      'Live Voice Mic with waveform bars',
+      'Record Call + Gemini transcription',
+      'PDF, DOCX, TXT + Tesseract OCR',
+      'English, Hinglish & Hindi input',
     ],
   },
   {
-    title: 'Audit & Verification',
+    title: 'Audit & Debate',
     items: [
-      'Hybrid Gemini 2.5 Flash + 146-term deterministic lexicon',
-      'Exact character-span verification (no quote, no confirmation)',
-      '3-Agent AI Council Debate (Extractor, Skeptic, Judge)',
-      'Multi-Turn Conflict Hold blocks contradictory threads',
-      'Mid-thread edit detection for superseded numbers/dates',
-      'Zero-invention AI Improve button on raw briefs',
+      'Gemini 2.5 + 146-term lexicon',
+      'Exact character-span verification',
+      '3-Agent AI Council Debate',
+      'Multi-Turn Conflict Hold',
+      'Mid-thread edit detection',
+      'Zero-invention AI Improve',
     ],
   },
   {
-    title: 'Collaboration & Pricing',
+    title: 'Clarify & Pricing',
     items: [
-      'P1/P2/P3 ranked questions with severity filters',
-      'Friendly, Formal, and Firm outreach tone switcher',
-      'Direct WhatsApp, Slack, Gmail, and mailto copy actions',
-      'PIN-protected /intake/[id] client links with 7-day expiry',
-      'Live USD, INR, EUR, GBP, AUD currency conversion',
-      'Revision Cap Calculator + Live Scope Creep Detector',
+      'P1 / P2 / P3 ranked questions',
+      'Friendly / Formal / Firm tone',
+      'WhatsApp, Slack, Gmail & mailto',
+      'PIN + 7-day /intake/[id] links',
+      'USD / INR / EUR / GBP / AUD',
+      'Revision Cap + Creep Detector',
     ],
   },
   {
     title: 'Exports & Security',
     items: [
-      'Studio-branded SOW PDF with custom logo upload',
-      '1-click IP ownership, late-fee, and kill-fee clauses',
-      'Word (.doc), Brief JSON, Linear JSON, Jira CSV, Notion MD',
-      'Immutable SHA-256 sign-off hash receipt',
-      'Supabase JWT verification + Row Level Security (RLS)',
-      'Sliding-window IP rate limiting + security headers',
+      'Branded SOW PDF + studio logo',
+      'IP, late-fee & kill-fee clauses',
+      'Word (.doc) & Brief JSON',
+      'Linear JSON, Jira CSV, Notion MD',
+      'SHA-256 sign-off hash receipt',
+      'JWT + RLS + rate limiting',
     ],
   },
 ];
 
 export default function AboutPage() {
   const [isDark, setIsDark] = useState(false);
-  const [activeStage, setActiveStage] = useState(0);
+  const [showAuditPreview, setShowAuditPreview] = useState(false);
   const [scrollPct, setScrollPct] = useState(0);
 
   useEffect(() => {
@@ -350,395 +273,416 @@ export default function AboutPage() {
     doc.startViewTransition(apply);
   };
 
-  const stage = STAGES[activeStage];
-
   return (
     <div className="relative min-h-screen w-full text-[#091520] dark:text-[#f8fafc] overflow-x-clip">
       <SkyBackdrop isDark={isDark} />
 
-      {/* Top Scroll Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 z-50 h-0.5 bg-transparent pointer-events-none">
+      {/* Top Scroll Progress Line */}
+      <div className="fixed top-0 left-0 right-0 z-50 h-0.5 pointer-events-none">
         <div
-          className="h-full bg-[#091520] dark:bg-[#38bdf8] transition-all duration-150"
+          className="h-full bg-[#091520]/80 dark:bg-[#38bdf8] transition-all duration-150"
           style={{ width: `${scrollPct}%` }}
         />
       </div>
 
-      {/* Fixed Floating Pill Navigation (Matches Home & Workbench) */}
-      <div className="fixed top-4 left-0 right-0 z-40 px-4 flex justify-center pointer-events-none">
-        <nav className="pointer-events-auto flex items-center gap-1 p-1.5 rounded-full bg-white/85 dark:bg-[#0d172a]/85 backdrop-blur-xl border border-black/10 dark:border-white/15 shadow-lg text-[13px] font-medium">
-          <Link href="/" className="px-4 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
-            Home
+      {/* Wide Frosted Glass Navigation Bar */}
+      <div className="fixed top-4 left-0 right-0 z-40 px-4 sm:px-8 flex justify-center pointer-events-none">
+        <nav
+          className={`pointer-events-auto w-full max-w-6xl rounded-full px-4 sm:px-6 h-13 flex items-center justify-between gap-4 text-[13px] font-medium ${GLASS_STRONG}`}
+        >
+          <Link href="/" className="font-bold text-[15px] tracking-tight">
+            Lockinn
           </Link>
-          <span className="px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] font-semibold">
-            About
-          </span>
-          <Link href="/login" className="px-4 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
-            Sign in
-          </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-          >
-            {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            <span>Theme</span>
-          </button>
+
+          <div className="hidden md:flex items-center gap-1">
+            <Link href="/" className="px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              Home
+            </Link>
+            <span className="px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-white/15 font-semibold shadow-sm">
+              About
+            </span>
+            <a href="#architecture" className="px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              Architecture
+            </a>
+            <a href="#dataset" className="px-3.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              Dataset
+            </a>
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+            >
+              {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            </button>
+            <Link href="/login" className="hidden sm:inline-block px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 transition-colors">
+              Sign in
+            </Link>
+            <Link
+              href="/login"
+              className="px-4 py-1.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-xs font-semibold hover:opacity-90 transition-opacity"
+            >
+              Get Started
+            </Link>
+          </div>
         </nav>
       </div>
 
-      {/* Full-Width Glass Container Flow */}
-      <main className="relative z-20 w-full max-w-[1400px] mx-auto px-4 sm:px-8 lg:px-12 pt-24 pb-20 space-y-8">
-        {/* 1. What It Is (Hero) */}
-        <section className="rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-10 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.06]">
-              What Lockinn is and why it exists.
+      {/* Main Content Floating Directly Over SkyBackdrop */}
+      <main className="relative z-20 max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-24 space-y-16">
+        {/* 1. Hero (Open over sky, frosted verifier visual on right) */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.08]">
+              What Lockinn is and why we exist.
             </h1>
-            <p className="text-base sm:text-lg text-[#2c3f50] dark:text-slate-200 leading-relaxed max-w-2xl">
-              Lockinn is a quote-verified scope auditor for freelancers, agencies, and builders. Paste any raw client email, WhatsApp thread, screenshot, Hindi or Hinglish voice note, or live call recording. Lockinn pins every confirmed deliverable to exact client words, flags missing decisions, and locks an exportable Statement of Work before work begins.
+            <p className="text-sm sm:text-[15.5px] font-semibold text-[#091520]/90 dark:text-white/95">
+              The quote-verified scope auditor for freelance and agency work.
+            </p>
+            <p className="text-sm text-[#1e3246] dark:text-slate-200 leading-relaxed max-w-xl">
+              In freelance and agency work, the greatest risk is not building — it is building the wrong thing based on assumptions. Lockinn audits messy briefs, WhatsApp chats, Hindi voice notes, and live calls into verified Statements of Work before a single line of work is written.
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <Link
                 href="/login"
-                className="px-6 py-3 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-sm font-semibold shadow-md hover:opacity-90 transition-opacity"
+                className="px-5 py-2.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-xs sm:text-sm font-semibold shadow-lg hover:opacity-90 transition-opacity"
               >
                 Open Workbench
               </Link>
               <a
                 href="#architecture"
-                className="px-6 py-3 rounded-full bg-white/75 dark:bg-white/10 border border-black/12 dark:border-white/20 text-sm font-semibold hover:bg-white dark:hover:bg-white/15 transition-colors"
+                className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold hover:bg-white/55 dark:hover:bg-white/15 transition-colors ${GLASS}`}
               >
                 Explore Architecture
               </a>
             </div>
           </div>
 
-          <div className="lg:col-span-5 rounded-2xl bg-[#f8fafc]/95 dark:bg-[#081020]/90 border border-black/10 dark:border-white/12 overflow-hidden shadow-inner">
-            <div className="px-4 py-2.5 border-b border-black/8 dark:border-white/10 flex items-center justify-between text-xs font-mono text-[#5a6b7a] dark:text-slate-400">
-              <span>Live audit specimen</span>
-              <span className="text-amber-700 dark:text-amber-300 font-semibold">38% ready</span>
-            </div>
-            <div className="p-5 space-y-4">
-              <p className="text-[15px] leading-relaxed">
-                &ldquo;Build a{' '}
-                <mark className="bg-amber-200/90 dark:bg-amber-400/25 text-[#091520] dark:text-amber-100 px-1.5 py-0.5 rounded">
-                  modern
-                </mark>{' '}
-                website{' '}
-                <mark className="bg-rose-200/90 dark:bg-rose-400/25 text-[#091520] dark:text-rose-100 px-1.5 py-0.5 rounded">
-                  quickly
-                </mark>
-                . Needs a{' '}
-                <mark className="bg-emerald-200/90 dark:bg-emerald-400/25 text-[#091520] dark:text-emerald-100 px-1.5 py-0.5 rounded font-medium">
-                  contact form
-                </mark>
-                .&rdquo;
-              </p>
-              <div className="divide-y divide-black/8 dark:divide-white/10 border-t border-black/8 dark:border-white/10 text-xs">
-                <div className="py-2.5 flex justify-between gap-2">
-                  <span>Contact form</span>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-semibold">
-                    Confirmed
-                  </span>
-                </div>
-                <div className="py-2.5 flex justify-between gap-2">
-                  <span>Visual reference (&ldquo;modern&rdquo;)</span>
-                  <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold">
-                    Unclear
-                  </span>
-                </div>
-                <div className="py-2.5 flex justify-between gap-2">
-                  <span>Exact deadline &amp; budget cap</span>
-                  <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 font-semibold">
-                    Missing
-                  </span>
-                </div>
+          {/* Right Frosted Scope Verifier Visual */}
+          <div className="lg:col-span-6">
+            <div className={`rounded-3xl p-5 sm:p-6 ${GLASS_STRONG}`}>
+              <div className="text-[11px] font-mono uppercase tracking-wider text-[#3d5163] dark:text-slate-300 mb-4">
+                The Scope Verifier
               </div>
-            </div>
-          </div>
+              <div className="grid grid-cols-12 items-center gap-2">
+                {/* Sources */}
+                <div className="col-span-4 space-y-2.5">
+                  {[
+                    { label: 'WhatsApp audio', color: 'text-emerald-600 dark:text-emerald-400' },
+                    { label: 'Slack & email', color: 'text-sky-600 dark:text-sky-400' },
+                    { label: 'Raw PDF / OCR', color: 'text-amber-600 dark:text-amber-400' },
+                  ].map((src) => (
+                    <div
+                      key={src.label}
+                      className="rounded-xl px-2.5 py-2.5 bg-white/55 dark:bg-white/8 border border-white/70 dark:border-white/15 text-center shadow-sm"
+                    >
+                      <Activity className={`w-4 h-4 mx-auto mb-1 ${src.color}`} />
+                      <div className="text-[10.5px] font-medium leading-tight">{src.label}</div>
+                    </div>
+                  ))}
+                </div>
 
-          {/* Verified Numbers Bar */}
-          <div className="lg:col-span-12 pt-6 border-t border-black/10 dark:border-white/12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6">
-            {METRICS.map((m) => (
-              <div key={m.label}>
-                <div className="text-3xl font-bold font-mono tracking-tight">{m.value}</div>
-                <div className="text-xs text-[#3d5163] dark:text-slate-300 mt-0.5">{m.label}</div>
+                {/* Center Audit Engine */}
+                <div className="col-span-4 flex flex-col items-center justify-center relative">
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-300/60 via-white/70 to-emerald-300/60 dark:from-sky-500/35 dark:via-indigo-400/25 dark:to-emerald-400/35 border border-white/80 dark:border-white/25 backdrop-blur-xl shadow-lg flex items-center justify-center rotate-6">
+                    <ShieldCheck className="w-9 h-9 text-[#091520] dark:text-white -rotate-6" />
+                  </div>
+                  <div className="text-[11px] font-bold text-center mt-2.5 leading-tight">
+                    Lockinn
+                    <br />
+                    Audit Engine
+                  </div>
+                </div>
+
+                {/* Outputs */}
+                <div className="col-span-4 space-y-2.5">
+                  {[
+                    { title: 'Scope & SOW', tag: 'Verified' },
+                    { title: 'SHA-256 Lock', tag: 'Signed' },
+                  ].map((out) => (
+                    <div
+                      key={out.title}
+                      className="rounded-xl p-2.5 bg-white/60 dark:bg-white/8 border border-white/75 dark:border-white/15 shadow-sm space-y-1.5"
+                    >
+                      <div className="text-[11px] font-bold">{out.title}</div>
+                      <div className="h-1.5 rounded bg-black/10 dark:bg-white/15 w-4/5" />
+                      <div className="h-1.5 rounded bg-black/10 dark:bg-white/15 w-3/5" />
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/18 text-emerald-800 dark:text-emerald-300 text-[9.5px] font-semibold">
+                        <CheckCircle2 className="w-2.5 h-2.5" />
+                        {out.tag}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </section>
 
-        {/* 2. The Problem */}
+        {/* 2. 5-Tile Frosted Metrics Strip */}
         <Reveal>
-          <section className="rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-10 space-y-6">
-            <div className="max-w-3xl space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">The problem</h2>
-              <p className="text-sm sm:text-base text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                Most freelance and agency disputes happen before a single line of code or design is created. Clients send fragmented WhatsApp threads, Hinglish voice notes, or one-line requests. Teams fill the blanks with silent assumptions, quote a fixed price too early, and absorb unpaid scope creep weeks later.
-              </p>
-            </div>
-            <div className="overflow-x-auto border-t border-black/10 dark:border-white/12">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-black/10 dark:border-white/12 text-xs font-mono uppercase tracking-wider text-[#5a6b7a] dark:text-slate-400">
-                    <th className="py-3 pr-6 w-44">Stage</th>
-                    <th className="py-3 pr-6">Without Lockinn</th>
-                    <th className="py-3">With Lockinn</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-black/8 dark:divide-white/8">
-                  {COMPARISON.map((row) => (
-                    <tr key={row.area}>
-                      <td className="py-3 pr-6 font-semibold">{row.area}</td>
-                      <td className="py-3 pr-6 text-[#5a6b7a] dark:text-slate-400">{row.before}</td>
-                      <td className="py-3 font-medium">{row.after}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </Reveal>
-
-        {/* 3. The Solution (Interactive 3-Stage Walkthrough) */}
-        <Reveal>
-          <section className="rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-10 space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-              <div className="max-w-2xl space-y-1.5">
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">The solution</h2>
-                <p className="text-sm sm:text-base text-[#2c3f50] dark:text-slate-200">
-                  A structured three-stage workflow that refuses to guess what the client meant.
-                </p>
-              </div>
-              <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-full bg-black/[0.05] dark:bg-white/[0.08] border border-black/10 dark:border-white/12 self-start">
-                {STAGES.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setActiveStage(idx)}
-                    className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                      activeStage === idx
-                        ? 'bg-[#091520] dark:bg-white text-white dark:text-[#091520] shadow-sm'
-                        : 'text-[#3d5163] dark:text-slate-300 hover:text-[#091520] dark:hover:text-white'
-                    }`}
-                  >
-                    {s.code} {s.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4 border-t border-black/10 dark:border-white/12">
-              <div className="lg:col-span-6 space-y-4">
-                <h3 className="text-xl sm:text-2xl font-bold tracking-tight">{stage.title}</h3>
-                <p className="text-sm text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                  {stage.summary}
-                </p>
-                <ul className="space-y-2 text-sm text-[#1e3246] dark:text-slate-200">
-                  {stage.points.map((p) => (
-                    <li key={p} className="flex items-start gap-2.5">
-                      <ShieldCheck className="w-4 h-4 text-[#0284c7] dark:text-sky-400 shrink-0 mt-0.5" />
-                      <span>{p}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="lg:col-span-6 rounded-2xl bg-[#f8fafc]/95 dark:bg-[#081020]/90 border border-black/10 dark:border-white/12 p-5 space-y-3">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-[#5a6b7a] dark:text-slate-400">
-                  {stage.previewLabel}
-                </div>
-                {stage.preview}
-              </div>
-            </div>
-          </section>
-        </Reveal>
-
-        {/* 4. Architecture (Visual SVG Diagram + API Routes) */}
-        <Reveal>
-          <section
-            id="architecture"
-            className="scroll-mt-24 rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-10 space-y-7"
-          >
-            <div className="max-w-3xl space-y-2">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">System architecture</h2>
-              <p className="text-sm sm:text-base text-[#2c3f50] dark:text-slate-200">
-                Built with Next.js 15 App Router, React 19, TypeScript, Gemini 2.5 Flash, Supabase PostgreSQL with Row Level Security, Tesseract OCR, and Vercel serverless functions.
-              </p>
-            </div>
-
-            {/* Clean Responsive Architecture Flow Diagram */}
-            <div className="overflow-x-auto pb-2">
-              <svg
-                viewBox="0 0 1120 156"
-                className="w-full min-w-[780px] h-auto"
-                role="img"
-                aria-label="Lockinn system architecture pipeline"
-              >
-                <defs>
-                  <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 Z" fill="currentColor" opacity="0.55" />
-                  </marker>
-                </defs>
-                {[
-                  { x: 10, title: 'Client Input', sub: 'Chat, Voice, Call, PDF, OCR' },
-                  { x: 198, title: 'Next.js API', sub: '8 routes, JWT, Rate Limit' },
-                  { x: 386, title: 'Hybrid Engine', sub: 'Gemini 2.5 + 146 Rules' },
-                  { x: 574, title: 'Span Verifier', sub: 'Exact Quote + 3 Agents' },
-                  { x: 762, title: 'Conflict Hold', sub: 'Multi-turn Safety Gate' },
-                  { x: 950, title: 'Supabase & SOW', sub: 'RLS, SHA-256, 7 Exports' },
-                ].map((node, i, arr) => (
-                  <g key={node.title}>
-                    <rect
-                      x={node.x}
-                      y={24}
-                      width={160}
-                      height={104}
-                      rx={16}
-                      fill={isDark ? '#0f172a' : '#f8fafc'}
-                      stroke={isDark ? 'rgba(255,255,255,0.22)' : 'rgba(9,21,32,0.16)'}
-                      strokeWidth="1.5"
-                    />
-                    <text
-                      x={node.x + 80}
-                      y={58}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fontFamily="monospace"
-                      fontWeight="700"
-                      fill={isDark ? '#38bdf8' : '#0284c7'}
-                    >
-                      0{i + 1}
-                    </text>
-                    <text
-                      x={node.x + 80}
-                      y={82}
-                      textAnchor="middle"
-                      fontSize="14"
-                      fontWeight="700"
-                      fill={isDark ? '#f8fafc' : '#091520'}
-                    >
-                      {node.title}
-                    </text>
-                    <text
-                      x={node.x + 80}
-                      y={104}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fill={isDark ? '#cbd5e1' : '#3d5163'}
-                    >
-                      {node.sub}
-                    </text>
-                    {i < arr.length - 1 && (
-                      <line
-                        x1={node.x + 162}
-                        y1={76}
-                        x2={node.x + 186}
-                        y2={76}
-                        stroke={isDark ? '#94a3b8' : '#334155'}
-                        strokeWidth="1.5"
-                        markerEnd="url(#arrow)"
-                      />
-                    )}
-                  </g>
-                ))}
-              </svg>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-              {API_ROUTES.map((r) => (
+          <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
+            {METRICS.map((m) => {
+              const Icon = m.icon;
+              return (
                 <div
-                  key={r.route}
-                  className="p-3.5 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/8 dark:border-white/10"
+                  key={m.label}
+                  className={`rounded-2xl px-4 py-4 flex items-center justify-between gap-2 ${GLASS}`}
                 >
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold tracking-tight font-mono">
+                      {m.value}
+                    </div>
+                    <div className="text-[11px] text-[#2c3f50] dark:text-slate-300 mt-0.5">
+                      {m.label}
+                    </div>
+                  </div>
+                  <Icon className="w-5 h-5 text-[#091520]/50 dark:text-white/50 shrink-0" />
+                </div>
+              );
+            })}
+          </section>
+        </Reveal>
+
+        {/* 3. The Problem (6 Frosted Tiles) */}
+        <Reveal>
+          <section className="space-y-5">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">The Problem</h2>
+              <p className="text-sm text-[#1e3246] dark:text-slate-200 mt-1">
+                Where projects break before a single deliverable even starts.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {PROBLEMS.map((p, idx) => {
+                const Icon = p.icon;
+                return (
+                  <Reveal key={p.code} delay={idx * 45}>
+                    <div className={`h-full rounded-2xl p-5 flex flex-col justify-between gap-4 ${GLASS}`}>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <h3 className="text-sm sm:text-[15px] font-bold">
+                            {p.code} / {p.title}
+                          </h3>
+                          <Icon className="w-4 h-4 text-[#091520]/60 dark:text-white/60 shrink-0" />
+                        </div>
+                        <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                          {p.desc}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-[10.5px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/20">
+                          Flagged
+                        </span>
+                        <ChevronRight className="w-3 h-3 opacity-45" />
+                        <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/20">
+                          Lockinn resolved
+                        </span>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </section>
+        </Reveal>
+
+        {/* 4. The Solution (3 Connected Frosted Workflow Cards) */}
+        <Reveal>
+          <section className="space-y-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">The Solution</h2>
+                <p className="text-sm text-[#1e3246] dark:text-slate-200 mt-1">
+                  Deterministic scope verification, from messy brief to signed contract.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-medium">
+                {['01 Intake & Audio', '02 3-Agent Council', '03 Clarify & Lock'].map((tag) => (
+                  <span key={tag} className={`px-3 py-1 rounded-full ${GLASS}`}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+              {/* CAPTURE */}
+              <div className={`rounded-2xl p-6 space-y-3 ${GLASS}`}>
+                <Send className="w-5 h-5 text-[#091520] dark:text-white" />
+                <h3 className="text-sm font-bold tracking-wide uppercase">Capture</h3>
+                <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                  Intake from live Discord/Meet calls, Hindi/Hinglish voice notes, Slack, WhatsApp, PDFs, DOCX, and OCR screenshots.
+                </p>
+                <div className="flex flex-wrap gap-1.5 pt-1 text-[10.5px] font-mono">
+                  {['WhatsApp', 'Voice', 'Call', 'PDF', 'OCR'].map((c) => (
+                    <span
+                      key={c}
+                      className="px-2 py-0.5 rounded-md bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/15"
+                    >
+                      {c}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* AUDIT & RESOLVE */}
+              <div className={`rounded-2xl p-6 space-y-3 ${GLASS_STRONG}`}>
+                <ShieldCheck className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
+                <h3 className="text-sm font-bold tracking-wide uppercase">Audit &amp; Resolve</h3>
+                <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                  Hybrid engine flags gaps, slang, and budget contradictions, then runs Extractor, Skeptic, and Judge in sequence.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowAuditPreview((v) => !v)}
+                  className="w-full text-left px-3 py-2 rounded-xl bg-white/60 dark:bg-white/10 border border-white/70 dark:border-white/15 text-[11px] font-semibold flex items-center justify-between cursor-pointer hover:bg-white/75 dark:hover:bg-white/15 transition-colors"
+                >
+                  <span>Sample council verdict</span>
+                  <ChevronRight className={`w-3.5 h-3.5 transition-transform ${showAuditPreview ? 'rotate-90' : ''}`} />
+                </button>
+                {showAuditPreview && (
+                  <div className="p-2.5 rounded-xl bg-white/60 dark:bg-black/25 text-[11px] space-y-1">
+                    <div><strong className="text-emerald-700 dark:text-emerald-300">Extractor:</strong> &ldquo;contact form&rdquo; verified.</div>
+                    <div><strong className="text-amber-700 dark:text-amber-300">Skeptic:</strong> &ldquo;modern&rdquo; &amp; &ldquo;ASAP&rdquo; unclear.</div>
+                    <div><strong className="text-sky-700 dark:text-sky-300">Judge:</strong> Hold quote until P1 answered.</div>
+                  </div>
+                )}
+              </div>
+
+              {/* LOCK */}
+              <div className={`rounded-2xl p-6 space-y-3 ${GLASS}`}>
+                <Lock className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-sm font-bold tracking-wide uppercase">Lock</h3>
+                <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                  Generate quote-verified SOW PDFs with studio branding, IP/late-fee/kill-fee clauses, 5 currencies, and SHA-256 hash.
+                </p>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/20 text-[10.5px] font-semibold">
+                  <Sparkles className="w-3 h-3" />
+                  Immutable SHA-256 sign-off
+                </div>
+              </div>
+            </div>
+          </section>
+        </Reveal>
+
+        {/* 5. System Architecture (6 Frosted Nodes + 8 API Route Tiles) */}
+        <Reveal>
+          <section id="architecture" className="scroll-mt-24 space-y-5">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">System Architecture</h2>
+              <p className="text-sm text-[#1e3246] dark:text-slate-200 mt-1">
+                Next.js 15 / React 19 / TypeScript / Gemini 2.5 Flash / Supabase PostgreSQL / Tesseract OCR
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              {ARCH_NODES.map((node, i) => {
+                const Icon = node.icon;
+                return (
+                  <div
+                    key={node.title}
+                    className={`rounded-2xl p-4 text-center space-y-2 relative ${GLASS_STRONG}`}
+                  >
+                    <div className="mx-auto w-9 h-9 rounded-xl bg-white/65 dark:bg-white/10 border border-white/75 dark:border-white/15 flex items-center justify-center">
+                      <Icon className="w-4 h-4 text-[#0284c7] dark:text-sky-400" />
+                    </div>
+                    <div className="text-xs font-bold leading-snug">{node.title}</div>
+                    <div className="text-[10.5px] text-[#3d5163] dark:text-slate-300 leading-tight">
+                      {node.sub}
+                    </div>
+                    <div className="text-[10px] font-mono opacity-45">0{i + 1}</div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {API_ROUTES.map((r) => (
+                <div key={r.route} className={`rounded-xl px-4 py-3 ${GLASS}`}>
                   <div className="font-mono text-xs font-bold text-[#0284c7] dark:text-sky-400">
                     {r.route}
                   </div>
-                  <div className="text-xs text-[#2c3f50] dark:text-slate-200 mt-1">{r.purpose}</div>
+                  <div className="text-[11.5px] text-[#2c3f50] dark:text-slate-200 mt-0.5 leading-relaxed">
+                    {r.desc}
+                  </div>
                 </div>
               ))}
             </div>
           </section>
         </Reveal>
 
-        {/* 5. Verification & Dataset Side-by-Side */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <Reveal direction="left" className="lg:col-span-6">
-            <section className="h-full rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-9 space-y-5">
-              <div className="flex items-center gap-2.5">
-                <Lock className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
-                <h2 className="text-2xl font-bold tracking-tight">Verification &amp; security</h2>
+        {/* 6. Trust & Integrity (Verification + Dataset Side by Side) */}
+        <Reveal>
+          <section id="dataset" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className={`rounded-3xl p-6 space-y-4 ${GLASS_STRONG}`}>
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="text-xl font-bold tracking-tight">Verification &amp; Security</h2>
               </div>
-              <p className="text-sm text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                Every Confirmed claim must match an exact character span in the raw request. Unsupported guesses downgrade to Unclear automatically. All backend routes enforce Supabase JWT verification, room-ownership checks, Row Level Security, and sliding-window rate limiting.
+              <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                Every Confirmed requirement must match exact words in the client request. Unsupported claims downgrade automatically to Unclear.
               </p>
-              <div className="rounded-xl p-4 bg-black/[0.03] dark:bg-white/[0.04] border border-black/8 dark:border-white/10 space-y-2.5 text-xs">
-                <div className="flex justify-between items-center gap-2">
-                  <span className="font-mono">&ldquo;contact form&rdquo;</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-semibold">
-                    Exact match: Confirmed
-                  </span>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <span className="font-mono">&ldquo;Includes 8 custom pages&rdquo;</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 font-semibold">
-                    No span: Unclear
-                  </span>
-                </div>
-                <div className="flex justify-between items-center gap-2">
-                  <span className="font-mono">$500 (turn 1) vs $300 (turn 3)</span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-800 dark:text-rose-300 font-semibold">
-                    Conflict Hold active
-                  </span>
-                </div>
-              </div>
-              <p className="text-xs font-mono text-[#3d5163] dark:text-slate-300">
-                Test suites: tests/briefready.test.ts + tests/round3.test.ts (544 passing assertions)
-              </p>
-            </section>
-          </Reveal>
-
-          <Reveal direction="right" className="lg:col-span-6">
-            <section className="h-full rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-9 space-y-5">
-              <h2 className="text-2xl font-bold tracking-tight">Dataset &amp; lexicon</h2>
-              <p className="text-sm text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                Lockinn combines Gemini 2.5 Flash with curated, repo-tracked datasets covering real client briefs, vague adjectives, Hinglish phrases, Gen-Z slang (such as pookified, brainrot, and comic timing), and Payment App + KYC compliance scenarios.
-              </p>
-              <div className="space-y-4">
-                {DATASET_BARS.map((d) => (
-                  <div key={d.name} className="space-y-1.5">
-                    <div className="flex justify-between items-baseline gap-2 text-xs">
-                      <span className="font-mono font-semibold truncate">{d.name}</span>
-                      <span className="font-mono font-bold text-[#0284c7] dark:text-sky-400 shrink-0">
-                        {d.count}
-                      </span>
-                    </div>
-                    <div className="h-2.5 rounded-full bg-black/[0.07] dark:bg-white/[0.1] overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-[#091520] dark:bg-[#38bdf8]"
-                        style={{ width: `${d.pct}%` }}
-                      />
-                    </div>
-                    <div className="text-[11px] text-[#5a6b7a] dark:text-slate-400">{d.note}</div>
+              <div className="space-y-2">
+                {VERIFICATION_ROWS.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-3 py-2 border-b border-black/8 dark:border-white/10 last:border-b-0 text-xs"
+                  >
+                    <span className="font-medium">{row.label}</span>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border ${row.tone}`}>
+                      {row.badge}
+                    </span>
                   </div>
                 ))}
               </div>
-            </section>
-          </Reveal>
-        </div>
+            </div>
 
-        {/* 6. Complete Feature List */}
+            <div className={`rounded-3xl p-6 space-y-4 ${GLASS_STRONG}`}>
+              <div className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-[#0284c7] dark:text-sky-400" />
+                <h2 className="text-xl font-bold tracking-tight">Dataset &amp; Lexicon</h2>
+              </div>
+              <p className="text-xs text-[#2c3f50] dark:text-slate-200 leading-relaxed">
+                Curated in-repo datasets spanning Web, Branding, Video, Copy, Payment App &amp; KYC compliance, Hinglish phrases, and Gen-Z slang (pookified, brainrot, comic timing).
+              </p>
+              <div className="space-y-4 pt-1">
+                {DATASET_BARS.map((bar) => (
+                  <div key={bar.name} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium truncate">{bar.name}</span>
+                      <span className="font-mono font-bold text-[#0284c7] dark:text-sky-400">
+                        {bar.count}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#091520] to-[#0284c7] dark:from-[#38bdf8] dark:to-[#34d399]"
+                        style={{ width: `${bar.pct}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        </Reveal>
+
+        {/* 7. Shipped Features (4 Frosted Columns) */}
         <Reveal>
-          <section className="rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-7 sm:p-10 space-y-6">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">Shipped features</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {FEATURE_GROUPS.map((group) => (
-                <div key={group.title} className="space-y-3">
-                  <h3 className="text-sm font-bold pb-2 border-b border-black/10 dark:border-white/12">
-                    {group.title}
+          <section className={`rounded-3xl p-6 sm:p-8 space-y-5 ${GLASS}`}>
+            <h2 className="text-2xl font-bold tracking-tight">Shipped Features</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {FEATURE_COLS.map((col) => (
+                <div key={col.title} className="space-y-2.5">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#0284c7] dark:text-sky-400">
+                    {col.title}
                   </h3>
-                  <ul className="space-y-2 text-xs sm:text-[13px] text-[#2c3f50] dark:text-slate-200 leading-relaxed">
-                    {group.items.map((item) => (
+                  <ul className="space-y-2 text-xs text-[#1e3246] dark:text-slate-200 leading-relaxed">
+                    {col.items.map((item) => (
                       <li key={item} className="flex items-start gap-2">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                         <span>{item}</span>
@@ -751,21 +695,21 @@ export default function AboutPage() {
           </section>
         </Reveal>
 
-        {/* 7. Closing CTA */}
+        {/* 8. Closing Frosted CTA */}
         <Reveal>
-          <section className="rounded-3xl bg-white/82 dark:bg-[#0d172a]/82 backdrop-blur-xl border border-white/65 dark:border-white/12 shadow-xl p-8 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="space-y-1.5 max-w-xl">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          <section className={`rounded-3xl p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${GLASS_STRONG}`}>
+            <div className="space-y-1">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
                 Lock the scope before the first invoice.
               </h2>
-              <p className="text-sm text-[#2c3f50] dark:text-slate-200">
-                Open the Workbench directly or inspect the source repository on GitHub.
+              <p className="text-xs sm:text-sm text-[#2c3f50] dark:text-slate-200">
+                Try the live Workbench or inspect source code and tests on GitHub.
               </p>
             </div>
-            <div className="flex flex-wrap gap-3 shrink-0">
+            <div className="flex flex-wrap gap-2.5 shrink-0">
               <Link
                 href="/login"
-                className="px-6 py-3 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-sm font-semibold shadow-md hover:opacity-90 transition-opacity"
+                className="px-5 py-2.5 rounded-full bg-[#091520] dark:bg-white text-white dark:text-[#091520] text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity"
               >
                 Open Workbench
               </Link>
@@ -773,9 +717,10 @@ export default function AboutPage() {
                 href="https://github.com/IntellectDaksh/lockinn-TryHackingMe-2026"
                 target="_blank"
                 rel="noreferrer"
-                className="px-6 py-3 rounded-full bg-white/75 dark:bg-white/10 border border-black/12 dark:border-white/20 text-sm font-semibold hover:bg-white dark:hover:bg-white/15 transition-colors"
+                className={`inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold ${GLASS}`}
               >
-                GitHub Repository
+                <FileDown className="w-3.5 h-3.5" />
+                GitHub
               </a>
             </div>
           </section>
