@@ -250,34 +250,29 @@ export function SystemArchitectureMesh() {
           >
             <defs>
               <linearGradient id="meshGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#0284c7" stopOpacity="0.45" />
-                <stop offset="50%" stopColor="#6366f1" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#10b981" stopOpacity="0.55" />
+                <stop offset="0%" stopColor="#0284c7" stopOpacity="0.85" />
+                <stop offset="50%" stopColor="#6366f1" stopOpacity="0.85" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0.9" />
               </linearGradient>
+              <filter id="meshGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
             {[192, 394, 596, 798, 1000].map((x) => (
               <g key={x}>
-                <path
-                  d={`M ${x - 10} 118 C ${x + 4} 118, ${x + 4} 165, ${x + 18} 165`}
-                  fill="none"
-                  stroke="url(#meshGrad)"
-                  strokeWidth="1.8"
-                  strokeDasharray="5 4"
-                />
-                <path
-                  d={`M ${x - 10} 225 C ${x + 4} 225, ${x + 4} 225, ${x + 18} 225`}
-                  fill="none"
-                  stroke="url(#meshGrad)"
-                  strokeWidth="2"
-                />
-                <path
-                  d={`M ${x - 10} 330 C ${x + 4} 330, ${x + 4} 285, ${x + 18} 285`}
-                  fill="none"
-                  stroke="url(#meshGrad)"
-                  strokeWidth="1.8"
-                  strokeDasharray="5 4"
-                />
-                <circle cx={x + 4} cy="225" r="3" fill="#0284c7" opacity="0.6" />
+                {/* Base rails */}
+                <path d={`M ${x - 10} 118 C ${x + 4} 118, ${x + 4} 165, ${x + 18} 165`} fill="none" stroke="url(#meshGrad)" strokeOpacity="0.28" strokeWidth="1.5" />
+                <path d={`M ${x - 10} 225 C ${x + 4} 225, ${x + 4} 225, ${x + 18} 225`} fill="none" stroke="url(#meshGrad)" strokeOpacity="0.32" strokeWidth="1.6" />
+                <path d={`M ${x - 10} 330 C ${x + 4} 330, ${x + 4} 285, ${x + 18} 285`} fill="none" stroke="url(#meshGrad)" strokeOpacity="0.28" strokeWidth="1.5" />
+                {/* Glowing electric pulse overlays */}
+                <path d={`M ${x - 10} 118 C ${x + 4} 118, ${x + 4} 165, ${x + 18} 165`} fill="none" stroke="url(#meshGrad)" strokeWidth="2.2" strokeLinecap="round" filter="url(#meshGlow)" className="flow-link" />
+                <path d={`M ${x - 10} 225 C ${x + 4} 225, ${x + 4} 225, ${x + 18} 225`} fill="none" stroke="url(#meshGrad)" strokeWidth="2.4" strokeLinecap="round" filter="url(#meshGlow)" className="flow-link-fast" />
+                <path d={`M ${x - 10} 330 C ${x + 4} 330, ${x + 4} 285, ${x + 18} 285`} fill="none" stroke="url(#meshGrad)" strokeWidth="2.2" strokeLinecap="round" filter="url(#meshGlow)" className="flow-link" />
+                <circle cx={x + 4} cy="225" r="3" fill="#38bdf8" filter="url(#meshGlow)" />
               </g>
             ))}
           </svg>

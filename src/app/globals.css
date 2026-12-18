@@ -406,3 +406,23 @@ html.dark ::-webkit-scrollbar-thumb {
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.45);
 }
+
+@keyframes flowPulse {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flow-link {
+    stroke-dasharray: 10 26;
+    animation: flowPulse 1.8s linear infinite;
+  }
+  .flow-link-fast {
+    stroke-dasharray: 12 24;
+    animation: flowPulse 1.3s linear infinite;
+  }
+}

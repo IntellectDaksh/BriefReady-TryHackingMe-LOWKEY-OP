@@ -393,26 +393,40 @@ export default function AboutPage() {
                 The Scope Verifier
               </div>
               <div className="relative grid grid-cols-12 items-center gap-2">
-                {/* Curved Flow Linkages */}
+                {/* Curved Flow Linkages with Glowing Animated Electricity */}
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 420 210"
                   className="pointer-events-none hidden sm:block absolute inset-0 w-full h-full z-0"
                   preserveAspectRatio="none"
                 >
-                  {/* Sources -> Center Prism */}
-                  <path d="M126 36 C158 36, 158 95, 180 95" fill="none" stroke={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(9,21,32,0.22)'} strokeWidth="1.5" />
-                  <path d="M126 105 C152 105, 158 105, 180 105" fill="none" stroke={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(9,21,32,0.22)'} strokeWidth="1.5" />
-                  <path d="M126 174 C158 174, 158 115, 180 115" fill="none" stroke={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(9,21,32,0.22)'} strokeWidth="1.5" />
-                  {/* Center Prism -> Verified Outputs */}
-                  <path d="M240 96 C268 96, 268 54, 294 54" fill="none" stroke={isDark ? 'rgba(52,211,153,0.65)' : 'rgba(16,185,129,0.55)'} strokeWidth="1.8" />
-                  <path d="M240 114 C268 114, 268 156, 294 156" fill="none" stroke={isDark ? 'rgba(52,211,153,0.65)' : 'rgba(16,185,129,0.55)'} strokeWidth="1.8" />
+                  <defs>
+                    <filter id="electricGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="2.2" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  {/* Base subtle rails */}
+                  <path d="M126 36 C158 36, 158 95, 180 95" fill="none" stroke={isDark ? 'rgba(255,255,255,0.2)' : 'rgba(9,21,32,0.14)'} strokeWidth="1.4" />
+                  <path d="M126 105 C152 105, 158 105, 180 105" fill="none" stroke={isDark ? 'rgba(255,255,255,0.2)' : 'rgba(9,21,32,0.14)'} strokeWidth="1.4" />
+                  <path d="M126 174 C158 174, 158 115, 180 115" fill="none" stroke={isDark ? 'rgba(255,255,255,0.2)' : 'rgba(9,21,32,0.14)'} strokeWidth="1.4" />
+                  <path d="M240 96 C268 96, 268 54, 294 54" fill="none" stroke={isDark ? 'rgba(52,211,153,0.35)' : 'rgba(16,185,129,0.28)'} strokeWidth="1.6" />
+                  <path d="M240 114 C268 114, 268 156, 294 156" fill="none" stroke={isDark ? 'rgba(52,211,153,0.35)' : 'rgba(16,185,129,0.28)'} strokeWidth="1.6" />
+                  {/* Glowing moving energy pulses */}
+                  <path d="M126 36 C158 36, 158 95, 180 95" fill="none" stroke={isDark ? '#34d399' : '#10b981'} strokeWidth="2.2" strokeLinecap="round" filter="url(#electricGlow)" className="flow-link" />
+                  <path d="M126 105 C152 105, 158 105, 180 105" fill="none" stroke={isDark ? '#38bdf8' : '#0284c7'} strokeWidth="2.2" strokeLinecap="round" filter="url(#electricGlow)" className="flow-link-fast" />
+                  <path d="M126 174 C158 174, 158 115, 180 115" fill="none" stroke={isDark ? '#fbbf24' : '#d97706'} strokeWidth="2.2" strokeLinecap="round" filter="url(#electricGlow)" className="flow-link" />
+                  <path d="M240 96 C268 96, 268 54, 294 54" fill="none" stroke={isDark ? '#34d399' : '#10b981'} strokeWidth="2.4" strokeLinecap="round" filter="url(#electricGlow)" className="flow-link-fast" />
+                  <path d="M240 114 C268 114, 268 156, 294 156" fill="none" stroke={isDark ? '#34d399' : '#10b981'} strokeWidth="2.4" strokeLinecap="round" filter="url(#electricGlow)" className="flow-link" />
                   {/* Connection Nodes */}
-                  <circle cx="126" cy="36" r="2.5" fill={isDark ? '#34d399' : '#10b981'} />
-                  <circle cx="126" cy="105" r="2.5" fill={isDark ? '#38bdf8' : '#0284c7'} />
-                  <circle cx="126" cy="174" r="2.5" fill={isDark ? '#fbbf24' : '#d97706'} />
-                  <circle cx="294" cy="54" r="2.5" fill={isDark ? '#34d399' : '#10b981'} />
-                  <circle cx="294" cy="156" r="2.5" fill={isDark ? '#34d399' : '#10b981'} />
+                  <circle cx="126" cy="36" r="2.8" fill={isDark ? '#34d399' : '#10b981'} filter="url(#electricGlow)" />
+                  <circle cx="126" cy="105" r="2.8" fill={isDark ? '#38bdf8' : '#0284c7'} filter="url(#electricGlow)" />
+                  <circle cx="126" cy="174" r="2.8" fill={isDark ? '#fbbf24' : '#d97706'} filter="url(#electricGlow)" />
+                  <circle cx="294" cy="54" r="2.8" fill={isDark ? '#34d399' : '#10b981'} filter="url(#electricGlow)" />
+                  <circle cx="294" cy="156" r="2.8" fill={isDark ? '#34d399' : '#10b981'} filter="url(#electricGlow)" />
                 </svg>
 
                 {/* Sources */}
