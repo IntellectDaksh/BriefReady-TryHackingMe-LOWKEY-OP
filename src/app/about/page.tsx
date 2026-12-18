@@ -393,9 +393,31 @@ export default function AboutPage() {
               <div className="text-[11px] font-mono uppercase tracking-wider text-[#3d5163] dark:text-slate-300 mb-4">
                 The Scope Verifier
               </div>
-              <div className="grid grid-cols-12 items-center gap-2">
+              <div className="relative grid grid-cols-12 items-center gap-2">
+                {/* Curved Flow Linkages */}
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 420 210"
+                  className="pointer-events-none hidden sm:block absolute inset-0 w-full h-full z-0"
+                  preserveAspectRatio="none"
+                >
+                  {/* Sources -> Center Prism */}
+                  <path d="M126 36 C158 36, 158 95, 180 95" fill="none" stroke={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(9,21,32,0.22)'} strokeWidth="1.5" />
+                  <path d="M126 105 C152 105, 158 105, 180 105" fill="none" stroke={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(9,21,32,0.22)'} strokeWidth="1.5" />
+                  <path d="M126 174 C158 174, 158 115, 180 115" fill="none" stroke={isDark ? 'rgba(255,255,255,0.28)' : 'rgba(9,21,32,0.22)'} strokeWidth="1.5" />
+                  {/* Center Prism -> Verified Outputs */}
+                  <path d="M240 96 C268 96, 268 54, 294 54" fill="none" stroke={isDark ? 'rgba(52,211,153,0.65)' : 'rgba(16,185,129,0.55)'} strokeWidth="1.8" />
+                  <path d="M240 114 C268 114, 268 156, 294 156" fill="none" stroke={isDark ? 'rgba(52,211,153,0.65)' : 'rgba(16,185,129,0.55)'} strokeWidth="1.8" />
+                  {/* Connection Nodes */}
+                  <circle cx="126" cy="36" r="2.5" fill={isDark ? '#34d399' : '#10b981'} />
+                  <circle cx="126" cy="105" r="2.5" fill={isDark ? '#38bdf8' : '#0284c7'} />
+                  <circle cx="126" cy="174" r="2.5" fill={isDark ? '#fbbf24' : '#d97706'} />
+                  <circle cx="294" cy="54" r="2.5" fill={isDark ? '#34d399' : '#10b981'} />
+                  <circle cx="294" cy="156" r="2.5" fill={isDark ? '#34d399' : '#10b981'} />
+                </svg>
+
                 {/* Sources */}
-                <div className="col-span-4 space-y-2.5">
+                <div className="relative z-10 col-span-4 space-y-2.5">
                   {[
                     { label: 'WhatsApp audio', color: 'text-emerald-600 dark:text-emerald-400' },
                     { label: 'Slack & email', color: 'text-sky-600 dark:text-sky-400' },
@@ -412,7 +434,7 @@ export default function AboutPage() {
                 </div>
 
                 {/* Center Audit Engine */}
-                <div className="col-span-4 flex flex-col items-center justify-center relative">
+                <div className="relative z-10 col-span-4 flex flex-col items-center justify-center">
                   <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-sky-300/60 via-white/70 to-emerald-300/60 dark:from-sky-500/35 dark:via-indigo-400/25 dark:to-emerald-400/35 border border-white/80 dark:border-white/25 backdrop-blur-xl shadow-lg flex items-center justify-center rotate-6">
                     <ShieldCheck className="w-9 h-9 text-[#091520] dark:text-white -rotate-6" />
                   </div>
@@ -424,7 +446,7 @@ export default function AboutPage() {
                 </div>
 
                 {/* Outputs */}
-                <div className="col-span-4 space-y-2.5">
+                <div className="relative z-10 col-span-4 space-y-2.5">
                   {[
                     { title: 'Scope & SOW', tag: 'Verified' },
                     { title: 'SHA-256 Lock', tag: 'Signed' },
@@ -535,7 +557,21 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+            <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+              {/* Connector Arrows between Workflow Cards */}
+              <div
+                aria-hidden="true"
+                className="hidden md:flex items-center justify-center absolute top-1/2 left-[32.2%] -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/75 dark:bg-[#0f172a]/85 border border-white/80 dark:border-white/20 shadow-sm pointer-events-none"
+              >
+                <ChevronRight className="w-3.5 h-3.5 text-[#091520]/70 dark:text-white/75" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="hidden md:flex items-center justify-center absolute top-1/2 left-[66.5%] -translate-y-1/2 z-20 w-7 h-7 rounded-full bg-white/75 dark:bg-[#0f172a]/85 border border-white/80 dark:border-white/20 shadow-sm pointer-events-none"
+              >
+                <ChevronRight className="w-3.5 h-3.5 text-[#091520]/70 dark:text-white/75" />
+              </div>
+
               {/* CAPTURE */}
               <div className={`rounded-2xl p-6 space-y-3 ${GLASS}`}>
                 <Send className="w-5 h-5 text-[#091520] dark:text-white" />
@@ -605,25 +641,48 @@ export default function AboutPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-              {ARCH_NODES.map((node, i) => {
-                const Icon = node.icon;
-                return (
-                  <div
-                    key={node.title}
-                    className={`rounded-2xl p-4 text-center space-y-2 relative ${GLASS_STRONG}`}
-                  >
-                    <div className="mx-auto w-9 h-9 rounded-xl bg-white/65 dark:bg-white/10 border border-white/75 dark:border-white/15 flex items-center justify-center">
-                      <Icon className="w-4 h-4 text-[#0284c7] dark:text-sky-400" />
+            <div className="relative">
+              {/* Horizontal Spine Linking All 6 Architecture Nodes */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block absolute top-[46px] left-[8%] right-[8%] h-[2px] bg-gradient-to-r from-[#0284c7]/35 via-[#091520]/25 to-emerald-500/45 dark:from-sky-400/45 dark:via-white/25 dark:to-emerald-400/50 z-0 pointer-events-none"
+              />
+              <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {ARCH_NODES.map((node, i) => {
+                  const Icon = node.icon;
+                  return (
+                    <div
+                      key={node.title}
+                      className={`rounded-2xl p-4 text-center space-y-2 relative ${GLASS_STRONG}`}
+                    >
+                      <div className="mx-auto w-9 h-9 rounded-xl bg-white/75 dark:bg-white/12 border border-white/80 dark:border-white/20 flex items-center justify-center shadow-sm">
+                        <Icon className="w-4 h-4 text-[#0284c7] dark:text-sky-400" />
+                      </div>
+                      <div className="text-xs font-bold leading-snug">{node.title}</div>
+                      <div className="text-[10.5px] text-[#3d5163] dark:text-slate-300 leading-tight">
+                        {node.sub}
+                      </div>
+                      <div className="text-[10px] font-mono opacity-45">0{i + 1}</div>
+                      {i < ARCH_NODES.length - 1 && (
+                        <span
+                          aria-hidden="true"
+                          className="hidden lg:flex items-center justify-center absolute top-[40px] -right-[10px] w-3.5 h-3.5 rounded-full bg-white/90 dark:bg-[#0f172a] border border-black/15 dark:border-white/25 z-20"
+                        >
+                          <ChevronRight className="w-2.5 h-2.5 text-[#091520]/70 dark:text-white/75" />
+                        </span>
+                      )}
                     </div>
-                    <div className="text-xs font-bold leading-snug">{node.title}</div>
-                    <div className="text-[10.5px] text-[#3d5163] dark:text-slate-300 leading-tight">
-                      {node.sub}
-                    </div>
-                    <div className="text-[10px] font-mono opacity-45">0{i + 1}</div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Branch Linkage into 2-Column API Routes */}
+            <div aria-hidden="true" className="hidden md:flex justify-center -my-3">
+              <div className="flex flex-col items-center">
+                <div className="w-[2px] h-4 bg-[#091520]/20 dark:bg-white/25" />
+                <div className="w-[52%] min-w-[320px] h-3 border-t-2 border-x-2 border-[#091520]/15 dark:border-white/20 rounded-t-xl" />
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
