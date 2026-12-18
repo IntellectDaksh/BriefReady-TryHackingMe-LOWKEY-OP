@@ -35,6 +35,8 @@ import {
   X,
 } from "lucide-react";
 const AuthModal = dynamic(() => import("@/components/AuthModal").then((m) => m.AuthModal), { ssr: false });
+const CouncilAndSuggestions = dynamic(() => import("@/components/CouncilAndSuggestions").then((m) => m.CouncilAndSuggestions), { ssr: false });
+import { PAYMENT_KYC_SAMPLE_TEXT } from "@/lib/briefready/suggestedOptions";
 import { BriefEditorPane } from "@/components/BriefEditorPane";
 const PrintableSow = dynamic(() => import("@/components/PrintableSow").then((m) => m.PrintableSow), { ssr: false });
 import { QuestionsAndMergeSection } from "@/components/QuestionsAndMergeSection";
@@ -90,6 +92,10 @@ const SAMPLE_PRESETS = [
     label: "WhatsApp Thread",
     text: "[10:12] Client: Hi, we need a modern bakery website with a blog and online ordering.\n[10:18] Client: Actually skip the blog, instead add table booking by Friday.",
   },
+  {
+    label: "Payment App & KYC",
+    text: PAYMENT_KYC_SAMPLE_TEXT,
+  },
 ];
 
 type ClientSession = SidebarSession;
@@ -128,6 +134,37 @@ export default function HomePage() {
   const [activeSessionId, setActiveSessionId] = useState("sess-1");
   const [splitView, setSplitView] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [recordingCall, setRecordingCall] = useState(false);
+  const callRecorderRef = useRef<MediaRecorder | null>(null);
+
+  const toggleCallRecord = async () => {
+    if (recordingCall && callRecorderRef.current) {
+      callRecorderRef.current.stop();
+      setRecordingCall(false);
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true });
+      const recorder = new MediaRecorder(stream);
+      callRecorderRef.current = recorder;
+      const chunks: Blob[] = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+        setRawText((prev) =>
+          `${prev ? prev + "\n\n" : ""}[Recorded call audio captured (${sizeMb} MB, WebM) — paste or dictate key call points to audit.]`
+        );
+      };
+      recorder.start();
+      setRecordingCall(true);
+    } catch {
+      setError("Call capture was cancelled or browser tab audio permission was denied.");
+    }
+  };
   const [undoStack, setUndoStack] = useState<AuditResult[]>([]);
   const [redoStack, setRedoStack] = useState<AuditResult[]>([]);
   const [cleanupNotes, setCleanupNotes] = useState<string[]>([]);
@@ -628,6 +665,12 @@ export default function HomePage() {
                 >
                   Quick Guide
                 </button>
+                <Link
+                  href="/about"
+                  className="whitespace-nowrap px-3 py-1.5 rounded-md text-[#1c3749] dark:text-[#cbd5e1] hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/8 transition-colors"
+                >
+                  About
+                </Link>
               </nav>
             )}
 
@@ -1035,6 +1078,18 @@ export default function HomePage() {
                           ))}
                         </div>
                       )}
+                      <button
+                        type="button"
+                        onClick={() => void toggleCallRecord()}
+                        title="Record Discord / Meet / Zoom tab audio"
+                        className={`px-2.5 h-8 rounded-full inline-flex items-center gap-1 border text-[11px] font-semibold transition-colors cursor-pointer ${
+                          recordingCall
+                            ? "bg-[#c92a35] text-white border-[#c92a35]"
+                            : "border-black/12 dark:border-white/15 text-[#2c3f50] dark:text-[#cbd5e1] hover:bg-black/5 dark:hover:bg-white/10"
+                        }`}
+                      >
+                        {recordingCall ? "Stop Call" : "Record Call"}
+                      </button>
 
                       <button
                         type="button"
@@ -1345,6 +1400,8 @@ export default function HomePage() {
                       </button>
                     </div>
                   </div>
+
+                  <CouncilAndSuggestions audit={audit} />
                 </div>
               )}
 

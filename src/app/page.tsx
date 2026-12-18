@@ -375,6 +375,12 @@ export default function HomePage() {
               Try Sample
             </button>
             <Link
+              href="/about"
+              className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all"
+            >
+              About
+            </Link>
+            <Link
               href="/login"
               className="px-3.5 sm:px-4 py-1.5 rounded-full text-[#091520]/80 dark:text-white/80 hover:text-[#091520] dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/10 transition-all"
             >

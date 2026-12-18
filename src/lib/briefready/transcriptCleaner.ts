@@ -12,6 +12,21 @@ const HINGLISH_MAP: Array<[RegExp, string, string]> = [
   [/\bbanana\s+hai\b/gi, "need to build", "banana hai → need to build"],
   [/\bbhej\s+raha\s+hu(?:n)?\b/gi, "sending", "bhej raha hu → sending"],
   [/\brakh(?:o|na)\b/gi, "keep it", "rakho → keep it"],
+  [/वेबसाइट/g, "website", "वेबसाइट → website"],
+  [/ऐप|एप/g, "app", "ऐप → app"],
+  [/पेमेंट/g, "payment", "पेमेंट → payment"],
+  [/एडमिन/g, "admin", "एडमिन → admin"],
+  [/लोगो/g, "logo", "लोगो → logo"],
+  [/रील/g, "reel", "रील → reel"],
+  [/वीडियो/g, "video", "वीडियो → video"],
+  [/चाहिए|चाहते\s+हैं/g, "needed", "चाहिए → needed"],
+  [/जल्दी/g, "quickly", "जल्दी → quickly"],
+  [/अर्जेंट/g, "urgent", "अर्जेंट → urgent"],
+  [/बजट/g, "budget", "बजट → budget"],
+  [/तारीख|डेडलाइन/g, "deadline", "डेडलाइन → deadline"],
+  [/बनाना\s+है|बनाओ/g, "need to build", "बनाना है → need to build"],
+  [/सिंपल/g, "simple", "सिंपल → simple"],
+  [/क्लीन/g, "clean", "क्लीन → clean"],
 ];
 
 const FILLER_RE = /\b(?:uh+|um+|erm+|hmm+|you know|like basically)\b[,\s]*/gi;
