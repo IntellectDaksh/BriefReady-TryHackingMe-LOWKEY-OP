@@ -4,645 +4,582 @@
 <meta charset="UTF-8" />
 <title>Lockinn — Round 3 Final Product Submission</title>
 <style>
-  @page { size: A4 portrait; margin: 0; }
+  @page { size: A4 portrait; margin: 9mm 11mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
-    color: #091520;
-    background: #eef4fa;
+    color: #0f172a;
+    background: #ffffff;
+    font-size: 8.6pt;
+    line-height: 1.35;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .page {
-    width: 210mm;
-    height: 297mm;
-    padding: 13mm 14mm 12mm;
-    page-break-after: always;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background:
-      radial-gradient(circle at 88% 8%, rgba(56,189,248,0.22), transparent 38%),
-      radial-gradient(circle at 12% 92%, rgba(16,185,129,0.14), transparent 40%),
-      linear-gradient(180deg, #f3f8fd 0%, #e9f1f9 100%);
-  }
+
+  .page { page-break-after: always; }
   .page:last-child { page-break-after: auto; }
 
-  .cover {
-    background:
-      radial-gradient(circle at 85% 15%, rgba(56,189,248,0.38), transparent 42%),
-      radial-gradient(circle at 18% 88%, rgba(52,211,153,0.22), transparent 42%),
-      linear-gradient(150deg, #07101f 0%, #0d1d35 55%, #091520 100%);
-    color: #f8fafc;
-    justify-content: space-between;
+  /* Top Hero Box (exact Round 2 style) */
+  .hero {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 14px 10px;
+    background: #f8fafc;
+    margin-bottom: 10px;
   }
-
-  .card {
-    background: rgba(255,255,255,0.78);
-    border: 1px solid rgba(255,255,255,0.92);
-    border-radius: 12px;
-    padding: 11px 13px;
-    box-shadow: 0 8px 24px -10px rgba(9,21,32,0.12), inset 0 1px 0 rgba(255,255,255,0.9);
-  }
-  .card-dark {
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 12px;
-    padding: 12px 14px;
-  }
-
-  .kicker {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #0284c7;
-  }
-  .cover .kicker { color: #38bdf8; }
-
-  h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; }
-  h2 { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; color: #091520; }
-  h3 { font-size: 11px; font-weight: 700; color: #091520; margin-bottom: 4px; }
-  p, li { font-size: 9.2px; line-height: 1.48; color: #2c3f50; }
-  .cover p { color: #cbd5e1; font-size: 10.5px; }
-
-  .row { display: flex; gap: 9px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
-  .grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
-
-  .stat-val { font-family: ui-monospace, monospace; font-size: 20px; font-weight: 800; color: #091520; }
-  .cover .stat-val { color: #ffffff; }
-  .stat-lbl { font-size: 8px; color: #475569; margin-top: 2px; }
-  .cover .stat-lbl { color: #94a3b8; }
-
-  .pill {
-    display: inline-block;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 8px;
-    font-weight: 700;
-    font-family: ui-monospace, monospace;
-  }
-  .p-green { background: rgba(16,185,129,0.16); color: #065f46; border: 1px solid rgba(16,185,129,0.3); }
-  .p-amber { background: rgba(245,158,11,0.16); color: #92400e; border: 1px solid rgba(245,158,11,0.3); }
-  .p-rose  { background: rgba(244,63,94,0.14); color: #9f1239; border: 1px solid rgba(244,63,94,0.28); }
-  .p-sky   { background: rgba(14,165,233,0.15); color: #075985; border: 1px solid rgba(14,165,233,0.28); }
-
-  table { width: 100%; border-collapse: collapse; font-size: 8.3px; }
-  th {
-    text-align: left;
-    font-family: ui-monospace, monospace;
-    font-size: 7.5px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #475569;
-    padding: 5px 6px;
-    border-bottom: 1.5px solid rgba(9,21,32,0.16);
-  }
-  td {
-    padding: 5px 6px;
-    border-bottom: 1px solid rgba(9,21,32,0.08);
-    color: #1e3246;
-    vertical-align: top;
-    line-height: 1.38;
-  }
-  code, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 7.8px; }
-
-  .shot {
-    width: 100%;
-    border-radius: 9px;
-    border: 1px solid rgba(9,21,32,0.12);
-    display: block;
-    object-fit: cover;
-  }
-  .shot-cap { font-size: 7.5px; color: #475569; margin-top: 3px; font-family: ui-monospace, monospace; }
-
-  .hdr {
+  .hero-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    border-bottom: 1.5px solid rgba(9,21,32,0.12);
-    padding-bottom: 6px;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .eyebrow {
+    font-size: 7.2pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #475569;
     margin-bottom: 2px;
   }
-  .ftr {
-    margin-top: auto;
-    padding-top: 6px;
-    border-top: 1px solid rgba(9,21,32,0.12);
-    display: flex;
-    justify-content: space-between;
-    font-family: ui-monospace, monospace;
-    font-size: 7.5px;
-    color: #475569;
+  .title {
+    font-size: 19pt;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #0f172a;
+    line-height: 1.12;
   }
-  .cover .ftr { border-top-color: rgba(255,255,255,0.16); color: #94a3b8; }
-
-  ul.tight { padding-left: 13px; display: flex; flex-direction: column; gap: 2.5px; }
-  ul.tight li { font-size: 8.3px; line-height: 1.38; }
-
-  .bar-wrap { height: 7px; border-radius: 99px; background: rgba(9,21,32,0.1); overflow: hidden; margin-top: 3px; }
-  .bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #091520, #0284c7, #10b981); }
-
-  .col-box {
-    background: rgba(255,255,255,0.85);
-    border: 1px solid rgba(9,21,32,0.12);
-    border-radius: 9px;
-    padding: 6px;
+  .subtitle {
+    font-size: 9.2pt;
+    color: #334155;
+    margin-top: 3px;
+  }
+  .badge-stack {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    align-items: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
   }
-  .col-hdr {
-    font-family: ui-monospace, monospace;
-    font-size: 7px;
+  .badge-dark {
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .badge-green {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    font-size: 7.2pt;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .hero-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 16px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 8pt;
+    color: #1e293b;
+  }
+  .hero-meta strong { color: #0f172a; }
+  .hero-meta a { color: #0284c7; text-decoration: none; }
+
+  /* Section Heading with Blue Left Bar (exact Round 2 style) */
+  h2 {
+    font-size: 11pt;
+    font-weight: 800;
+    color: #0f172a;
+    border-left: 3.5px solid #0284c7;
+    padding-left: 8px;
+    margin: 10px 0 5px;
+    line-height: 1.22;
+  }
+  h2.first { margin-top: 2px; }
+  p.lead { font-size: 8pt; color: #334155; margin-bottom: 6px; }
+
+  /* 4-Step Strip */
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .step {
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0284c7;
+    border-radius: 7px;
+    padding: 8px 9px;
+    background: #ffffff;
+  }
+  .step-tag {
+    font-size: 6.8pt;
     font-weight: 800;
     color: #0284c7;
-    border-bottom: 1px solid rgba(9,21,32,0.1);
-    padding-bottom: 2px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
-  .node {
-    background: #f8fafc;
-    border: 1px solid rgba(9,21,32,0.1);
-    border-radius: 6px;
-    padding: 3.5px 4.5px;
-    font-size: 7px;
-    line-height: 1.25;
-  }
-  .node strong { display: block; color: #091520; font-size: 7.2px; }
-  .node span { color: #5a6b7a; font-family: ui-monospace, monospace; font-size: 6.4px; }
-  .link-box {
-    background: rgba(14,165,233,0.1);
-    border: 1px solid rgba(14,165,233,0.28);
-    border-radius: 6px;
-    padding: 3px 4px;
-    font-family: ui-monospace, monospace;
-    font-size: 6.4px;
-    color: #075985;
+  .step-title {
+    font-size: 8.6pt;
     font-weight: 700;
+    color: #0f172a;
+    margin: 2px 0 3px;
+  }
+  .step-body {
+    font-size: 7.4pt;
+    color: #475569;
+    line-height: 1.36;
+  }
+
+  /* 2-Column Bordered Feature Cards (exact Round 2 style) */
+  .cards-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-bottom: 9px;
+  }
+  .card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 9px;
+    background: #ffffff;
+    break-inside: avoid;
+  }
+  .card-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+  .card-title { font-size: 8.8pt; font-weight: 700; color: #0f172a; }
+  .pill {
+    font-size: 6.7pt;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .p-blue { background: #e0f2fe; color: #0369a1; }
+  .p-green { background: #dcfce7; color: #166534; }
+  .p-amber { background: #fef3c7; color: #92400e; }
+  .p-slate { background: #f1f5f9; color: #334155; }
+  .p-rose { background: #ffe4e6; color: #9f1239; }
+
+  ul.clean {
+    padding-left: 13px;
+    font-size: 7.7pt;
+    color: #334155;
+    line-height: 1.42;
+  }
+  ul.clean li { margin-bottom: 2.5px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 7.2pt;
+    background: #f1f5f9;
+    padding: 0.5px 3px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+
+  /* Tables (exact Round 2 style) */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.8pt;
+    margin-bottom: 8px;
+    border: 1px solid #cbd5e1;
+  }
+  th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: left;
+    padding: 4px 6px;
+    border-bottom: 1px solid #cbd5e1;
+    border-right: 1px solid #e2e8f0;
+  }
+  td {
+    padding: 3.8px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    color: #334155;
+    vertical-align: top;
+    line-height: 1.32;
+  }
+  tr:last-child td { border-bottom: none; }
+  th:last-child, td:last-child { border-right: none; }
+
+  /* Callout Boxes (exact Round 2 style) */
+  .callout {
+    border: 1px solid #bae6fd;
+    background: #f0f9ff;
+    border-radius: 7px;
+    padding: 9px 11px;
+    font-size: 7.9pt;
+    color: #1e293b;
+    line-height: 1.42;
+    margin: 7px 0;
+  }
+  .imp-card {
+    border: 1px solid #cbd5e1;
+    border-left: 3.5px solid #0f172a;
+    border-radius: 7px;
+    padding: 8px 11px;
+    background: #f8fafc;
+    margin-bottom: 7px;
+    font-size: 7.9pt;
+  }
+  .imp-card .card-hdr { margin-bottom: 3px; }
+  .imp-card p { margin-bottom: 2px; color: #334155; line-height: 1.38; }
+
+  /* Stat strip */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+    margin: 6px 0 10px;
+  }
+  .stat {
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 7px 8px;
+    text-align: center;
+    background: #f8fafc;
+  }
+  .stat b { display: block; font-size: 13pt; color: #0f172a; font-family: ui-monospace, monospace; }
+  .stat span { font-size: 6.9pt; color: #475569; }
+
+  /* Screenshots */
+  .shot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .shot-box { border: 1px solid #cbd5e1; border-radius: 7px; padding: 5px; background: #f8fafc; }
+  .shot-box img { width: 100%; max-height: 76mm; object-fit: contain; border-radius: 4px; display: block; border: 1px solid #e2e8f0; }
+  .shot-cap { font-size: 6.9pt; color: #475569; margin-top: 3px; text-align: center; }
+
+  /* Page Footer (exact Round 2 style) */
+  .doc-footer {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid #cbd5e1;
+    padding-top: 6px;
+    margin-top: 12px;
+    font-size: 7.4pt;
+    color: #64748b;
   }
 </style>
 </head>
 <body>
 
-<!-- PAGE 1: COVER -->
-<section class="page cover">
-  <div style="display:flex;justify-content:space-between;align-items:center;">
-    <span class="kicker">TryHackingMe 2026 &middot; Round 3 Final Submission</span>
-    <span class="pill" style="background:rgba(16,185,129,0.2);color:#6ee7b7;border:1px solid rgba(16,185,129,0.38);">PRODUCTION LIVE</span>
-  </div>
-
-  <div style="margin-top:24px;display:flex;flex-direction:column;gap:14px;">
-    <h1>Lockinn</h1>
-    <div style="font-size:16px;font-weight:600;color:#7dd3fc;letter-spacing:-0.01em;">
-      Quote-Verified Client Brief Auditor &amp; Scope-Lock Workbench
+<!-- ==================== PAGE 1 ==================== -->
+<div class="page">
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Round 3 Final Product Submission &middot; Team LOWKEY OP &middot; Formerly BriefReady</div>
+        <div class="title">Lockinn &mdash; Scope-Lock SOW Auditor</div>
+        <div class="subtitle">Evidence-grounded brief auditor that turns vague emails, WhatsApp chats, Hindi voice notes &amp; calls into SHA-256 locked SOWs.</div>
+      </div>
+      <div class="badge-stack">
+        <span class="badge-dark">ROUND 3 &bull; FINAL PRODUCT</span>
+        <span class="badge-green">544/544 Assertions Passing</span>
+      </div>
     </div>
-    <p style="max-width:165mm;line-height:1.58;">
-      Lockinn stops scope creep before work begins. Paste messy emails, WhatsApp threads, Hindi or Hinglish voice notes, PDFs, OCR screenshots, or record live Discord/Meet/Zoom calls directly in the browser. Every confirmed promise stays anchored to an exact character span in the client&rsquo;s own words, challenged by a 3-agent AI council (<strong>Extractor</strong>, <strong>Skeptic</strong>, <strong>Judge</strong>), gated by a Multi-Turn Conflict Hold, and locked into a studio-branded Statement of Work (SOW) PDF with an immutable SHA-256 sign-off hash.
-    </p>
-  </div>
-
-  <div class="grid-5" style="margin-top:10px;">
-    <div class="card-dark"><div class="stat-val">146</div><div class="stat-lbl">Lexicon trigger entries</div></div>
-    <div class="card-dark"><div class="stat-val">221</div><div class="stat-lbl">Benchmark briefs</div></div>
-    <div class="card-dark"><div class="stat-val">22</div><div class="stat-lbl">Engine TS modules</div></div>
-    <div class="card-dark"><div class="stat-val">8</div><div class="stat-lbl">Server API routes</div></div>
-    <div class="card-dark"><div class="stat-val">544</div><div class="stat-lbl">Passing assertions</div></div>
-  </div>
-
-  <div class="grid-2" style="margin-top:6px;">
-    <div class="card-dark" style="padding:10px;">
-      <img class="shot" style="height:56mm;border-color:rgba(255,255,255,0.2);" src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/home-light.png" alt="Home Light" />
-      <div class="shot-cap" style="color:#94a3b8;">Home (Day Sky) &mdash; lockinn-app.vercel.app</div>
-    </div>
-    <div class="card-dark" style="padding:10px;">
-      <img class="shot" style="height:56mm;border-color:rgba(255,255,255,0.2);" src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/home-dark.png" alt="Home Dark" />
-      <div class="shot-cap" style="color:#94a3b8;">Home (Starry Night) &mdash; Unified theme continuity</div>
+    <div class="hero-meta">
+      <div><strong>Live Project URL:</strong> <a href="https://lockinn-app.vercel.app">https://lockinn-app.vercel.app</a></div>
+      <div><strong>Source Repository:</strong> <a href="https://github.com/IntellectDaksh/lockinn-TryHackingMe-2026">github.com/IntellectDaksh/lockinn-TryHackingMe-2026</a></div>
+      <div><strong>Team Leader:</strong> Daksh Agrawal &lt;Agrawaldaksh008@gmail.com&gt;</div>
+      <div><strong>Team Member:</strong> Avni Yadav &lt;yadavavni341@gmail.com&gt;</div>
+      <div><strong>Overview / Architecture:</strong> <a href="https://lockinn-app.vercel.app/about">https://lockinn-app.vercel.app/about</a></div>
+      <div><strong>Judge Demo Access:</strong> Sign in &rarr; Open Judge Demo (or <code>judge@Lockinn.dev</code> / <code>Lockinn2026!</code>)</div>
     </div>
   </div>
 
-  <div class="card-dark" style="display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:12px;font-size:8.6px;">
-    <div><span class="kicker">Live Application</span><div style="margin-top:3px;color:#fff;font-weight:700;">https://lockinn-app.vercel.app</div><div style="color:#94a3b8;font-size:7.6px;">Overview: /about &middot; Workbench: /app</div></div>
-    <div><span class="kicker">Source Repository</span><div style="margin-top:3px;color:#fff;font-weight:700;">github.com/IntellectDaksh/lockinn-TryHackingMe-2026</div><div style="color:#94a3b8;font-size:7.6px;">Next.js 15 &middot; React 19 &middot; Supabase &middot; Gemini 2.5</div></div>
-    <div><span class="kicker">Judge Access</span><div style="margin-top:3px;color:#fff;font-weight:700;">Sign in &rarr; Open Judge Demo</div><div style="color:#94a3b8;font-size:7.6px;">judge@Lockinn.dev / Lockinn2026!</div></div>
+  <div class="stats">
+    <div class="stat"><b>146</b><span>Lexicon Trigger Terms</span></div>
+    <div class="stat"><b>221</b><span>Benchmark Briefs</span></div>
+    <div class="stat"><b>22</b><span>Engine TS Modules</span></div>
+    <div class="stat"><b>8</b><span>Server API Routes</span></div>
+    <div class="stat"><b>544</b><span>Verified Assertions</span></div>
   </div>
 
-  <div class="ftr">
-    <span>LOCKINN &middot; ROUND 3 FINAL PRODUCT REPORT</span>
-    <span>PAGE 1 / 6</span>
-  </div>
-</section>
+  <h2 class="first">1. Core End-to-End Workflow (From Raw Request to Locked SOW)</h2>
+  <p class="lead">A judge opens the live URL, clicks <strong>Sign in &rarr; Open Judge Demo Workspace</strong>, pastes any client brief (or loads a sample, uploads a PDF/screenshot, dictates in English/Hindi, or records a live call), and runs the full audit pipeline:</p>
 
-<!-- PAGE 2: PROBLEM, SOLUTION & ABOUT -->
-<section class="page">
-  <div class="hdr">
-    <div><div class="kicker">01 &middot; Context &amp; Product Narrative</div><h2>The Problem, Solution &amp; Core Workflow</h2></div>
-    <span class="pill p-sky">ZERO SILENT INVENTION</span>
-  </div>
-
-  <div class="card">
-    <h3>Why Most Freelance &amp; Agency Projects Go Over Budget</h3>
-    <p>Disputes rarely start in code or design &mdash; they start in discovery. Clients send vague one-liners (<em>&ldquo;Build a modern website quickly&rdquo;</em>), mixed Hindi/Hinglish voice notes, fragmented WhatsApp threads, or conflicting budgets ($500 early vs $300 later). Teams silently fill the gaps with assumptions, quote fixed prices too early, and absorb unpaid scope creep weeks later.</p>
-    <table style="margin-top:8px;">
-      <thead><tr><th style="width:22%;">Workflow Stage</th><th style="width:39%;">Without Lockinn</th><th style="width:39%;">With Lockinn</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Initial request</strong></td><td>Skim a one-line message and guess intent.</td><td>Every Confirmed item anchors to exact client words.</td></tr>
-        <tr><td><strong>Vague terms &amp; slang</strong></td><td>Miss &ldquo;ASAP&rdquo;, &ldquo;modern&rdquo;, &ldquo;pookified&rdquo;, &ldquo;brainrot&rdquo;.</td><td>146 deterministic rules flag ambiguity immediately.</td></tr>
-        <tr><td><strong>Calls &amp; Hindi voice</strong></td><td>Manual notes from Hinglish audio &amp; chats.</td><td>Speaker filter + browser mic + Gemini call transcription.</td></tr>
-        <tr><td><strong>Budget conflicts</strong></td><td>Quote $500 from turn 1, miss $300 in turn 3.</td><td>Multi-Turn Conflict Hold blocks link sharing.</td></tr>
-        <tr><td><strong>Pricing &amp; creep</strong></td><td>Flat guess, unlimited unpaid revisions.</td><td>Calibrated hours, revision cap, 5 FX, creep detector.</td></tr>
-        <tr><td><strong>Client sign-off</strong></td><td>Buried chat approval with zero proof.</td><td>PIN-protected /intake link, SOW PDF, SHA-256 hash.</td></tr>
-      </tbody>
-    </table>
+  <div class="steps">
+    <div class="step">
+      <div class="step-tag">Step 1 &bull; Ingest</div>
+      <div class="step-title">Multi-Modal Input</div>
+      <div class="step-body">WhatsApp/email threads (speaker filter), PDF (<code>pdfjs-dist</code>), OCR (<code>tesseract.js</code>), Hinglish voice mic, or live <strong>Record Call</strong> WebM via Gemini.</div>
+    </div>
+    <div class="step">
+      <div class="step-tag">Step 2 &bull; Audit &amp; Debate</div>
+      <div class="step-title">3-Agent Council</div>
+      <div class="step-body"><strong>Extractor</strong> anchors facts, <strong>Skeptic</strong> flags slang/KYC gaps, <strong>Judge</strong> issues quote verdict. <code>spanVerifier.ts</code> enforces exact offsets.</div>
+    </div>
+    <div class="step">
+      <div class="step-tag">Step 3 &bull; Clarify</div>
+      <div class="step-title">Conflict Hold &amp; Intake</div>
+      <div class="step-body">P1/P2/P3 questions with Friendly/Formal/Firm tone, WhatsApp/Gmail drafts, or PIN/7d-expiry <code>/intake/[id]</code> client link.</div>
+    </div>
+    <div class="step">
+      <div class="step-tag">Step 4 &bull; Lock &amp; Export</div>
+      <div class="step-title">SHA-256 SOW &amp; FX</div>
+      <div class="step-body">5-currency quote, IP/late-fee/kill-fee clauses, studio-branded PDF, SHA-256 sign-off hash, Linear/Jira/Notion/Word/JSON exports.</div>
+    </div>
   </div>
 
-  <div class="grid-3">
+  <h2>2. List of Completed Features (Implemented &amp; Live)</h2>
+  <div class="cards-2">
     <div class="card">
-      <div class="kicker">Stage 01 &middot; Capture</div>
-      <h3 style="margin-top:3px;">Multi-Channel Intake</h3>
-      <p>Emails, Slack, WhatsApp (speaker filter removes freelancer replies), PDF/DOCX/TXT, Tesseract OCR screenshots, Hindi/Hinglish Voice Mic, and live Discord/Meet/Zoom <strong>Record Call</strong> transcribed server-side by Gemini.</p>
-      <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
-        <span class="pill p-sky">50k chars</span><span class="pill p-green">WebM Audio</span><span class="pill p-amber">OCR</span>
-      </div>
-    </div>
-    <div class="card">
-      <div class="kicker">Stage 02 &middot; Audit &amp; Resolve</div>
-      <h3 style="margin-top:3px;">3-Agent Council &amp; Verifier</h3>
-      <p><strong>Extractor</strong> gathers verbatim deliverables; <strong>Skeptic</strong> challenges vague buzzwords, slang, and hidden KYC/payment compliance scope; <strong>Judge</strong> issues the Safe-to-Quote verdict. Unverified spans downgrade to Unclear.</p>
-      <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
-        <span class="pill p-green">Confirmed</span><span class="pill p-amber">Unclear</span><span class="pill p-rose">Missing</span>
-      </div>
-    </div>
-    <div class="card">
-      <div class="kicker">Stage 03 &middot; Lock</div>
-      <h3 style="margin-top:3px;">Quote, Clauses &amp; SHA-256</h3>
-      <p>Rank P1/P2/P3 questions, toggle Friendly/Formal/Firm tone, share PIN/7d-expiry <code>/intake/[id]</code> link, convert across 5 currencies, merge IP/late-fee/kill-fee clauses, and lock a branded SOW PDF with SHA-256 hash.</p>
-      <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
-        <span class="pill p-sky">5 FX</span><span class="pill p-rose">SHA-256</span><span class="pill p-green">7 Exports</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="padding:10px;">
-    <img class="shot" style="height:106mm;" src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/workbench-audited.png" alt="Workbench Audited" />
-    <div class="shot-cap">Live Workbench (/app) &mdash; Redline provenance inspector, readiness ring gauge, P1/P2/P3 checklist, multi-currency quote &amp; exports.</div>
-  </div>
-
-  <div class="ftr">
-    <span>LOCKINN &middot; ROUND 3 FINAL PRODUCT REPORT</span>
-    <span>PAGE 2 / 6</span>
-  </div>
-</section>
-
-<!-- PAGE 3: SYSTEM ARCHITECTURE & BACKEND -->
-<section class="page">
-  <div class="hdr">
-    <div><div class="kicker">02 &middot; Technical Architecture &amp; Backend</div><h2>6-Layer Audit Mesh, API Routes &amp; Security</h2></div>
-    <span class="pill p-green">JWT + RLS HARDENED</span>
-  </div>
-
-  <div class="card" style="padding:9px;">
-    <div class="kicker" style="margin-bottom:5px;">End-to-End Architecture &mdash; Next.js 15 &middot; React 19 &middot; TypeScript &middot; Gemini 2.5 Flash &middot; Supabase PostgreSQL &middot; Tesseract OCR</div>
-    <div class="grid-6">
-      <div class="col-box">
-        <div class="col-hdr">01 / INTAKE</div>
-        <div class="node"><strong>WhatsApp / Email</strong><span>threadParser.ts</span></div>
-        <div class="node"><strong>Voice Mic</strong><span>useVoiceDictation.ts</span></div>
-        <div class="node"><strong>Call WebM</strong><span>Record Call</span></div>
-        <div class="node"><strong>PDF/DOCX/TXT</strong><span>fileExtractors.ts</span></div>
-        <div class="node"><strong>Hindi Cleaner</strong><span>transcriptCleaner.ts</span></div>
-        <div class="node"><strong>Tesseract OCR</strong><span>Screenshots</span></div>
-        <div class="link-box">POST /api/transcribe</div>
-        <div class="link-box">POST /api/audit</div>
-      </div>
-      <div class="col-box">
-        <div class="col-hdr">02 / GATEWAY</div>
-        <div class="node"><strong>JWT Verifier</strong><span>getVerifiedUserId()</span></div>
-        <div class="node"><strong>Rate Limiter</strong><span>rateLimit.ts (35/m)</span></div>
-        <div class="node"><strong>Owner Guard</strong><span>403 Isolation</span></div>
-        <div class="node"><strong>Sec Headers</strong><span>next.config.ts</span></div>
-        <div class="node"><strong>Dispatcher</strong><span>8 App Routes</span></div>
-        <div class="link-box">GET/POST /api/rooms</div>
-        <div class="link-box">GET/POST .../intake</div>
-      </div>
-      <div class="col-box">
-        <div class="col-hdr">03 / ENGINE</div>
-        <div class="node"><strong>Gemini 2.5 Flash</strong><span>geminiExtractor.ts</span></div>
-        <div class="node"><strong>Rules Engine</strong><span>deterministicEngine.ts</span></div>
-        <div class="node"><strong>146 Lexicon</strong><span>lexicon.ts</span></div>
-        <div class="node"><strong>Scope Shield</strong><span>scopeShield.ts</span></div>
-        <div class="node"><strong>Dep Graph</strong><span>dependencyGraph.ts</span></div>
-        <div class="node"><strong>Effort Est.</strong><span>effortEstimator.ts</span></div>
-        <div class="link-box">POST /api/improve</div>
-      </div>
-      <div class="col-box">
-        <div class="col-hdr">04 / COUNCIL</div>
-        <div class="node"><strong>Extractor</strong><span>councilEngine.ts</span></div>
-        <div class="node"><strong>Skeptic</strong><span>Risks &amp; KYC</span></div>
-        <div class="node"><strong>Judge</strong><span>Quote Verdict</span></div>
-        <div class="node"><strong>Span Verifier</strong><span>spanVerifier.ts</span></div>
-        <div class="node"><strong>Options</strong><span>suggestedOptions.ts</span></div>
-        <div class="node"><strong>Reply Diff</strong><span>replyDiff.ts</span></div>
-        <div class="link-box">GET/POST /api/studio</div>
-      </div>
-      <div class="col-box">
-        <div class="col-hdr">05 / SAFETY</div>
-        <div class="node"><strong>Conflict Clash</strong><span>$500 vs $300</span></div>
-        <div class="node"><strong>Edit Tracker</strong><span>Superseded</span></div>
-        <div class="node"><strong>PIN + 7d Exp</strong><span>intakeCodec.ts</span></div>
-        <div class="node"><strong>Change Guard</strong><span>changeOrder.ts</span></div>
-        <div class="node"><strong>Human Gate</strong><span>No auto-send</span></div>
-        <div class="link-box">GET/PATCH/DEL /rooms/[id]</div>
-      </div>
-      <div class="col-box">
-        <div class="col-hdr">06 / PERSIST</div>
-        <div class="node"><strong>Supabase PG</strong><span>Rooms &amp; state</span></div>
-        <div class="node"><strong>RLS Policies</strong><span>security_hardening</span></div>
-        <div class="node"><strong>SHA-256 Hash</strong><span>roomCrypto.ts</span></div>
-        <div class="node"><strong>SOW PDF</strong><span>exportSowPdf.ts</span></div>
-        <div class="node"><strong>5 Currencies</strong><span>currency.ts</span></div>
-        <div class="node"><strong>Task Bridges</strong><span>taskBridges.ts</span></div>
-        <div class="link-box">POST .../signoff</div>
-      </div>
-    </div>
-    <div style="margin-top:5px;text-align:center;font-family:ui-monospace,monospace;font-size:7px;color:#075985;background:rgba(14,165,233,0.08);border:1px dashed rgba(14,165,233,0.35);border-radius:6px;padding:3px;">
-      Feedback loop: client intake answers via /api/rooms/[id]/intake &rarr; re-audit &rarr; immutable SHA-256 sign-off ledger
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>All 8 Production Serverless API Endpoints</h3>
-    <table>
-      <thead><tr><th style="width:27%;">Endpoint</th><th style="width:16%;">Method</th><th>Purpose &amp; Safeguards</th></tr></thead>
-      <tbody>
-        <tr><td class="mono"><strong>/api/audit</strong></td><td class="mono">POST</td><td>Hybrid Gemini 2.5 Flash + 146-term deterministic audit, span verifier &amp; council (rate-limited, <code>maxDuration=25</code>).</td></tr>
-        <tr><td class="mono"><strong>/api/improve</strong></td><td class="mono">POST</td><td>Non-inventive grammar &amp; Hinglish brief cleanup without adding unstated scope (rate-limited).</td></tr>
-        <tr><td class="mono"><strong>/api/transcribe</strong></td><td class="mono">POST</td><td>Server-side Gemini audio transcription for recorded WebM call blobs from Discord/Meet/Zoom.</td></tr>
-        <tr><td class="mono"><strong>/api/studio</strong></td><td class="mono">GET, POST</td><td>Persists Studio Settings (hourly rate, Quote Accuracy, custom lexicon, PDF exclusions, logo).</td></tr>
-        <tr><td class="mono"><strong>/api/rooms</strong></td><td class="mono">GET, POST</td><td>Lists or upserts JWT-authenticated, RLS-isolated project rooms with owner-token verification.</td></tr>
-        <tr><td class="mono"><strong>/api/rooms/[id]</strong></td><td class="mono">GET, PATCH, DEL</td><td>Loads, updates, or removes an owner-verified project room and revision history.</td></tr>
-        <tr><td class="mono"><strong>/api/rooms/[id]/intake</strong></td><td class="mono">GET, POST</td><td>Serves PIN/expiry-gated <code>/intake/[id]</code> client links and merges submitted answers back.</td></tr>
-        <tr><td class="mono"><strong>/api/rooms/[id]/signoff</strong></td><td class="mono">POST</td><td>Records immutable SHA-256 SOW snapshot hash and client approval metadata.</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card" style="padding:9px;">
-    <img class="shot" style="height:68mm;" src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/about-architecture.png" alt="About Architecture" />
-    <div class="shot-cap">Live /about#architecture frosted-glass schematic rendered in production with animated SVG flow linkages.</div>
-  </div>
-
-  <div class="ftr">
-    <span>LOCKINN &middot; ROUND 3 FINAL PRODUCT REPORT</span>
-    <span>PAGE 3 / 6</span>
-  </div>
-</section>
-
-<!-- PAGE 4: COMPLETE FEATURE LIST & R2 -> R3 -->
-<section class="page">
-  <div class="hdr">
-    <div><div class="kicker">03 &middot; Delivered Scope</div><h2>Complete Feature Matrix &amp; Round 2 &rarr; 3 Commitments</h2></div>
-    <span class="pill p-green">3 / 3 DELIVERED</span>
-  </div>
-
-  <div class="card">
-    <h3>Three Promised Round 2 &rarr; Round 3 Improvements (100% Shipped)</h3>
-    <div class="grid-3" style="margin-top:6px;">
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:8px;padding:8px;">
-        <span class="pill p-green">IMPROVEMENT 01</span>
-        <h3 style="margin-top:4px;">Persistent Rooms &amp; Client Intake</h3>
-        <p style="font-size:8px;">Supabase-backed rooms (<code>/api/rooms</code>), shareable <code>/intake/[id]</code> links, direct client answer merging (<code>/api/rooms/[id]/intake</code>), optional <strong>7-day expiry</strong> and <strong>4-digit PIN</strong>.</p>
-      </div>
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:8px;padding:8px;">
-        <span class="pill p-green">IMPROVEMENT 02</span>
-        <h3 style="margin-top:4px;">SHA-256 SOW Lock &amp; Sign-Off</h3>
-        <p style="font-size:8px;">Implemented <code>computeSowSha256</code> (<code>roomCrypto.ts</code>) and <code>/api/rooms/[id]/signoff</code> storing tamper-evident SHA-256 snapshot hashes and client sign-off receipts.</p>
-      </div>
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:8px;padding:8px;">
-        <span class="pill p-green">IMPROVEMENT 03</span>
-        <h3 style="margin-top:4px;">Studio Settings &amp; Accuracy Loop</h3>
-        <p style="font-size:8px;"><code>StudioRulesModal.tsx</code> &amp; <code>/api/studio</code> persisting default hourly rate, custom warning words, PDF exclusions, studio logo, and <code>computeCalibratedFactor</code> accuracy history.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid-2">
-    <div class="card">
-      <h3>Ingestion, Audio &amp; Languages</h3>
-      <ul class="tight">
-        <li>Paste raw emails, Slack, and WhatsApp threads (up to 50,000 chars UTF-8).</li>
-        <li><strong>Speaker Splitter:</strong> strips freelancer lines (<code>[10:42 AM, Me]:</code>) automatically.</li>
-        <li><strong>Voice Mic:</strong> live Web Speech dictation with 5-bar waveform visualizer.</li>
-        <li><strong>Record Call:</strong> captures Discord/Meet/Zoom WebM tab audio for Gemini transcription.</li>
-        <li>PDF, DOCX, TXT extraction plus Tesseract OCR on brief screenshots.</li>
-        <li>Devanagari Hindi &amp; Hinglish normalization before auditing.</li>
-        <li><strong>1-Click AI Improve:</strong> cleans grammar/shorthand without inventing new scope.</li>
+      <div class="card-hdr"><span class="card-title">Span-Verified Evidence Engine</span><span class="pill p-blue">Core</span></div>
+      <ul class="clean">
+        <li><strong>Confirmed vs. Unclear vs. Missing:</strong> Every confirmed requirement links to exact character offsets <code>[start..end]</code> in the raw brief; nothing is silently invented.</li>
+        <li><strong>Hybrid Pipeline:</strong> Gemini 2.5 Flash + 146-term deterministic lexicon (<code>deterministicEngine.ts</code>, <code>lexicon.ts</code>) verified by <code>spanVerifier.ts</code>.</li>
+        <li><strong>Automatic Fallback:</strong> Runs seamlessly on deterministic rules if AI quota or network times out.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>AI Auditing, Debate &amp; Safety</h3>
-      <ul class="tight">
-        <li>Hybrid Gemini 2.5 Flash + 146-term deterministic rule fallback.</li>
-        <li><strong>Exact Span Verification:</strong> no verbatim quote means downgrade to Unclear.</li>
-        <li><strong>3-Agent Council Debate:</strong> Extractor, Skeptic, and Judge sequential critique.</li>
-        <li><strong>Multi-Turn Conflict Hold:</strong> blocks <code>/intake/[id]</code> sharing on budget/date clashes.</li>
-        <li>Mid-thread edit detection tracks superseded requirements cleanly.</li>
-        <li>Split-View Redline + Checklist mode with animated readiness ring gauge.</li>
-        <li>Prebuilt examples: Web, Branding, Video, Copy, and <strong>Payment App + KYC</strong>.</li>
+      <div class="card-hdr"><span class="card-title">3-Agent Council &amp; Conflict Hold</span><span class="pill p-rose">Safety</span></div>
+      <ul class="clean">
+        <li><strong>Sequential Debate (<code>councilEngine.ts</code>):</strong> <em>Extractor</em> pulls verbatim scope, <em>Skeptic</em> challenges vague/KYC compliance risks, <em>Judge</em> outputs Safe-to-Quote verdict.</li>
+        <li><strong>Multi-Turn Conflict Hold:</strong> Blocks <code>/intake/[id]</code> sharing when contradictory budgets (e.g. $500 vs $300) or deadlines clash across turns.</li>
+        <li><strong>1-Click AI Improve (<code>/api/improve</code>):</strong> Cleans grammar &amp; Hinglish shorthand without inventing scope.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Clarification &amp; Client Collaboration</h3>
-      <ul class="tight">
-        <li>Severity-ranked questions: <code>P1 Blocker | P2 Scope | P3 Nice-to-Have</code>.</li>
-        <li><strong>Tone Switcher:</strong> Friendly, Formal, and Firm deadline/budget pushback.</li>
-        <li>Copy-ready for WhatsApp, Slack, Email + direct Gmail / <code>mailto:</code> launcher.</li>
-        <li>Focused pop-up editor modal for clean spacing and paragraph edits.</li>
-        <li>Side-by-side <strong>Brief Version Diff</strong> comparing v1 vague vs v2 clarified brief.</li>
-        <li>Shareable <code>/intake/[id]</code> room with optional 4-digit PIN &amp; 7-day expiry.</li>
-        <li>Unified Day Sky / Starry Night theme continuity (<code>lockin_theme</code>).</li>
+      <div class="card-hdr"><span class="card-title">Multi-Modal, Audio &amp; Hindi Input</span><span class="pill p-green">Input</span></div>
+      <ul class="clean">
+        <li><strong>Live Call Capture (<code>/api/transcribe</code>):</strong> Record Discord/Meet/Zoom WebM tab audio directly in browser and transcribe server-side via Gemini.</li>
+        <li><strong>Speaker Filter (<code>threadParser.ts</code>):</strong> Strips freelancer replies (<code>[10:42 AM, Me]:</code>) and tracks superseded mid-thread updates.</li>
+        <li><strong>Hinglish &amp; Hindi Normalization:</strong> Cleans Devanagari Hindi, Hinglish phrasing, PDFs, DOCX, TXT, and Tesseract OCR screenshots.</li>
       </ul>
     </div>
     <div class="card">
-      <h3>Pricing, Legal Protection &amp; Exports</h3>
-      <ul class="tight">
-        <li>Live multi-currency toggle: <strong>USD, INR, EUR, GBP, AUD</strong>.</li>
-        <li>Stacked hour breakdown bar (Discovery / Build / Revisions / Buffer).</li>
-        <li>40/30/30 milestone split &amp; <strong>Revision Cap Calculator</strong>.</li>
-        <li><strong>Live Scope Creep Detector</strong> estimates extra hours and cost on new asks.</li>
-        <li><strong>Studio Settings:</strong> editable $/hr rate, presets, logo branding, effort accuracy.</li>
-        <li>1-click <strong>IP Ownership, Late-Fee &amp; Kill-Fee</strong> clauses merged into PDFs.</li>
-        <li><strong>7 Exports:</strong> SOW PDF, Word (.doc), Brief JSON, Linear JSON, Jira CSV, Notion MD, Contract Packet.</li>
+      <div class="card-hdr"><span class="card-title">5-Discipline Auditor &amp; Presets</span><span class="pill p-amber">Multi-Domain</span></div>
+      <ul class="clean">
+        <li><strong>Auto-Detected Disciplines:</strong> Web &amp; App, Branding &amp; Graphic Design, Video &amp; Motion, Copywriting &amp; Content, and General Creative.</li>
+        <li><strong>Domain-Specific Checks:</strong> Swaps required blockers per discipline (e.g., CMYK/SVG for print, 9:16/SFX for video, KYC/admin for fintech).</li>
+        <li><strong>Expanded Examples:</strong> Includes realistic <strong>Payment App with Admin &amp; KYC</strong> brief alongside Web, Branding, Video, and Copy.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">3-Pane Workbench &amp; Split View</span><span class="pill p-slate">UX</span></div>
+      <ul class="clean">
+        <li><strong>Click-to-Highlight Sync:</strong> Clicking any item links Source Redline, Checklist, and Questions simultaneously.</li>
+        <li><strong>Split-View Mode &amp; Ring Gauge:</strong> Optional side-by-side Redline + Checklist with animated <code>% Ready</code> ring gauge.</li>
+        <li><strong>Brief Version Diff (<code>replyDiff.ts</code>):</strong> Compares v1 vague brief vs v2 clarified brief with inline diff markers.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Pricing, Legal Clauses &amp; 7 Exports</span><span class="pill p-blue">Commercial</span></div>
+      <ul class="clean">
+        <li><strong>Multi-Currency FX (<code>currency.ts</code>):</strong> Instant USD, INR, EUR, GBP, AUD conversion + Discovery/Build/Revisions/Buffer stacked bar.</li>
+        <li><strong>Revision Cap &amp; Scope Creep Detector:</strong> Suggests included rounds/overage rate and prices mid-project extra asks.</li>
+        <li><strong>7 Export Formats:</strong> Studio-branded SOW PDF (with IP/late-fee/kill-fee clauses), Word (<code>.doc</code>), Brief JSON, Linear JSON, Jira CSV, Notion MD, Contract Packet.</li>
       </ul>
     </div>
   </div>
+</div>
 
-  <div class="card">
-    <h3>Key Security &amp; Reliability Hardening</h3>
-    <div class="grid-4" style="margin-top:4px;font-size:8px;">
-      <div><strong>Auth &amp; Ownership</strong><br/>Supabase JWT verified server-side; <code>403</code> on cross-user overwrite; <code>crypto.randomUUID()</code> anon tokens.</div>
-      <div><strong>Database RLS</strong><br/><code>auth.uid() = owner_id</code> policies in <code>security_hardening.sql</code> on all 3 tables.</div>
-      <div><strong>Rate Limit &amp; CSP</strong><br/>35 req/min sliding window (<code>429</code>) + HSTS, <code>X-Frame-Options: DENY</code>, <code>nosniff</code>.</div>
-      <div><strong>Zero-Hang Fallback</strong><br/>Deterministic engine runs seamlessly on Gemini timeout, quota limit, or empty input.</div>
-    </div>
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page">
+  <h2 class="first">3. Three Round 2 &rarr; Round 3 Improvements Delivered</h2>
+  <p class="lead">Every commitment promised in our Round 2 submission PDF has been implemented end-to-end, security-hardened, and verified in production:</p>
+
+  <div class="imp-card">
+    <div class="card-hdr"><strong>Improvement 1: Persistent Project Rooms &amp; Shareable Client Intake (<code>/intake/[id]</code>)</strong><span class="pill p-green">DELIVERED</span></div>
+    <p><strong>Round 2 State:</strong> Session tabs lived only in browser <code>localStorage</code> and intake links carried state inside compressed URL payloads.</p>
+    <p><strong>Round 3 Delivered:</strong> Supabase PostgreSQL-backed rooms (<code>/api/rooms</code>, <code>/api/rooms/[id]</code>), direct client reply merging (<code>/api/rooms/[id]/intake</code>), optional <strong>7-day expiry</strong> and <strong>4-digit PIN protection</strong>, plus JWT verification and <code>403</code> owner guards.</p>
   </div>
 
-  <div class="ftr">
-    <span>LOCKINN &middot; ROUND 3 FINAL PRODUCT REPORT</span>
-    <span>PAGE 4 / 6</span>
-  </div>
-</section>
-
-<!-- PAGE 5: VERIFICATION, DATASET & TESTING -->
-<section class="page">
-  <div class="hdr">
-    <div><div class="kicker">04 &middot; Evidence &amp; Quality Assurance</div><h2>Verification Model, Dataset &amp; 544 Test Assertions</h2></div>
-    <span class="pill p-green">544 / 544 PASS</span>
+  <div class="imp-card">
+    <div class="card-hdr"><strong>Improvement 2: SHA-256 Cryptographic SOW Lock &amp; Client Sign-Off</strong><span class="pill p-green">DELIVERED</span></div>
+    <p><strong>Round 2 State:</strong> Exported PDFs had no immutable cryptographic verification or server-persisted client sign-off record.</p>
+    <p><strong>Round 3 Delivered:</strong> Implemented <code>computeSowSha256</code> (<code>src/lib/briefready/roomCrypto.ts</code>) and <code>/api/rooms/[id]/signoff</code> storing verifiable SHA-256 snapshot hashes and client sign-off timestamps inside Supabase.</p>
   </div>
 
-  <div class="grid-2">
+  <div class="imp-card">
+    <div class="card-hdr"><strong>Improvement 3: Studio Settings, Custom Lexicon &amp; Effort Calibration Loop</strong><span class="pill p-green">DELIVERED</span></div>
+    <p><strong>Round 2 State:</strong> Fixed effort weights (<code>effortEstimator.ts</code>) and static global vagueness lexicon (<code>lexicon.ts</code>).</p>
+    <p><strong>Round 3 Delivered:</strong> Implemented <code>StudioRulesModal.tsx</code> (<strong>Studio Settings</strong>) and <code>/api/studio</code> persisting editable default hourly rate (<code>$/hr</code>), custom warning words with 1-click presets, auto-included PDF exclusions, studio logo branding for SOW headers, and historical effort accuracy multipliers (<code>computeCalibratedFactor</code>).</p>
+  </div>
+
+  <h2>4. Technology Stack &amp; Backend Architecture</h2>
+  <table>
+    <thead><tr><th style="width:23%;">Layer</th><th style="width:28%;">Technology / Module</th><th>Role &amp; Rationale in Lockinn</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Frontend &amp; Runtime</strong></td><td>Next.js 15 (App Router), React 19, TypeScript 5.8</td><td>Hybrid SSR + interactive Workbench (<code>/app</code>), frosted-glass overview (<code>/about</code>), zero-config Vercel deploy.</td></tr>
+      <tr><td><strong>AI &amp; Hybrid Engine</strong></td><td>Gemini 2.5 Flash + <code>deterministicEngine.ts</code></td><td>Hybrid extraction with 146-term lexicon fallback (<code>lexicon.ts</code>), 3-agent council (<code>councilEngine.ts</code>), and Zod validation.</td></tr>
+      <tr><td><strong>Database &amp; Auth</strong></td><td>Supabase PostgreSQL, JWT Bearer, RLS</td><td>Persistent rooms &amp; studio profiles protected by <code>auth.uid() = owner_id</code> policies (<code>security_hardening.sql</code>).</td></tr>
+      <tr><td><strong>Audio, OCR &amp; Docs</strong></td><td><code>pdfjs-dist</code>, <code>tesseract.js</code>, Web Speech, Gemini Audio</td><td>Browser-side PDF/OCR parsing + live call WebM transcription via <code>/api/transcribe</code>.</td></tr>
+      <tr><td><strong>Security &amp; Limits</strong></td><td><code>rateLimit.ts</code>, <code>next.config.ts</code></td><td>Sliding-window IP limiter (35 req/min, HTTP <code>429</code>), HSTS, <code>X-Frame-Options: DENY</code>, <code>nosniff</code>, CSP headers.</td></tr>
+      <tr><td><strong>Crypto &amp; Exports</strong></td><td><code>roomCrypto.ts</code>, <code>jsPDF</code>, <code>taskBridges.ts</code></td><td>SHA-256 sign-off ledger, branded SOW PDF with IP/late-fee/kill-fee clauses, Word/JSON/Linear/Jira/Notion exports.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Core Architectural Flow (6 Layers &middot; 22 Engine Modules):</strong><br/>
+    <code>01 Client Intake</code> (Chat, Voice, Call WebM, PDF, OCR, Hindi) &rarr; <code>02 Next.js API Gateway</code> (JWT, Rate Limit, 403 Guard) &rarr; <code>03 Hybrid Engine</code> (Gemini 2.5 Flash + 146 Rules) &rarr; <code>04 3-Agent Council &amp; Span Verifier</code> (Extractor, Skeptic, Judge + exact offsets) &rarr; <code>05 Conflict Hold Gate</code> (Multi-turn clash, PIN/7d expiry, human sign-off) &rarr; <code>06 Supabase RLS &amp; SOW Compiler</code> (Postgres, SHA-256, 7 exports).
+  </div>
+
+  <h2>5. All 8 Production API Endpoints</h2>
+  <table>
+    <thead><tr><th style="width:27%;">Endpoint</th><th style="width:15%;">Method</th><th>Purpose &amp; Security Controls</th></tr></thead>
+    <tbody>
+      <tr><td><code>/api/audit</code></td><td><code>POST</code></td><td>Hybrid Gemini + 146-term deterministic audit, span verifier &amp; council (rate-limited, <code>maxDuration=25</code>).</td></tr>
+      <tr><td><code>/api/improve</code></td><td><code>POST</code></td><td>Non-inventive grammar &amp; Hinglish brief cleanup without adding scope (rate-limited).</td></tr>
+      <tr><td><code>/api/transcribe</code></td><td><code>POST</code></td><td>Server-side Gemini audio transcription for recorded WebM call blobs.</td></tr>
+      <tr><td><code>/api/studio</code></td><td><code>GET, POST</code></td><td>Persists Studio Settings (hourly rate, accuracy calibration, custom lexicon, exclusions, logo).</td></tr>
+      <tr><td><code>/api/rooms</code></td><td><code>GET, POST</code></td><td>Lists or upserts JWT-authenticated, RLS-isolated project rooms with owner-token verification.</td></tr>
+      <tr><td><code>/api/rooms/[id]</code></td><td><code>GET, PATCH, DEL</code></td><td>Loads, updates, or deletes an owner-verified project room and revision history.</td></tr>
+      <tr><td><code>/api/rooms/[id]/intake</code></td><td><code>GET, POST</code></td><td>Serves PIN/expiry-gated <code>/intake/[id]</code> client links and merges submitted replies.</td></tr>
+      <tr><td><code>/api/rooms/[id]/signoff</code></td><td><code>POST</code></td><td>Records immutable SHA-256 SOW snapshot hash and client approval record.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page">
+  <h2 class="first">6. Verification Model, Dataset &amp; Testing Details</h2>
+  <p class="lead">Every extraction rule, ambiguity trigger, currency conversion, and security guard is covered by deterministic automated suites tracked directly in Git:</p>
+
+  <div class="cards-2">
     <div class="card">
-      <h3>Quote-Only Span Verification</h3>
-      <p style="margin-bottom:7px;">AI models often invent plausible scope. Lockinn enforces deterministic character-span verification: every item marked <strong>Confirmed</strong> must exist verbatim inside the raw client text. Unmatched items automatically downgrade to <strong>Unclear</strong>.</p>
-      <table>
-        <thead><tr><th>Extracted Claim</th><th>Verification Outcome</th></tr></thead>
+      <div class="card-hdr"><span class="card-title">Quote-Only Span Verification</span><span class="pill p-green">Zero Guess</span></div>
+      <table style="margin-bottom:0;">
+        <thead><tr><th>Claim / Scenario</th><th>Result</th></tr></thead>
         <tbody>
-          <tr><td class="mono">&ldquo;contact form&rdquo;</td><td><span class="pill p-green">Exact span: Confirmed</span></td></tr>
-          <tr><td class="mono">&ldquo;Includes 8 custom pages&rdquo;</td><td><span class="pill p-amber">No match: Unclear</span></td></tr>
-          <tr><td class="mono">$500 (turn 1) vs $300 (turn 3)</td><td><span class="pill p-rose">Conflict Hold active</span></td></tr>
-          <tr><td class="mono">Signed SOW snapshot</td><td><span class="pill p-sky">SHA-256 hash stored</span></td></tr>
+          <tr><td><code>&ldquo;contact form&rdquo;</code></td><td><span class="pill p-green">Confirmed</span></td></tr>
+          <tr><td><code>&ldquo;Includes 8 custom pages&rdquo;</code></td><td><span class="pill p-amber">Unclear</span></td></tr>
+          <tr><td><code>$500 (turn 1) vs $300 (turn 3)</code></td><td><span class="pill p-rose">Conflict Hold</span></td></tr>
+          <tr><td>Locked SOW snapshot</td><td><span class="pill p-blue">SHA-256 Hash</span></td></tr>
         </tbody>
       </table>
     </div>
-
     <div class="card">
-      <h3>Curated Repository Datasets</h3>
-      <p style="margin-bottom:8px;">Tracked directly in Git so every benchmark and ambiguity trigger is reproducible and auditable:</p>
-      <div style="display:flex;flex-direction:column;gap:9px;">
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:8px;font-weight:700;"><span>Benchmark briefs (tests/benchmark_library.ts)</span><span class="mono" style="color:#0284c7;">221</span></div>
-          <div class="bar-wrap"><div class="bar" style="width:92%;"></div></div>
-          <div style="font-size:7.4px;color:#5a6b7a;margin-top:2px;">Web, Branding, Video, Copy &amp; Payment App with Admin + KYC compliance</div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:8px;font-weight:700;"><span>Vagueness &amp; slang lexicon (src/lib/briefready/lexicon.ts)</span><span class="mono" style="color:#0284c7;">146</span></div>
-          <div class="bar-wrap"><div class="bar" style="width:74%;"></div></div>
-          <div style="font-size:7.4px;color:#5a6b7a;margin-top:2px;">Temporal words, vague adjectives, Hinglish, Gen-Z slang (pookified, brainrot, comic timing)</div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:8px;font-weight:700;"><span>Verified assertions (briefready.test.ts + round3.test.ts)</span><span class="mono" style="color:#065f46;">544</span></div>
-          <div class="bar-wrap"><div class="bar" style="width:100%;"></div></div>
-          <div style="font-size:7.4px;color:#5a6b7a;margin-top:2px;">Span checks, conflict holds, currency FX, PIN/expiry, WhatsApp parsing &amp; export bridges</div>
-        </div>
-      </div>
+      <div class="card-hdr"><span class="card-title">Repository Datasets</span><span class="pill p-blue">Reproducible</span></div>
+      <ul class="clean">
+        <li><strong><code>tests/benchmark_library.ts</code> (221 briefs):</strong> Cross-domain Web, Branding, Video, Copy &amp; Payment App + KYC scenarios.</li>
+        <li><strong><code>src/lib/briefready/lexicon.ts</code> (146 terms):</strong> Ambiguous adjectives, temporal hedges, Hinglish, and Gen-Z slang (<code>pookified</code>, <code>brainrot</code>, <code>comic timing</code>).</li>
+        <li><strong><code>tests/briefready.test.ts</code> + <code>round3.test.ts</code> (544 assertions):</strong> Regression &amp; hardening verification suite.</li>
+      </ul>
     </div>
   </div>
 
-  <div class="card">
-    <h3>Testing Coverage Breakdown (<code>npx tsx tests/*.test.ts</code>)</h3>
-    <table>
-      <thead><tr><th style="width:30%;">Test Suite / Matrix</th><th style="width:20%;">Scope Covered</th><th>Verified Checks</th></tr></thead>
-      <tbody>
-        <tr><td><strong>Lexicon &amp; Slang Matrix</strong></td><td>146 trigger terms</td><td>Ambiguous words, temporal hedges, Hinglish, Gen-Z slang (<code>pookified</code>, <code>brainrot</code>, <code>comic timing</code>).</td></tr>
-        <tr><td><strong>Span Verifier Integrity</strong></td><td>Exact offset matching</td><td>Confirmed quotes map inside raw text; hallucinated claims downgrade to Unclear.</td></tr>
-        <tr><td><strong>Multi-Currency &amp; Quote Math</strong></td><td>5 currencies &times; 30 caps</td><td>USD/INR/EUR/GBP/AUD conversion, hour splits, revision cap recommendations.</td></tr>
-        <tr><td><strong>Scope Creep &amp; Conflict Hold</strong></td><td>9 creep + clash pairs</td><td>Out-of-scope ask detection, extra hour/cost estimates, contradictory budget holds.</td></tr>
-        <tr><td><strong>Intake Security &amp; Parsing</strong></td><td>20 PIN + 12 threads</td><td>4-digit PIN validation, 7-day expiry check, WhatsApp/email speaker reply stripping.</td></tr>
-        <tr><td><strong>SHA-256 &amp; Export Bridges</strong></td><td>4+ output formats</td><td>Deterministic SHA-256 snapshots, Linear JSON, Jira CSV, Notion MD, Word/JSON.</td></tr>
-        <tr><td><strong>Production Build Gate</strong></td><td><code>npm run build</code></td><td>All Next.js App Router pages &amp; 8 API routes compile cleanly (0 TypeScript errors).</td></tr>
-      </tbody>
-    </table>
+  <table>
+    <thead><tr><th style="width:28%;">Test Category</th><th style="width:18%;">Volume</th><th>Verified Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Lexicon &amp; Slang Matrix</strong></td><td>146 terms</td><td>Flags vague buzzwords, Hinglish timelines, hedging phrases, and modern creator/Gen-Z slang.</td></tr>
+      <tr><td><strong>Span Verifier Integrity</strong></td><td>Exact offsets</td><td>Every Confirmed item matches raw text offsets; hallucinated promises downgrade to Unclear.</td></tr>
+      <tr><td><strong>Multi-Currency &amp; Quotes</strong></td><td>5 FX &times; 30 caps</td><td>USD/INR/EUR/GBP/AUD conversion, stacked hour splits, 40/30/30 milestones, revision cap math.</td></tr>
+      <tr><td><strong>Scope Creep &amp; Conflicts</strong></td><td>9 creep + clashes</td><td>Extra hour/cost detection on out-of-scope asks; contradictory budget/date Conflict Hold checks.</td></tr>
+      <tr><td><strong>Intake &amp; Thread Parser</strong></td><td>20 PIN + 12 chats</td><td>4-digit PIN validation, 7-day expiry enforcement, WhatsApp/email freelancer reply stripping.</td></tr>
+      <tr><td><strong>SHA-256 &amp; Export Bridges</strong></td><td>7 formats</td><td>Deterministic SHA-256 hashing, SOW PDF, Word, Brief JSON, Linear JSON, Jira CSV, Notion MD.</td></tr>
+      <tr><td><strong>Production Build Gate</strong></td><td><code>npm run build</code></td><td>All Next.js App Router pages &amp; 8 API routes compile cleanly with zero TypeScript errors.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>7. Key Changes, Bug Fixes &amp; Evolution (Round 2 &rarr; Round 3)</h2>
+  <table>
+    <thead><tr><th style="width:24%;">Area</th><th style="width:32%;">Round 2 Baseline</th><th>Round 3 Production Upgrade</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Persistence &amp; Security</strong></td><td><code>localStorage</code> only, URL-encoded intake links.</td><td>Supabase PostgreSQL + RLS SQL, JWT verification, <code>403</code> owner guard, sliding-window rate limiter &amp; CSP headers.</td></tr>
+      <tr><td><strong>AI Verification</strong></td><td>Single-pass hybrid extractor + verifier.</td><td>Added <strong>3-Agent AI Council</strong> (Extractor, Skeptic, Judge) + <strong>Multi-Turn Conflict Hold</strong> blocking contradictory links.</td></tr>
+      <tr><td><strong>Audio &amp; Languages</strong></td><td>Basic Hinglish text cleaner.</td><td>Added <strong>Record Call</strong> WebM tab capture + server-side Gemini <code>/api/transcribe</code> + Devanagari Hindi normalization.</td></tr>
+      <tr><td><strong>Brand Rename &amp; Theme</strong></td><td>Submitted as <strong>BriefReady</strong> (placeholder name) in Rounds 1 &amp; 2.</td><td><strong>Renamed to Lockinn</strong> across GitHub, Vercel (<code>lockinn-app.vercel.app</code>), UI, and PDFs; unified <code>lockin_theme</code> across all routes.</td></tr>
+      <tr><td><strong>Workbench UX Polish</strong></td><td>Scroll lock on examples, jargon modal labels.</td><td>Fixed scroll bug, click-away <code>+</code> attach menu, clarified <strong>Studio Settings</strong> with editable $/hr rate &amp; 1-click presets.</td></tr>
+      <tr><td><strong>Overview Page (<code>/about</code>)</strong></td><td>No dedicated architecture explainer page.</td><td>Added frosted-glass <code>/about</code> page matching <code>.workbench-surface</code> with glowing SVG linkages &amp; 6-column mesh.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>Project Rename Notice:</strong> Rounds 1 &amp; 2 were submitted under the placeholder name <em>BriefReady</em> (<code>briefready-seven-gules.vercel.app</code>). For Round 3, the same product, codebase, and team have been renamed to <strong>Lockinn</strong> (<code>https://lockinn-app.vercel.app</code> &middot; <code>github.com/IntellectDaksh/lockinn-TryHackingMe-2026</code>).
+  </div>
+  <div class="callout">
+    <strong>Known Honest Limitations &amp; Mitigations:</strong> In-memory IP rate limiting resets across serverless cold starts (Redis migration planned Q1). Direct OAuth push to Linear/Jira/Notion is deferred to Q2; structured JSON/CSV/Markdown exports work cleanly today with zero login overhead.
+  </div>
+</div>
+
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page">
+  <h2 class="first">8. Live Production Screenshots</h2>
+  <p class="lead">Captured directly from the live Vercel deployment at <code>https://lockinn-app.vercel.app</code>:</p>
+
+  <div class="shot-grid">
+    <div class="shot-box">
+      <img src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/home-light.png" alt="Home Day Sky" />
+      <div class="shot-cap">Home &mdash; Day Sky theme with interactive stickers &amp; live vague-word counter</div>
+    </div>
+    <div class="shot-box">
+      <img src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/home-dark.png" alt="Home Starry Night" />
+      <div class="shot-cap">Home &mdash; Starry Night theme synced via <code>lockin_theme</code> across all routes</div>
+    </div>
   </div>
 
-  <div class="card">
-    <h3>Bug Fixes &amp; Changes Made Since Round 2</h3>
-    <ul class="tight">
-      <li><strong>Auth Gate &amp; Security Hardening:</strong> Added server-side JWT verification, room ownership <code>403</code> guard, RLS SQL script, sliding-window rate limiter, and security headers.</li>
-      <li><strong>Unified Brand &amp; Theme Continuity:</strong> Renamed globally to <strong>Lockinn</strong> (GitHub, Vercel, UI) and unified <code>lockin_theme</code> across <code>/</code>, <code>/login</code>, <code>/app</code>, and <code>/about</code>.</li>
-      <li><strong>Workbench UX Polish:</strong> Fixed example tab scroll lock, added click-away close for <code>+</code> attach menu, replaced confusing modal jargon with clear <strong>Studio Settings</strong> + hourly rate + 1-click presets.</li>
-      <li><strong>Interactive Judge Bio (<code>/about</code>):</strong> Built frosted-glass overview matching <code>.workbench-surface</code> with glowing SVG linkages, 6-column architecture mesh, and scroll-reveal animations.</li>
-      <li><strong>Removed Placeholder Icon:</strong> Removed temporary blue <code>L</code> favicon and unused local-setup README instructions (hosted web-first).</li>
+  <div class="shot-box" style="margin:8px 0;">
+    <img src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/workbench-audited.png" alt="Audited Workbench" />
+    <div class="shot-cap">Workbench (<code>/app</code>) &mdash; Redline provenance inspector, readiness ring gauge, checklist, questions, multi-currency quote &amp; exports</div>
+  </div>
+
+  <div class="shot-box" style="margin:8px 0;">
+    <img src="file:///E:/Code Base/06_ai-agents/scratch/briefready/docs/screenshots/about-architecture.png" alt="System Architecture Mesh" />
+    <div class="shot-cap">Overview (<code>/about#architecture</code>) &mdash; Live 6-column System Architecture Mesh with glowing SVG flow linkages</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 5 ==================== -->
+<div class="page">
+  <h2 class="first">9. Product Roadmap &amp; Future Development Plan</h2>
+  <div class="cards-2">
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Distributed Caching &amp; Magic-Link Auth</span><span class="pill p-blue">Q1</span></div>
+      <p style="font-size:7.8pt;color:#334155;">Move sliding-window rate limiting and audit caching to Upstash Redis across edge/serverless nodes. Add optional magic-link email verification on <code>/intake/[id]</code> alongside PIN &amp; 7-day expiry.</p>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Native PM &amp; Webhook Integrations</span><span class="pill p-blue">Q2</span></div>
+      <p style="font-size:7.8pt;color:#334155;">Direct OAuth push into Linear issues, Jira epics, Notion databases, and Slack channel alerts automatically when a project room transitions from Draft to SHA-256 Locked.</p>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Embedded 40% Kickoff Deposit Links</span><span class="pill p-blue">Q3</span></div>
+      <p style="font-size:7.8pt;color:#334155;">Auto-generate a Stripe Checkout or Razorpay UPI deposit link for the first milestone directly inside the signed <code>/intake/[id]</code> receipt immediately after scope lock.</p>
+    </div>
+    <div class="card">
+      <div class="card-hdr"><span class="card-title">Agency Team Workspaces &amp; Analytics</span><span class="pill p-blue">Q4</span></div>
+      <p style="font-size:7.8pt;color:#334155;">Shared studio lexicons, multi-seat approval workflows, client history comparisons, and margin analytics comparing estimated hours against logged actual hours.</p>
+    </div>
+  </div>
+
+  <h2>10. Team Responsibilities &amp; Verification Summary</h2>
+  <table>
+    <thead><tr><th style="width:24%;">Team Member</th><th style="width:22%;">Role</th><th>Round 3 Execution &amp; Ownership</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Daksh Agrawal</strong><br/><code>Agrawaldaksh008@gmail.com</code></td><td>Team Leader &amp;<br/>Lead Engineer</td><td>Architected Next.js 15 app, Supabase PostgreSQL + RLS, JWT auth &amp; rate limiting, 3-agent council, <code>/api/transcribe</code>, SHA-256 sign-off, <code>/about</code> mesh, and Vercel deployment.</td></tr>
+      <tr><td><strong>Avni Yadav</strong><br/><code>yadavavni341@gmail.com</code></td><td>QA, Benchmark &amp;<br/>Product Testing</td><td>Curated cross-domain creative prompts, Gen-Z/Hinglish red-team testing, 221-case benchmark &amp; 544-assertion validation, UX clarity audits, and end-to-end Round 3 verification.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>11. Final Submission &amp; Quality Gate Evidence</h2>
+  <div class="callout">
+    <ul class="clean" style="color:#0f172a;">
+      <li><strong>Automated Verification:</strong> <code>npx tsx tests/briefready.test.ts</code> + <code>tests/round3.test.ts</code> &mdash; <strong>544/544 assertions passing</strong> across 146 lexicon terms &amp; 221 benchmark briefs.</li>
+      <li><strong>Production Build Gate:</strong> <code>npm run build</code> compiles all Next.js 15 App Router pages &amp; 8 API routes cleanly with zero TypeScript errors.</li>
+      <li><strong>Live Deployment:</strong> Hosted on Vercel at <strong>https://lockinn-app.vercel.app</strong> (interactive overview at <strong>/about</strong>).</li>
+      <li><strong>Source Code &amp; All Round PDFs:</strong> <strong>https://github.com/IntellectDaksh/lockinn-TryHackingMe-2026</strong> &mdash; Round 1, Round 2, and Round 3 PDFs archived under <code>Pdf submission/</code>.</li>
+      <li><strong>Judge Demo Access:</strong> Click <strong>Sign in</strong> &rarr; <strong>Open Judge Demo Workspace (No Login Needed)</strong>, or sign in with <code>judge@Lockinn.dev</code> / <code>Lockinn2026!</code>.</li>
     </ul>
   </div>
 
-  <div class="ftr">
-    <span>LOCKINN &middot; ROUND 3 FINAL PRODUCT REPORT</span>
-    <span>PAGE 5 / 6</span>
+  <div class="doc-footer">
+    <span>Lockinn &mdash; Team LOWKEY OP (Daksh Agrawal &amp; Avni Yadav)</span>
+    <span>Round 3 Final Product Submission &middot; TryHackingMe 2026</span>
   </div>
-</section>
-
-<!-- PAGE 6: ROADMAP, DEPLOYMENT & SUBMISSION LINKS -->
-<section class="page">
-  <div class="hdr">
-    <div><div class="kicker">05 &middot; Future Plan &amp; Submission Summary</div><h2>Product Roadmap, Reliability &amp; Live Links</h2></div>
-    <span class="pill p-sky">ROUND 3 READY</span>
-  </div>
-
-  <div class="card">
-    <h3>12-Month Product Roadmap</h3>
-    <div class="grid-2" style="margin-top:6px;">
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:9px;padding:10px;">
-        <span class="pill p-sky">Q1</span>
-        <h3 style="margin-top:4px;">Distributed Caching &amp; Magic-Link Clients</h3>
-        <p>Move sliding-window rate limiting and audit cache to Upstash Redis across edge regions. Add optional magic-link email verification on <code>/intake/[id]</code> alongside existing PIN &amp; 7-day expiry.</p>
-      </div>
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:9px;padding:10px;">
-        <span class="pill p-sky">Q2</span>
-        <h3 style="margin-top:4px;">Native Tracker &amp; Slack Webhooks</h3>
-        <p>One-click OAuth push into Linear issues, Jira epics, Notion databases, and Slack channel alerts automatically whenever a project room transitions from Draft to SHA-256 Locked.</p>
-      </div>
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:9px;padding:10px;">
-        <span class="pill p-sky">Q3</span>
-        <h3 style="margin-top:4px;">Embedded 40% Kickoff Deposit Links</h3>
-        <p>Generate a Stripe Checkout or Razorpay UPI deposit link for the first milestone directly inside the signed <code>/intake/[id]</code> receipt so payment follows scope sign-off automatically.</p>
-      </div>
-      <div style="background:#f8fafc;border:1px solid rgba(9,21,32,0.1);border-radius:9px;padding:10px;">
-        <span class="pill p-sky">Q4</span>
-        <h3 style="margin-top:4px;">Agency Team Workspaces &amp; Margin Analytics</h3>
-        <p>Shared team lexicons, multi-seat approval flows, client history comparison, and automated margin tracking comparing initial estimated hours against logged actual hours.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Why Lockinn Stands Out</h3>
-    <div class="grid-3" style="margin-top:4px;font-size:8.3px;">
-      <div><strong>Evidence-First, Not Hype</strong><br/>Most AI brief tools hallucinate complete specs. Lockinn refuses to confirm anything without an exact client quote span.</div>
-      <div><strong>Built for Real Messy Inputs</strong><br/>Handles Hinglish/Hindi voice notes, WhatsApp exports with speaker filtering, live browser calls, OCR screenshots, and modern slang.</div>
-      <div><strong>End-to-End Scope Protection</strong><br/>Closes the entire loop from raw chat &rarr; 3-agent debate &rarr; Conflict Hold &rarr; client intake link &rarr; multi-currency quote &rarr; SHA-256 SOW PDF.</div>
-    </div>
-  </div>
-
-  <div class="card" style="background:linear-gradient(135deg,#07101f 0%,#0f223d 100%);color:#f8fafc;border-color:rgba(255,255,255,0.15);">
-    <div class="kicker" style="color:#38bdf8;">Final Submission Checklist</div>
-    <h3 style="color:#fff;font-size:13px;margin:4px 0 8px;">Everything Judges Need to Review Lockinn</h3>
-    <table style="color:#e2e8f0;">
-      <tbody>
-        <tr><td style="color:#7dd3fc;font-weight:700;border-color:rgba(255,255,255,0.12);width:30%;">Live Project Link</td><td style="color:#fff;border-color:rgba(255,255,255,0.12);" class="mono">https://lockinn-app.vercel.app</td></tr>
-        <tr><td style="color:#7dd3fc;font-weight:700;border-color:rgba(255,255,255,0.12);">Overview &amp; Architecture</td><td style="color:#fff;border-color:rgba(255,255,255,0.12);" class="mono">https://lockinn-app.vercel.app/about</td></tr>
-        <tr><td style="color:#7dd3fc;font-weight:700;border-color:rgba(255,255,255,0.12);">Source Repository</td><td style="color:#fff;border-color:rgba(255,255,255,0.12);" class="mono">https://github.com/IntellectDaksh/lockinn-TryHackingMe-2026</td></tr>
-        <tr><td style="color:#7dd3fc;font-weight:700;border-color:rgba(255,255,255,0.12);">PDF Submissions Folder</td><td style="color:#fff;border-color:rgba(255,255,255,0.12);" class="mono">Pdf submission/ (Round 1 Plan, Round 2 Report, Round 3 Final)</td></tr>
-        <tr><td style="color:#7dd3fc;font-weight:700;border-color:rgba(255,255,255,0.12);">Judge Demo Access</td><td style="color:#fff;border-color:rgba(255,255,255,0.12);">Click <strong>Sign in</strong> &rarr; <strong>Open Judge Demo Workspace</strong> (no login needed) or <span class="mono">judge@Lockinn.dev</span> / <span class="mono">Lockinn2026!</span></td></tr>
-        <tr><td style="color:#7dd3fc;font-weight:700;border-color:transparent;">Key Files to Inspect</td><td style="color:#cbd5e1;border-color:transparent;" class="mono">spanVerifier.ts &middot; councilEngine.ts &middot; lexicon.ts &middot; roomCrypto.ts &middot; security_hardening.sql</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="card" style="text-align:center;padding:12px;">
-    <div style="font-size:13px;font-weight:800;color:#091520;">Thank you for reviewing Lockinn.</div>
-    <p style="margin-top:3px;">Built inside the TryHackingMe 2026 event window &middot; All 3 Round 2 &rarr; Round 3 improvements shipped &middot; 544 verified assertions passing &middot; Production live.</p>
-  </div>
-
-  <div class="ftr">
-    <span>LOCKINN &middot; ROUND 3 FINAL PRODUCT REPORT</span>
-    <span>PAGE 6 / 6</span>
-  </div>
-</section>
+</div>
 
 </body>
 </html>
