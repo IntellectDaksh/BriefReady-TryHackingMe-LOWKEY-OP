@@ -35,22 +35,6 @@ const DISCIPLINE_SAMPLES: { label: string; text: string }[] = [
 
 const VAGUE_TERMS = /\b(asap|quickly|fast|modern|clean|bold|minimalist|pop|viral|nice|good|soon|maybe|etc|stuff|things|jaldi)\b/gi;
 
-function syncFavicon(dark: boolean) {
-  try {
-    let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-    if (!link) {
-      link = document.createElement('link');
-      link.rel = 'icon';
-      document.head.appendChild(link);
-    }
-    const bg = dark ? '%23ffffff' : '%23091520';
-    const fg = dark ? '%23091520' : '%23ffffff';
-    link.href = `data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='${bg}'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='${fg}' font-family='sans-serif' font-weight='bold' font-size='18'>L</text></svg>`;
-  } catch {
-    // ignore favicon errors
-  }
-}
-
 const HeroBriefInput = memo(function HeroBriefInput({
   brief,
   onChangeBrief,
@@ -222,7 +206,6 @@ export default function HomePage() {
         (!saved && document.documentElement.classList.contains('dark'));
       setIsDark(dark);
       document.documentElement.classList.toggle('dark', dark);
-      syncFavicon(dark);
 
       if (
         localStorage.getItem('lockin_prefill_brief') ||
@@ -394,7 +377,6 @@ export default function HomePage() {
                   setIsDark(next);
                   document.documentElement.classList.toggle('dark', next);
                   localStorage.setItem('lockin_theme', next ? 'dark' : 'light');
-                  syncFavicon(next);
                 };
                 const doc = document as Document & {
                   startViewTransition?: (cb: () => void) => { ready: Promise<void> };
