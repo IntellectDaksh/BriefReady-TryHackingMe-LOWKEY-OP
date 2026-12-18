@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "Lockin — Every client brief, locked before work.";
+export const alt = "Lockinn — Every client brief, locked before work.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -39,7 +39,7 @@ export default function OpenGraphImage() {
             ✓
           </div>
           <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: "-0.02em" }}>
-            Lockin
+            Lockinn
           </span>
           <span
             style={{

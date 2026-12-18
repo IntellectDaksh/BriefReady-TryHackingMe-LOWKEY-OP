@@ -43,7 +43,7 @@ export async function runHybridAudit(
   }
 
   try {
-    const prompt = `You are Lockin, an adversarial brief auditor for ANY creative discipline (Web/App, Branding/Graphic Design, Video/Motion, Copywriting/Content).
+    const prompt = `You are Lockinn, an adversarial brief auditor for ANY creative discipline (Web/App, Branding/Graphic Design, Video/Motion, Copywriting/Content).
 Analyze the pasted client request below (detected discipline: ${discipline}). NEVER invent unstated deliverables, dimensions, deadlines, or specs.
 Rules:
 1. Extract explicit deliverables, features, constraints, dates, and responsibilities.

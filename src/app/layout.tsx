@@ -2,21 +2,21 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://Lockin-seven-gules.vercel.app"),
-  title: "Lockin — Scope-Lock SOW Auditor",
+  metadataBase: new URL("https://Lockinn-seven-gules.vercel.app"),
+  title: "Lockinn — Scope-Lock SOW Auditor",
   description:
     "Turn vague client project requests into evidence-grounded, quote-ready SOWs. Separates confirmed requirements from unclear wording and missing decisions without inventing assumptions.",
   openGraph: {
-    title: "Lockin — Every client brief, locked before work.",
+    title: "Lockinn — Every client brief, locked before work.",
     description:
       "Evidence-grounded brief auditor: exact-quote confirmed specs, flagged buzzwords, SHA-256 SOW locks, and Linear/Jira/Notion/PDF export.",
-    url: "https://Lockin-seven-gules.vercel.app",
-    siteName: "Lockin",
+    url: "https://Lockinn-seven-gules.vercel.app",
+    siteName: "Lockinn",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Lockin — Every client brief, locked before work.",
+    title: "Lockinn — Every client brief, locked before work.",
     description:
       "Turn vague client requests into quote-ready, SHA-256 locked SOWs.",
   },

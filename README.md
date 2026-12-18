@@ -1,15 +1,15 @@
-# Lockin — Evidence-Grounded SOW & Scope-Lock Auditor
+# Lockinn — Evidence-Grounded SOW & Scope-Lock Auditor
 
 > **Round 3 Finalist Build • Team LOWKEY OP**  
 > **Live App:** [briefready-seven-gules.vercel.app](https://briefready-seven-gules.vercel.app) · **Workbench:** [/app](https://briefready-seven-gules.vercel.app/app) · **Sign In:** [/login](https://briefready-seven-gules.vercel.app/login)  
-> **Judge Demo Access:** `judge@lockin.dev` / `Lockin2026!` *(or click **Try Now** — zero login wall)*
+> **Judge Demo Access:** `judge@lockinn.dev` / `Lockinn2026!` *(or click **Try Now** — zero login wall)*
 
 ---
 
-## What Lockin Solves
+## What Lockinn Solves
 Freelancers and small creative teams receive vague requests like *"Build a modern website quickly"* or *"Need a bold logo ASAP"*. Generic AI tools silently invent missing page counts, tech stacks, and deadlines—leaving teams eating unpaid scope creep.
 
-**Lockin** separates what the client **actually confirmed** (anchored to exact character-offset quotes) from **unclear buzzwords** and **missing decisions**, generates copy-ready client questions, and locks a quote-ready Statement of Work (SOW).
+**Lockinn** separates what the client **actually confirmed** (anchored to exact character-offset quotes) from **unclear buzzwords** and **missing decisions**, generates copy-ready client questions, and locks a quote-ready Statement of Work (SOW).
 
 ---
 

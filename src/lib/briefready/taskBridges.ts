@@ -24,7 +24,7 @@ export function exportLinearJson(
   const confirmedItems = audit.items.filter((i) => i.status === "confirmed");
 
   const payload = {
-    schema: "Lockin.linear.v1",
+    schema: "Lockinn.linear.v1",
     project: {
       name: audit.projectGoal || "Verified Creative Brief",
       discipline: audit.discipline,
@@ -64,7 +64,7 @@ export function exportJiraCsv(audit: AuditResult): string {
         csvCell("Task"),
         csvCell("Medium"),
         csvCell(item.exactQuote ? `Source quote: "${item.exactQuote}"` : "Confirmed deliverable"),
-        csvCell(`Lockin,${audit.discipline}`),
+        csvCell(`Lockinn,${audit.discipline}`),
       ].join(",")
     );
   }

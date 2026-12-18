@@ -75,7 +75,7 @@ export function downloadSowPdf(audit: AuditResult): void {
   doc.setFontSize(9.5);
   doc.setTextColor(148, 163, 184);
   doc.text(
-    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}   |   Prepared: ${today}   |   Generated via Lockin`,
+    `Discipline: ${DISCIPLINE_LABELS[audit.discipline]}   |   Prepared: ${today}   |   Generated via Lockinn`,
     margin,
     56
   );
@@ -207,7 +207,7 @@ export function downloadSowPdf(audit: AuditResult): void {
     doc.setFontSize(8);
     doc.setTextColor(148, 163, 184);
     doc.text(
-      `Lockin Statement of Work  •  Page ${p} of ${totalPages}`,
+      `Lockinn Statement of Work  •  Page ${p} of ${totalPages}`,
       margin,
       pageHeight - 24
     );

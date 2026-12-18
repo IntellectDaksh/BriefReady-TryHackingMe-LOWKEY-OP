@@ -239,7 +239,7 @@ export function BriefEditorPane({
           "\n";
 
     return [
-      `# Lockin — Draft Brief & Scope of Work (${DISCIPLINE_LABELS[audit.discipline]})`,
+      `# Lockinn — Draft Brief & Scope of Work (${DISCIPLINE_LABELS[audit.discipline]})`,
       `**Project Goal:** ${audit.projectGoal}`,
       `> Original Request: "${audit.rawText.trim()}"`,
       "",
@@ -340,7 +340,7 @@ export function BriefEditorPane({
                     type="button"
                     onClick={() =>
                       triggerDownload(
-                        "Lockin-linear.json",
+                        "Lockinn-linear.json",
                         exportLinearJson(audit, hourlyRate, customExclusions),
                         "application/json"
                       )
@@ -352,7 +352,7 @@ export function BriefEditorPane({
                   <button
                     type="button"
                     onClick={() =>
-                      triggerDownload("Lockin-jira.csv", exportJiraCsv(audit), "text/csv")
+                      triggerDownload("Lockinn-jira.csv", exportJiraCsv(audit), "text/csv")
                     }
                     className="w-full text-left px-3 py-1.5 hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
@@ -362,7 +362,7 @@ export function BriefEditorPane({
                     type="button"
                     onClick={() =>
                       triggerDownload(
-                        "Lockin-notion.md",
+                        "Lockinn-notion.md",
                         exportNotionMarkdown(audit, hourlyRate, customExclusions),
                         "text/markdown"
                       )
@@ -375,7 +375,7 @@ export function BriefEditorPane({
                     type="button"
                     onClick={() =>
                       triggerDownload(
-                        "Lockin-contract-packet.md",
+                        "Lockinn-contract-packet.md",
                         exportContractPacketMarkdown(audit, hourlyRate, customExclusions, {
                           roomSlug,
                           contentHash: lockedHash,

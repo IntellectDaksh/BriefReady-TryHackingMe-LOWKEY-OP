@@ -564,7 +564,7 @@ export default function HomePage() {
               </button>
               <Link href="/" className="flex items-center gap-2 shrink-0">
                 <span className="font-display font-semibold text-base tracking-tight text-[#091520] dark:text-[#f1f5f9]">
-                  Lockin
+                  Lockinn
                 </span>
               </Link>
             </div>
@@ -746,7 +746,7 @@ export default function HomePage() {
                 <div className="flex items-center justify-between pb-4 border-b border-black/10 dark:border-white/10">
                   <div>
                     <h2 className="text-base font-semibold text-[#091520] dark:text-white">
-                      How Lockin Works
+                      How Lockinn Works
                     </h2>
                     <p className="text-xs text-[#4a5d6e] dark:text-[#94a3b8] mt-0.5">
                       Turn messy client messages into locked, quote-ready scope in 4 steps.
@@ -1316,7 +1316,7 @@ export default function HomePage() {
               )}
 
               <footer className="workbench-surface rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-[#3d5163]">
-                <span>Lockin • Span-Verified Brief Auditor • 221-Case Verified</span>
+                <span>Lockinn • Span-Verified Brief Auditor • 221-Case Verified</span>
                 <a
                   href="#top"
                   onClick={(e) => {
