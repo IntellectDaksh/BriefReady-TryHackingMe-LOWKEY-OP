@@ -348,14 +348,14 @@
       <div class="card-hdr"><span class="card-title">3-Agent Council &amp; Conflict Hold</span><span class="pill p-rose">Safety</span></div>
       <ul class="clean">
         <li><strong>Sequential Debate (<code>councilEngine.ts</code>):</strong> <em>Extractor</em> pulls verbatim scope, <em>Skeptic</em> challenges vague/KYC compliance risks, <em>Judge</em> outputs Safe-to-Quote verdict.</li>
-        <li><strong>Multi-Turn Conflict Hold:</strong> Blocks <code>/intake/[id]</code> sharing when contradictory budgets (e.g. $500 vs $300) or deadlines clash across turns.</li>
+        <li><strong>Multi-Turn Conflict Hold:</strong> Blocks <code>/intake/[id]</code> sharing when contradictory budgets (e.g., $500 vs. $300) or deadlines appear across turns.</li>
         <li><strong>1-Click AI Improve (<code>/api/improve</code>):</strong> Cleans grammar &amp; Hinglish shorthand without inventing scope.</li>
       </ul>
     </div>
     <div class="card">
       <div class="card-hdr"><span class="card-title">Multi-Modal, Audio &amp; Hindi Input</span><span class="pill p-green">Input</span></div>
       <ul class="clean">
-        <li><strong>Live Call Capture (<code>/api/transcribe</code>):</strong> Record Discord/Meet/Zoom WebM tab audio directly in browser and transcribe server-side via Gemini.</li>
+        <li><strong>Live Call Capture (<code>/api/transcribe</code>):</strong> Record Discord/Meet/Zoom WebM tab audio directly in the browser and transcribe it server-side via Gemini.</li>
         <li><strong>Speaker Filter (<code>threadParser.ts</code>):</strong> Strips freelancer replies (<code>[10:42 AM, Me]:</code>) and tracks superseded mid-thread updates.</li>
         <li><strong>Hinglish &amp; Hindi Normalization:</strong> Cleans Devanagari Hindi, Hinglish phrasing, PDFs, DOCX, TXT, and Tesseract OCR screenshots.</li>
       </ul>
@@ -373,7 +373,7 @@
       <ul class="clean">
         <li><strong>Click-to-Highlight Sync:</strong> Clicking any item links Source Redline, Checklist, and Questions simultaneously.</li>
         <li><strong>Split-View Mode &amp; Ring Gauge:</strong> Optional side-by-side Redline + Checklist with animated <code>% Ready</code> ring gauge.</li>
-        <li><strong>Brief Version Diff (<code>replyDiff.ts</code>):</strong> Compares v1 vague brief vs v2 clarified brief with inline diff markers.</li>
+        <li><strong>Brief Version Diff (<code>replyDiff.ts</code>):</strong> Compares the v1 vague brief against the v2 clarified brief with inline diff markers.</li>
       </ul>
     </div>
     <div class="card">
@@ -389,25 +389,25 @@
 
 <!-- ==================== PAGE 2 ==================== -->
 <div class="page">
-  <h2 class="first">3. Three Round 2 &rarr; Round 3 Improvements Delivered</h2>
-  <p class="lead">Every commitment promised in our Round 2 submission PDF has been implemented end-to-end, security-hardened, and verified in production:</p>
+  <h2 class="first">3. Three Improvements Delivered Since Round 2</h2>
+  <p class="lead">Every improvement promised in our Round 2 submission has been implemented end-to-end, security-hardened, and verified in production:</p>
 
   <div class="imp-card">
     <div class="card-hdr"><strong>Improvement 1: Persistent Project Rooms &amp; Shareable Client Intake (<code>/intake/[id]</code>)</strong><span class="pill p-green">DELIVERED</span></div>
-    <p><strong>Round 2 State:</strong> Session tabs lived only in browser <code>localStorage</code> and intake links carried state inside compressed URL payloads.</p>
-    <p><strong>Round 3 Delivered:</strong> Supabase PostgreSQL-backed rooms (<code>/api/rooms</code>, <code>/api/rooms/[id]</code>), direct client reply merging (<code>/api/rooms/[id]/intake</code>), optional <strong>7-day expiry</strong> and <strong>4-digit PIN protection</strong>, plus JWT verification and <code>403</code> owner guards.</p>
+    <p><strong>Round 2 State:</strong> Session tabs lived only in browser <code>localStorage</code>, and intake links carried state inside compressed URL payloads.</p>
+    <p><strong>Delivered in Round 3:</strong> Supabase PostgreSQL-backed rooms (<code>/api/rooms</code>, <code>/api/rooms/[id]</code>), direct client reply merging (<code>/api/rooms/[id]/intake</code>), optional <strong>7-day expiry</strong> and <strong>4-digit PIN protection</strong>, plus JWT verification and <code>403</code> owner guards.</p>
   </div>
 
   <div class="imp-card">
     <div class="card-hdr"><strong>Improvement 2: SHA-256 Cryptographic SOW Lock &amp; Client Sign-Off</strong><span class="pill p-green">DELIVERED</span></div>
     <p><strong>Round 2 State:</strong> Exported PDFs had no immutable cryptographic verification or server-persisted client sign-off record.</p>
-    <p><strong>Round 3 Delivered:</strong> Implemented <code>computeSowSha256</code> (<code>src/lib/briefready/roomCrypto.ts</code>) and <code>/api/rooms/[id]/signoff</code> storing verifiable SHA-256 snapshot hashes and client sign-off timestamps inside Supabase.</p>
+    <p><strong>Delivered in Round 3:</strong> Implemented <code>computeSowSha256</code> (<code>src/lib/briefready/roomCrypto.ts</code>) and <code>/api/rooms/[id]/signoff</code> to store verifiable SHA-256 snapshot hashes and client sign-off timestamps in Supabase.</p>
   </div>
 
   <div class="imp-card">
     <div class="card-hdr"><strong>Improvement 3: Studio Settings, Custom Lexicon &amp; Effort Calibration Loop</strong><span class="pill p-green">DELIVERED</span></div>
-    <p><strong>Round 2 State:</strong> Fixed effort weights (<code>effortEstimator.ts</code>) and static global vagueness lexicon (<code>lexicon.ts</code>).</p>
-    <p><strong>Round 3 Delivered:</strong> Implemented <code>StudioRulesModal.tsx</code> (<strong>Studio Settings</strong>) and <code>/api/studio</code> persisting editable default hourly rate (<code>$/hr</code>), custom warning words with 1-click presets, auto-included PDF exclusions, studio logo branding for SOW headers, and historical effort accuracy multipliers (<code>computeCalibratedFactor</code>).</p>
+    <p><strong>Round 2 State:</strong> Used fixed effort weights (<code>effortEstimator.ts</code>) and a static global vagueness lexicon (<code>lexicon.ts</code>).</p>
+    <p><strong>Delivered in Round 3:</strong> Implemented <code>StudioRulesModal.tsx</code> (<strong>Studio Settings</strong>) and <code>/api/studio</code> to persist an editable default hourly rate (<code>$/hr</code>), custom warning words with 1-click presets, auto-included PDF exclusions, studio logo branding for SOW headers, and historical effort accuracy multipliers (<code>computeCalibratedFactor</code>).</p>
   </div>
 
   <h2>4. Technology Stack &amp; Backend Architecture</h2>
@@ -478,14 +478,14 @@
       <tr><td><strong>Lexicon &amp; Slang Matrix</strong></td><td>146 terms</td><td>Flags vague buzzwords, Hinglish timelines, hedging phrases, and modern creator/Gen-Z slang.</td></tr>
       <tr><td><strong>Span Verifier Integrity</strong></td><td>Exact offsets</td><td>Every Confirmed item matches raw text offsets; hallucinated promises downgrade to Unclear.</td></tr>
       <tr><td><strong>Multi-Currency &amp; Quotes</strong></td><td>5 FX &times; 30 caps</td><td>USD/INR/EUR/GBP/AUD conversion, stacked hour splits, 40/30/30 milestones, revision cap math.</td></tr>
-      <tr><td><strong>Scope Creep &amp; Conflicts</strong></td><td>9 creep + clashes</td><td>Extra hour/cost detection on out-of-scope asks; contradictory budget/date Conflict Hold checks.</td></tr>
-      <tr><td><strong>Intake &amp; Thread Parser</strong></td><td>20 PIN + 12 chats</td><td>4-digit PIN validation, 7-day expiry enforcement, WhatsApp/email freelancer reply stripping.</td></tr>
+      <tr><td><strong>Scope Creep &amp; Conflicts</strong></td><td>9 creep cases + clashes</td><td>Extra hour/cost detection on out-of-scope asks; contradictory budget/date Conflict Hold checks.</td></tr>
+      <tr><td><strong>Intake &amp; Thread Parser</strong></td><td>20 PIN checks + 12 chats</td><td>4-digit PIN validation, 7-day expiry enforcement, WhatsApp/email freelancer reply stripping.</td></tr>
       <tr><td><strong>SHA-256 &amp; Export Bridges</strong></td><td>7 formats</td><td>Deterministic SHA-256 hashing, SOW PDF, Word, Brief JSON, Linear JSON, Jira CSV, Notion MD.</td></tr>
       <tr><td><strong>Production Build Gate</strong></td><td><code>npm run build</code></td><td>All Next.js App Router pages &amp; 8 API routes compile cleanly with zero TypeScript errors.</td></tr>
     </tbody>
   </table>
 
-  <h2>7. Key Changes, Bug Fixes &amp; Evolution (Round 2 &rarr; Round 3)</h2>
+  <h2>7. Key Changes, Bug Fixes &amp; Improvements (Round 2 to Round 3)</h2>
   <table>
     <thead><tr><th style="width:24%;">Area</th><th style="width:32%;">Round 2 Baseline</th><th>Round 3 Production Upgrade</th></tr></thead>
     <tbody>
@@ -493,8 +493,8 @@
       <tr><td><strong>AI Verification</strong></td><td>Single-pass hybrid extractor + verifier.</td><td>Added <strong>3-Agent AI Council</strong> (Extractor, Skeptic, Judge) + <strong>Multi-Turn Conflict Hold</strong> blocking contradictory links.</td></tr>
       <tr><td><strong>Audio &amp; Languages</strong></td><td>Basic Hinglish text cleaner.</td><td>Added <strong>Record Call</strong> WebM tab capture + server-side Gemini <code>/api/transcribe</code> + Devanagari Hindi normalization.</td></tr>
       <tr><td><strong>Brand Rename &amp; Theme</strong></td><td>Submitted as <strong>BriefReady</strong> (placeholder name) in Rounds 1 &amp; 2.</td><td><strong>Renamed to Lockinn</strong> across GitHub, Vercel (<code>lockinn-app.vercel.app</code>), UI, and PDFs; unified <code>lockin_theme</code> across all routes.</td></tr>
-      <tr><td><strong>Workbench UX Polish</strong></td><td>Scroll lock on examples, jargon modal labels.</td><td>Fixed scroll bug, click-away <code>+</code> attach menu, clarified <strong>Studio Settings</strong> with editable $/hr rate &amp; 1-click presets.</td></tr>
-      <tr><td><strong>Overview Page (<code>/about</code>)</strong></td><td>No dedicated architecture explainer page.</td><td>Added frosted-glass <code>/about</code> page matching <code>.workbench-surface</code> with glowing SVG linkages &amp; 6-column mesh.</td></tr>
+      <tr><td><strong>Workbench UX Polish</strong></td><td>Scroll lock on examples and unclear modal labels.</td><td>Fixed the scroll bug, added click-away closing for the <code>+</code> attach menu, and clarified <strong>Studio Settings</strong> with an editable $/hr rate and 1-click presets.</td></tr>
+      <tr><td><strong>Overview Page (<code>/about</code>)</strong></td><td>No dedicated overview or architecture page.</td><td>Added frosted-glass <code>/about</code> page matching <code>.workbench-surface</code> with glowing SVG linkages &amp; 6-column mesh.</td></tr>
     </tbody>
   </table>
 
@@ -543,7 +543,7 @@
     </div>
     <div class="card">
       <div class="card-hdr"><span class="card-title">Native PM &amp; Webhook Integrations</span><span class="pill p-blue">Q2</span></div>
-      <p style="font-size:7.8pt;color:#334155;">Direct OAuth push into Linear issues, Jira epics, Notion databases, and Slack channel alerts automatically when a project room transitions from Draft to SHA-256 Locked.</p>
+      <p style="font-size:7.8pt;color:#334155;">Automatic OAuth push to Linear issues, Jira epics, Notion databases, and Slack channel alerts whenever a project room transitions from Draft to SHA-256 Locked.</p>
     </div>
     <div class="card">
       <div class="card-hdr"><span class="card-title">Embedded 40% Kickoff Deposit Links</span><span class="pill p-blue">Q3</span></div>
@@ -551,7 +551,7 @@
     </div>
     <div class="card">
       <div class="card-hdr"><span class="card-title">Agency Team Workspaces &amp; Analytics</span><span class="pill p-blue">Q4</span></div>
-      <p style="font-size:7.8pt;color:#334155;">Shared studio lexicons, multi-seat approval workflows, client history comparisons, and margin analytics comparing estimated hours against logged actual hours.</p>
+      <p style="font-size:7.8pt;color:#334155;">Shared studio lexicons, multi-seat approval workflows, client history comparisons, and margin analytics comparing estimated hours against actual hours logged.</p>
     </div>
   </div>
 

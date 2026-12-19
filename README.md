@@ -86,7 +86,7 @@ flowchart LR
 
 ---
 
-## Three Round 2 &rarr; Round 3 Improvements Delivered
+## Three Improvements Delivered Since Round 2
 1. **Persistent Project Rooms & Shareable Client Intake (`/intake/[id]`)**: Supabase-backed rooms (`/api/rooms`), direct client intake submission (`/api/rooms/[id]/intake`), plus 7-day expiry and 4-digit PIN protection.
 2. **SHA-256 Cryptographic SOW Lock & Client Sign-Off**: `computeSowSha256` (`src/lib/briefready/roomCrypto.ts`) and `/api/rooms/[id]/signoff` storing verifiable SHA-256 snapshot hashes and sign-off records.
 3. **Studio Settings, Custom Exclusions & Quote Accuracy Loop**: `StudioRulesModal.tsx` and `/api/studio` persisting default hourly rate, custom vague-word scanners, default PDF exclusions, studio logo branding, and historical effort calibration multipliers (`computeCalibratedFactor`).
